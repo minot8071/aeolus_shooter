@@ -49,6 +49,8 @@ export class LocalTransport {
     loadout,
     enableAllies = false,
     botCount = 5,
+    startArmor = 100,
+    escortCount = 0,
   }) {
     this.isMultiplayer = false;
     this.world = new GameWorld({
@@ -62,7 +64,11 @@ export class LocalTransport {
       name: playerName,
       team: TEAMS.ALPHA,
       loadout,
+      startArmor,
     });
+    if (mode === GAME_MODES.CAMPAIGN || mode === GAME_MODES.COOP_WAVE) {
+      this.world.spawnPlayerEscorts(player, escortCount);
+    }
     this.localPlayerId = player.id;
     this.accum = 0;
     this.pendingEvents = [];
@@ -113,6 +119,8 @@ export class WebSocketTransport {
     mapId = 'compound_breach',
     playerName = 'Aeolus_01',
     loadout,
+    startArmor = 100,
+    escortCount = 0,
     onReady,
     onError,
   }) {
@@ -170,6 +178,8 @@ export class WebSocketTransport {
           mapId,
           playerName,
           loadout,
+          startArmor,
+          escortCount,
         })
       );
     });
@@ -301,9 +311,9 @@ export class WebSocketTransport {
     }
   }
 
-  resetRoom({ mapId, mode }) {
+  resetRoom({ mapId, mode, startArmor = 100, escortCount = 0 }) {
     if (this.connected && this.ws?.readyState === WebSocket.OPEN) {
-      this.ws.send(JSON.stringify({ type: 'resetRoom', mapId, mode }));
+      this.ws.send(JSON.stringify({ type: 'resetRoom', mapId, mode, startArmor, escortCount }));
       return true;
     }
     return false;

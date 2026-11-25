@@ -245,6 +245,44 @@ body {
   flex-wrap: wrap;
 }
 
+.lobby-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.shop-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+  color: var(--ink-dark);
+  border: 2.5px solid var(--ink-dark);
+  border-radius: 99px;
+  padding: 5px 13px;
+  font-size: 0.84rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--ink-dark);
+  transition: transform 0.1s ease, filter 0.1s ease;
+}
+
+.shop-open-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.shop-merit-chip {
+  background: var(--ink-dark);
+  color: #fde047;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 900;
+  padding: 1px 8px;
+  border-radius: 99px;
+}
+
 .mission-tabs {
   display: flex;
   gap: 8px;
@@ -576,10 +614,29 @@ body {
   padding-top: 2px;
 }
 
-.launch-hint {
+.launch-perks-btn {
+  flex: 1;
+  text-align: left;
+  background: var(--cream-50);
+  color: var(--ink-dark);
+  border: 2px solid #94a3b8;
+  border-radius: 12px;
+  padding: 8px 12px;
   font-size: 0.82rem;
   font-weight: 800;
-  color: #334155;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.launch-perks-btn:hover {
+  border-color: var(--ink-dark);
+  background: #fffbeb;
+}
+
+.launch-perks-btn.has-perks {
+  border-color: #059669;
+  background: #ecfdf5;
+  color: #065f46;
 }
 
 .play-sar-btn {
@@ -728,7 +785,7 @@ body {
 }
 
 .vital-num {
-  width: 36px;
+  width: 42px;
   text-align: right;
   font-family: var(--font-mono);
   font-size: 1.05rem;
@@ -786,6 +843,10 @@ body {
 
 .vital-fill.armor {
   background: linear-gradient(90deg, #0284c7, #38bdf8);
+}
+
+.vital-fill.armor.heavy-armor {
+  background: linear-gradient(90deg, #0ea5e9, #a855f7);
 }
 
 /* Bottom-Center Weapon Pill Strip */
@@ -1031,12 +1092,163 @@ body {
   color: var(--ink-dark);
 }
 
+/* Quartermaster Shop Modal */
+.shop-modal-card {
+  width: min(620px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.shop-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.shop-item-card {
+  background: #e9e2d0;
+  border: 2.5px solid var(--ink-dark);
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-shadow: 0 3px 0 #cbd5e1;
+}
+
+.shop-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.shop-item-title {
+  font-size: 0.96rem;
+  font-weight: 900;
+  color: var(--ink-dark);
+}
+
+.shop-cost-badge {
+  background: var(--ink-dark);
+  color: #fde047;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.shop-item-desc {
+  font-size: 0.81rem;
+  line-height: 1.45;
+  color: #334155;
+  font-weight: 600;
+  flex: 1;
+}
+
+.shop-stock-row,
+.shop-deploy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink-dark);
+  background: var(--cream-50);
+  border: 2px solid #94a3b8;
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.shop-buy-btn {
+  background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+  color: var(--ink-dark);
+  border: 2px solid var(--ink-dark);
+  border-radius: 9px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--ink-dark);
+}
+
+.shop-buy-btn:disabled {
+  background: #cbd5e1;
+  color: #64748b;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.shop-stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shop-step-btn,
+.shop-toggle-btn {
+  background: #e2e8f0;
+  color: var(--ink-dark);
+  border: 2px solid var(--ink-dark);
+  border-radius: 8px;
+  padding: 2px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.shop-toggle-btn.active {
+  background: #4ade80;
+  color: #064e3b;
+}
+
+.shop-step-btn:disabled,
+.shop-toggle-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.shop-step-val {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 900;
+  min-width: 40px;
+  text-align: center;
+}
+
+.shop-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.shop-footnote {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #475569;
+}
+
 /* Responsive */
 @media (max-width: 920px) {
   .sar-lobby-shell {
     grid-template-columns: 1fr;
   }
-  .weapon-bays-grid {
+  .weapon-bays-grid,
+  .shop-grid {
     grid-template-columns: 1fr;
   }
   .launch-bar {
@@ -1093,10 +1305,16 @@ body {
         <div class="main-col">
           <div class="mission-tabs-row">
             <div id="mission-tabs" class="mission-tabs" role="tablist"></div>
-            <label class="callsign-box" for="player-name-input">
-              <span>特勤代號</span>
-              <input id="player-name-input" type="text" maxlength="16" value="Aeolus_01" />
-            </label>
+            <div class="lobby-top-actions">
+              <button id="btn-open-shop" type="button" class="shop-open-btn">
+                <span>🏪 軍需處</span>
+                <span id="btn-shop-merit" class="shop-merit-chip">0</span>
+              </button>
+              <label class="callsign-box" for="player-name-input">
+                <span>特勤代號</span>
+                <input id="player-name-input" type="text" maxlength="16" value="Aeolus_01" />
+              </label>
+            </div>
           </div>
 
           <article class="briefing-dossier">
@@ -1208,7 +1426,9 @@ body {
             </div>
 
             <div class="launch-bar">
-              <div class="launch-hint">準備好了嗎？全武器支援距離傷害衰減與戰術翻滾！</div>
+              <button id="launch-perks-bar" type="button" class="launch-perks-btn">
+                軍需整備：重型護甲 200 未啟用 ｜ 戰術護衛 0 名（點此前往軍需處）
+              </button>
               <button id="btn-play-launch" type="button" class="play-sar-btn">
                 <span>⚡ 出擊作戰 DEPLOY!</span>
               </button>
@@ -1223,7 +1443,7 @@ body {
       <div class="canvas-stage">
         <canvas id="battle-canvas" tabindex="0"></canvas>
 
-        <div id="center-banner" class="center-banner hidden">區域敵軍已肅清！前往 [撤離熱氣球 ➔]！</div>
+        <div id="center-banner" class="center-banner hidden">區域敵軍已肅清！前往 [撤離直升機 ➔]！</div>
 
         <div class="top-hud-overlay">
           <div id="hud-objective-pill" class="mission-pill">剩餘敵軍: 12</div>
@@ -1320,11 +1540,67 @@ body {
       </div>
     </div>
 
+    <!-- ================= QUARTERMASTER SHOP MODAL (軍需處) ================= -->
+    <div id="shop-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card shop-modal-card">
+        <div class="shop-header-row">
+          <div>
+            <h2>🏪 軍需處 (QUARTERMASTER)</h2>
+            <p id="shop-rank-note" class="result-sub-text">累計戰功: 0 · 兌換戰術物資不會降低軍階</p>
+          </div>
+          <div id="shop-merit-pill" class="dossier-rank">可用戰功: 0</div>
+        </div>
+
+        <div class="shop-grid">
+          <div class="shop-item-card">
+            <div class="shop-item-head">
+              <span class="shop-item-title">🛡 戰術護衛 (持槍友軍)</span>
+              <span class="shop-cost-badge">600 戰功</span>
+            </div>
+            <p class="shop-item-desc">召喚全副武裝的友軍特戰隊員跟隨主角並自動索敵開火，單場最多攜帶 2 名。</p>
+            <div class="shop-stock-row">
+              <span>目前庫存: <strong id="shop-escort-stock">0</strong> 名</span>
+              <button id="btn-buy-escort" type="button" class="shop-buy-btn">兌換 1 名 (-600)</button>
+            </div>
+            <div class="shop-deploy-row">
+              <span>下次出擊部署:</span>
+              <div class="shop-stepper">
+                <button id="btn-escort-minus" type="button" class="shop-step-btn">-</button>
+                <span id="shop-escort-equip-val" class="shop-step-val">0 / 2</span>
+                <button id="btn-escort-plus" type="button" class="shop-step-btn">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="shop-item-card">
+            <div class="shop-item-head">
+              <span class="shop-item-title">🦺 重型戰術護甲 (200)</span>
+              <span class="shop-cost-badge">500 戰功</span>
+            </div>
+            <p class="shop-item-desc">出擊時基礎護甲上限由 100 提升至 200，大幅強化對重砲與交叉火力耐受力。</p>
+            <div class="shop-stock-row">
+              <span>目前庫存: <strong id="shop-armor-stock">0</strong> 套</span>
+              <button id="btn-buy-armor" type="button" class="shop-buy-btn">兌換 1 套 (-500)</button>
+            </div>
+            <div class="shop-deploy-row">
+              <span>下次出擊穿戴:</span>
+              <button id="btn-toggle-armor-equip" type="button" class="shop-toggle-btn">未啟用</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="shop-footer-row">
+          <span class="shop-footnote">※ 軍需物資於進入「戰役 / 合作關卡」時消耗生效（PvP 模式不套用）。</span>
+          <button id="btn-close-shop" type="button" class="tactical-action-btn">完成整備</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ================= MISSION RESULT MODAL ================= -->
     <div id="result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
       <div class="modal-card">
         <h2 id="result-title">任務完成！MISSION ACCOMPLISHED</h2>
-        <p id="result-sub" class="result-sub-text">成功肅清園區並搭上撤離熱氣球！</p>
+        <p id="result-sub" class="result-sub-text">成功肅清園區並搭上撤離直升機！</p>
         <div id="result-stats" class="modal-stats"></div>
         <div class="modal-btn-row">
           <button id="btn-result-menu" type="button" class="tactical-action-btn secondary">返回大廳</button>
@@ -1368,6 +1644,20 @@ const PICKUP_TYPES = {
   MEDKIT: 'medkit',
   ARMOR: 'armor',
   AMMO: 'ammo',
+};
+const SHOP_ITEMS = {
+  escort: {
+    id: 'escort',
+    name: '戰術護衛',
+    cost: 600,
+    maxPerSortie: 2,
+  },
+  heavyArmor: {
+    id: 'heavyArmor',
+    name: '重型戰術護甲',
+    cost: 500,
+    armorValue: 200,
+  },
 };
 const RANKS = [
   { minScore: 0, title: '新進隊員 (Recruit)', en: 'Recruit' },
@@ -2163,7 +2453,7 @@ const MAPS = {
       width: 1760,
       height: 1280,
       story: '敵軍武裝部隊佔領了前線補給站與指揮據點！狂風特攻隊將獨自滲透清場，善用門窗視角與牆角反彈手榴彈各個擊破！',
-      subNote: '戰術提示：手榴彈遇牆壁會物理反彈，可透過門窗或彈牆切入死角！肅清後前往 [撤離熱氣球]！',
+      subNote: '戰術提示：手榴彈遇牆壁會物理反彈，可透過門窗或彈牆切入死角！肅清後前往 [撤離直升機]！',
       playerSpawn: { x: 210, y: 1060 },
       allySpawns: [
         { x: 285, y: 1020, weapon: 'g36', name: 'Cpl. Miller' },
@@ -2276,7 +2566,7 @@ const MAPS = {
       aiReactionDelay: 0.24,
       width: 1860,
       height: 1280,
-      story: '河岸對面集結了敵軍哨兵與裝甲戰車，企圖封鎖雙木橋！搶佔橋頭沙包掩體，壓制對岸守軍並登上東岸 [撤離熱氣球]！',
+      story: '河岸對面集結了敵軍哨兵與裝甲戰車，企圖封鎖雙木橋！搶佔橋頭沙包掩體，壓制對岸守軍並登上東岸 [撤離直升機]！',
       subNote: '戰術提示：遠距離交火時步槍與狙擊槍最有效，散彈槍過遠會大幅衰減傷害！',
       playerSpawn: { x: 220, y: 620 },
       allySpawns: [
@@ -2341,9 +2631,25 @@ const MAPS = {
   })(),
 
   // =========================================================================
-  // MISSION 2-1: Jungle Tank Ambush (Directly modeled after image_3.png!)
+  // MISSION 2-1: Jungle Tank Ambush
   // =========================================================================
   jungle_tanks: (() => {
+    const startOutpost = buildRoom({
+      x: 70,
+      y: 920,
+      w: 320,
+      h: 300,
+      floorStyle: 'wood_cabin',
+      openings: {
+        north: [{ offset: 75, width: 95, type: 'door' }],
+        east: [
+          { offset: 60, width: 70, type: 'window' },
+          { offset: 165, width: 95, type: 'door' },
+        ],
+      },
+      props: [{ type: 'desk', x: 100, y: 955, w: 90, h: 42 }],
+    });
+
     const cabin = buildRoom({
       x: 1310,
       y: 70,
@@ -2372,32 +2678,36 @@ const MAPS = {
       aiReactionDelay: 0.22,
       width: 1800,
       height: 1280,
-      story: '敵軍重裝坦克車隊正在穿越林地谷地！利用林間巨石與木屋掩護，以反裝甲武器擊毀戰車並抵達北側 [撤離熱氣球]！',
-      subNote: '戰術提示：戰車砲塔轉向較慢，繞側身用 RPG-7 或 M67 高爆手榴彈解決牠！',
-      playerSpawn: { x: 210, y: 1090 },
+      story: '敵軍重裝坦克車隊正在穿越林地谷地！先依託前哨木屋掩體整裝，逐一伏擊分駐兩側的戰車，並抵達北側 [撤離直升機]！',
+      subNote: '戰術提示：善用前哨木屋與巨石掩護，先突破西側第一台戰車再推進東側；戰車砲塔轉向較慢，繞側用 RPG-7 或手榴彈解決牠！',
+      playerSpawn: { x: 185, y: 1080 },
       allySpawns: [
-        { x: 295, y: 1050, weapon: 'm249', name: 'Sgt. Woods' },
-        { x: 170, y: 985, weapon: 'g36', name: 'Cpl. Mason' },
+        { x: 255, y: 1060, weapon: 'm249', name: 'Sgt. Woods' },
+        { x: 155, y: 1140, weapon: 'g36', name: 'Cpl. Mason' },
       ],
       teamSpawns: {
-        [TEAMS.ALPHA]: [{ x: 210, y: 1090 }, { x: 295, y: 1040 }],
+        [TEAMS.ALPHA]: [{ x: 185, y: 1080 }, { x: 255, y: 1060 }],
         [TEAMS.BRAVO]: [{ x: 1480, y: 220 }, { x: 1380, y: 820 }],
       },
       extractionZone: { x: 1540, y: 215, r: 90, label: 'THIS WAY' },
-      floors: [cabin.floor],
+      floors: [startOutpost.floor, cabin.floor],
       obstacles: [
+        ...startOutpost.obstacles,
         ...cabin.obstacles,
-        // Diagonal / Stepped Sandbag Trench Line (just like image_3.png!)
+        // Diagonal / Stepped Sandbag Trench Line
         { x: 1040, y: 95, w: 42, h: 135, type: OBSTACLE_TYPES.SANDBAG, hp: 210, maxHp: 210 },
         { x: 1105, y: 265, w: 42, h: 135, type: OBSTACLE_TYPES.SANDBAG, hp: 210, maxHp: 210 },
         { x: 1210, y: 440, w: 125, h: 38, type: OBSTACLE_TYPES.SANDBAG, hp: 210, maxHp: 210 },
         { x: 1365, y: 525, w: 135, h: 38, type: OBSTACLE_TYPES.SANDBAG, hp: 210, maxHp: 210 },
+        // Spawn Exit Cover & Tank-Separating Mid-Field Cover
+        { x: 260, y: 710, w: 110, h: 84, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
+        { x: 520, y: 940, w: 110, h: 86, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
+        { x: 430, y: 1110, w: 36, h: 95, type: OBSTACLE_TYPES.SANDBAG, hp: 220, maxHp: 220 },
+        { x: 760, y: 640, w: 120, h: 210, type: OBSTACLE_TYPES.VEHICLE, variant: 'camo_truck' },
         // Jungle Boulders & Crates
-        { x: 640, y: 310, w: 92, h: 76, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
-        { x: 460, y: 840, w: 88, h: 72, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
-        { x: 1240, y: 940, w: 105, h: 82, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
-        { x: 850, y: 640, w: 58, h: 58, type: OBSTACLE_TYPES.CRATE, hp: 100, maxHp: 100 },
-        { x: 915, y: 655, w: 58, h: 58, type: OBSTACLE_TYPES.CRATE, hp: 100, maxHp: 100 },
+        { x: 620, y: 310, w: 96, h: 78, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
+        { x: 1240, y: 960, w: 108, h: 84, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
+        { x: 520, y: 690, w: 58, h: 58, type: OBSTACLE_TYPES.CRATE, hp: 100, maxHp: 100 },
       ],
       foliage: [
         { x: 260, y: 180, r: 78 },
@@ -2410,28 +2720,28 @@ const MAPS = {
         { x: 1620, y: 1060, r: 74 },
       ],
       pickups: [
+        { x: 140, y: 1020, type: PICKUP_TYPES.AMMO },
+        { x: 640, y: 1060, type: PICKUP_TYPES.ARMOR },
+        { x: 950, y: 610, type: PICKUP_TYPES.MEDKIT },
         { x: 1130, y: 115, type: PICKUP_TYPES.MEDKIT },
         { x: 1440, y: 130, type: PICKUP_TYPES.MEDKIT },
         { x: 1515, y: 130, type: PICKUP_TYPES.ARMOR },
-        { x: 560, y: 920, type: PICKUP_TYPES.AMMO },
-        { x: 980, y: 740, type: PICKUP_TYPES.MEDKIT },
-        { x: 820, y: 960, type: PICKUP_TYPES.ARMOR },
       ],
       enemies: [
-        // Two iconic olive Battle Tanks just like image_3.png!
-        { x: 530, y: 540, archetype: 'tank' },
-        { x: 930, y: 870, archetype: 'tank' },
-        // Infantry Escort & Trench Defenders
-        { x: 460, y: 390, archetype: 'rifleman' },
-        { x: 690, y: 520, archetype: 'smg' },
-        { x: 780, y: 760, archetype: 'rifleman' },
+        // Two Battle Tanks stationed separately across the valley (engaged sequentially)
+        { x: 540, y: 470, archetype: 'tank' },
+        { x: 1290, y: 760, archetype: 'tank' },
+        // Infantry Escort & Trench Defenders (no frame-1 LOS into startOutpost)
+        { x: 450, y: 680, archetype: 'rifleman' },
+        { x: 660, y: 860, archetype: 'smg' },
+        { x: 700, y: 510, archetype: 'rifleman' },
+        { x: 960, y: 720, archetype: 'smg' },
         { x: 1185, y: 210, archetype: 'heavy' },
         { x: 1215, y: 335, archetype: 'grenadier' },
         { x: 1330, y: 410, archetype: 'rifleman' },
         { x: 1460, y: 475, archetype: 'sniper' },
         { x: 1470, y: 230, archetype: 'shotgun' },
-        { x: 1380, y: 810, archetype: 'rifleman' },
-        { x: 1140, y: 1040, archetype: 'smg' },
+        { x: 1110, y: 1050, archetype: 'rifleman' },
       ],
     };
   })(),
@@ -2487,7 +2797,7 @@ const MAPS = {
       aiReactionDelay: 0.2,
       width: 1800,
       height: 1280,
-      story: '深入林地腹地的敵軍指揮要塞設有多層沙包與鋼筋暗堡。突破外圍防線，攻入核心指揮室並抵達 [撤離熱氣球]！',
+      story: '深入林地腹地的敵軍指揮要塞設有多層沙包與鋼筋暗堡。突破外圍防線，攻入核心指揮室並抵達 [撤離直升機]！',
       subNote: '戰術提示：堡壘南側有裂縫牆面，使用爆破武器可炸開奇襲路線！',
       playerSpawn: { x: 240, y: 1110 },
       allySpawns: [
@@ -2607,7 +2917,7 @@ const MAPS = {
       aiReactionDelay: 0.18,
       width: 1800,
       height: 1280,
-      story: '秘密基因實驗室發生實驗藥劑洩漏，高速變異體與重裝守衛盤踞廠區！裝備電漿脈衝槍或散彈槍進行淨化並抵達 [撤離熱氣球]！',
+      story: '秘密基因實驗室發生實驗藥劑洩漏，高速變異體與重裝守衛盤踞廠區！裝備電漿脈衝槍或散彈槍進行淨化並抵達 [撤離直升機]！',
       subNote: '戰術提示：高速變異體靠近後衝刺極快，發現警訊時趁早拉開距離點射！',
       playerSpawn: { x: 220, y: 1060 },
       allySpawns: [
@@ -2690,7 +3000,7 @@ const MAPS = {
       aiReactionDelay: 0.16,
       width: 1800,
       height: 1280,
-      story: '最終決戰！重裝戰車與重型變異體正在守護奧米加反應爐。突破包圍並搭上東側 [撤離熱氣球]，結束這場危機！',
+      story: '最終決戰！重裝戰車與重型變異體正在守護奧米加反應爐。突破包圍並搭上東側 [撤離直升機]，結束這場危機！',
       subNote: '戰術提示：地圖四角皆有醫療瓶、藍甲與彈藥箱，善用翻滾閃避砲火！',
       playerSpawn: { x: 200, y: 640 },
       allySpawns: [
@@ -3381,6 +3691,7 @@ class GameWorld {
     name = '特戰隊員',
     team = TEAMS.ALPHA,
     loadout = DEFAULT_LOADOUT,
+    startArmor = 100,
   } = {}) {
     const spawn =
       this.mode === GAME_MODES.CAMPAIGN
@@ -3391,6 +3702,7 @@ class GameWorld {
           )
         : this.pickSpawnPoint(team);
 
+    const initArmor = clamp(Math.round(Number(startArmor) || 100), 100, 200);
     const actualTeam = this.mode === GAME_MODES.PVP_FFA ? TEAMS.FFA : team;
     const player = this.createSoldierEntity({
       id,
@@ -3406,8 +3718,8 @@ class GameWorld {
           : 'player_specops',
       hp: 100,
       maxHp: 100,
-      armor: 100,
-      maxArmor: 100,
+      armor: initArmor,
+      maxArmor: initArmor,
       speed: 224,
     });
 
@@ -3439,9 +3751,11 @@ class GameWorld {
     return n;
   }
 
-  spawnAllyUnit(name, x, y, weaponId = 'g36') {
+  spawnAllyUnit(name, x, y, weaponId = 'g36', opts = {}) {
     const id = this.allocId('ally');
     const pos = this.findFreePosition(x, y, 16);
+    const hp = opts.hp ?? 125;
+    const armor = opts.armor ?? 60;
     const unit = this.createSoldierEntity({
       id,
       name,
@@ -3451,14 +3765,39 @@ class GameWorld {
       loadout: { 1: weaponId, 2: 'mp7', 3: 'he_frag', 4: 'm79' },
       isAlly: true,
       skin: 'ally_green',
-      hp: 125,
-      maxHp: 125,
-      armor: 60,
-      maxArmor: 100,
-      speed: 190,
+      hp,
+      maxHp: hp,
+      armor,
+      maxArmor: Math.max(100, armor),
+      speed: opts.speed ?? 190,
     });
+    unit.ownerPlayerId = opts.ownerPlayerId || null;
     this.units.set(id, unit);
     return unit;
+  }
+
+  spawnPlayerEscorts(player, count = 0) {
+    const n = clamp(Math.floor(Number(count) || 0), 0, 2);
+    if (n <= 0 || !player) return [];
+    const presets = [
+      { name: '護衛 Alpha', weapon: 'f2000', hp: 150, armor: 80, speed: 205, dx: -34, dy: -26 },
+      { name: '護衛 Bravo', weapon: 'm249', hp: 165, armor: 90, speed: 198, dx: -34, dy: 28 },
+    ];
+    const spawned = [];
+    for (let i = 0; i < n; i++) {
+      const p = presets[i];
+      const sx = clamp(player.x + p.dx, 40, this.width - 40);
+      const sy = clamp(player.y + p.dy, 40, this.height - 40);
+      spawned.push(
+        this.spawnAllyUnit(p.name, sx, sy, p.weapon, {
+          hp: p.hp,
+          armor: p.armor,
+          speed: p.speed,
+          ownerPlayerId: player.id,
+        })
+      );
+    }
+    return spawned;
   }
 
   spawnAiUnit(archetypeKey, x, y) {
@@ -3649,7 +3988,7 @@ class GameWorld {
           u.x = sp.x;
           u.y = sp.y;
           u.hp = Math.round(u.maxHp * 0.75);
-          u.armor = 50;
+          u.armor = Math.round(u.maxArmor * 0.5);
           u.alive = true;
           u.stunTimer = 0;
           u.burnTimer = 0;
@@ -3915,10 +4254,15 @@ class GameWorld {
 
       let followLeader = null;
       if (u.isAlly) {
-        for (const p of this.units.values()) {
-          if (p.isHuman && p.alive && p.team === u.team) {
-            followLeader = p;
-            break;
+        const owner = u.ownerPlayerId ? this.units.get(u.ownerPlayerId) : null;
+        if (owner && owner.alive && owner.team === u.team) {
+          followLeader = owner;
+        } else {
+          for (const p of this.units.values()) {
+            if (p.isHuman && p.alive && p.team === u.team) {
+              followLeader = p;
+              break;
+            }
           }
         }
       }
@@ -3982,18 +4326,23 @@ class GameWorld {
       return;
     }
 
-    // 2. Allied Squadmates in Campaign (only engage visible hostiles within 440px, stay tethered to leader)
+    // 2. Allied Squadmates in Campaign (engage visible hostiles within 500px, stay tethered to leader)
     if (u.isAlly) {
       let followLeader = null;
-      for (const p of this.units.values()) {
-        if (p.isHuman && p.alive && p.team === u.team) {
-          followLeader = p;
-          break;
+      const owner = u.ownerPlayerId ? this.units.get(u.ownerPlayerId) : null;
+      if (owner && owner.alive && owner.team === u.team) {
+        followLeader = owner;
+      } else {
+        for (const p of this.units.values()) {
+          if (p.isHuman && p.alive && p.team === u.team) {
+            followLeader = p;
+            break;
+          }
         }
       }
 
       let bestTarget = null;
-      let bestDist = 440;
+      let bestDist = 500;
       for (const other of this.units.values()) {
         if (!other.alive || !this.areHostile(u, other)) continue;
         const d = dist(u.x, u.y, other.x, other.y);
@@ -5327,6 +5676,12 @@ const STORAGE_KEY = 'aeolus_save_v1';
 const DEFAULT_SAVE = {
   playerName: 'Aeolus_01',
   totalScore: 0,
+  meritPoints: 0,
+  escortStock: 0,
+  armorStock: 0,
+  equipEscorts: 0,
+  equipHeavyArmor: false,
+  lastMissionId: 'compound_breach',
   clearedMissions: [],
   allGunsUnlocked: true,
   enableAllies: false,
@@ -5339,30 +5694,45 @@ const DEFAULT_SAVE = {
     4: 'rpg7',
   },
 };
+
+function sanitizeProfile(rawObj) {
+  const merged = {
+    ...DEFAULT_SAVE,
+    ...rawObj,
+    loadout: { ...DEFAULT_SAVE.loadout, ...(rawObj?.loadout || {}) },
+  };
+  if (rawObj && rawObj.meritPoints === undefined) {
+    merged.meritPoints = Math.max(0, Math.floor(Number(rawObj.totalScore) || 0));
+  }
+  merged.totalScore = Math.max(0, Math.floor(Number(merged.totalScore) || 0));
+  merged.meritPoints = Math.max(0, Math.floor(Number(merged.meritPoints) || 0));
+  merged.escortStock = Math.max(0, Math.floor(Number(merged.escortStock) || 0));
+  merged.armorStock = Math.max(0, Math.floor(Number(merged.armorStock) || 0));
+  merged.equipEscorts = Math.max(
+    0,
+    Math.min(2, merged.escortStock, Math.floor(Number(merged.equipEscorts) || 0))
+  );
+  merged.equipHeavyArmor = Boolean(merged.equipHeavyArmor && merged.armorStock > 0);
+  merged.clearedMissions = Array.isArray(merged.clearedMissions)
+    ? [...merged.clearedMissions]
+    : [];
+  return merged;
+}
 function loadProfile() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw);
-      return {
-        ...DEFAULT_SAVE,
-        ...parsed,
-        loadout: { ...DEFAULT_SAVE.loadout, ...(parsed.loadout || {}) },
-      };
+      return sanitizeProfile(JSON.parse(raw));
     }
   } catch {
     if (memoryStore.has(STORAGE_KEY)) {
-      return memoryStore.get(STORAGE_KEY);
+      return sanitizeProfile(memoryStore.get(STORAGE_KEY));
     }
   }
-  return { ...DEFAULT_SAVE, loadout: { ...DEFAULT_SAVE.loadout } };
+  return sanitizeProfile({});
 }
 function saveProfile(profile) {
-  const copy = {
-    ...DEFAULT_SAVE,
-    ...profile,
-    loadout: { ...DEFAULT_SAVE.loadout, ...(profile.loadout || {}) },
-  };
+  const copy = sanitizeProfile(profile);
   memoryStore.set(STORAGE_KEY, copy);
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(copy));
@@ -5612,6 +5982,8 @@ class LocalTransport {
     loadout,
     enableAllies = false,
     botCount = 5,
+    startArmor = 100,
+    escortCount = 0,
   }) {
     this.isMultiplayer = false;
     this.world = new GameWorld({
@@ -5625,7 +5997,11 @@ class LocalTransport {
       name: playerName,
       team: TEAMS.ALPHA,
       loadout,
+      startArmor,
     });
+    if (mode === GAME_MODES.CAMPAIGN || mode === GAME_MODES.COOP_WAVE) {
+      this.world.spawnPlayerEscorts(player, escortCount);
+    }
     this.localPlayerId = player.id;
     this.accum = 0;
     this.pendingEvents = [];
@@ -5675,6 +6051,8 @@ class WebSocketTransport {
     mapId = 'compound_breach',
     playerName = 'Aeolus_01',
     loadout,
+    startArmor = 100,
+    escortCount = 0,
     onReady,
     onError,
   }) {
@@ -5732,6 +6110,8 @@ class WebSocketTransport {
           mapId,
           playerName,
           loadout,
+          startArmor,
+          escortCount,
         })
       );
     });
@@ -5863,9 +6243,9 @@ class WebSocketTransport {
     }
   }
 
-  resetRoom({ mapId, mode }) {
+  resetRoom({ mapId, mode, startArmor = 100, escortCount = 0 }) {
     if (this.connected && this.ws?.readyState === WebSocket.OPEN) {
-      this.ws.send(JSON.stringify({ type: 'resetRoom', mapId, mode }));
+      this.ws.send(JSON.stringify({ type: 'resetRoom', mapId, mode, startArmor, escortCount }));
       return true;
     }
     return false;
@@ -6663,7 +7043,10 @@ class BattlefieldRenderer {
 
   drawExtractionZone(ctx, ez, active) {
     ctx.save();
-    const pulse = 0.65 + Math.sin(performance.now() * 0.006) * 0.3;
+    const now = performance.now();
+    const pulse = 0.65 + Math.sin(now * 0.006) * 0.3;
+
+    // Helipad Landing Circle + H Pad Markings
     ctx.strokeStyle = active
       ? `rgba(251, 191, 36, ${pulse})`
       : 'rgba(255, 255, 255, 0.28)';
@@ -6674,35 +7057,143 @@ class BattlefieldRenderer {
     ctx.stroke();
     ctx.setLineDash([]);
 
+    ctx.strokeStyle = active ? 'rgba(251, 191, 36, 0.45)' : 'rgba(255, 255, 255, 0.16)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(ez.x - 16, ez.y - 18);
+    ctx.lineTo(ez.x - 16, ez.y + 18);
+    ctx.moveTo(ez.x + 16, ez.y - 18);
+    ctx.lineTo(ez.x + 16, ez.y + 18);
+    ctx.moveTo(ez.x - 16, ez.y);
+    ctx.lineTo(ez.x + 16, ez.y);
+    ctx.stroke();
+
     if (active) {
       ctx.fillStyle = 'rgba(20, 184, 166, 0.22)';
       ctx.beginPath();
       ctx.arc(ez.x, ez.y, ez.r, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cute Hot-Air Extraction Balloon Icon
-      const bob = Math.sin(performance.now() * 0.005) * 4;
-      ctx.fillStyle = '#f59e0b';
+      // Top-Down SpecOps Extraction Helicopter
+      const bob = Math.sin(now * 0.005) * 3;
+      const hx = ez.x;
+      const hy = ez.y - 12 + bob;
+      const heading = -0.32;
+      const rotorAngle = now * 0.022;
+
+      // Ground Drop Shadow
+      ctx.save();
+      ctx.translate(ez.x + 14, ez.y + 8);
+      ctx.rotate(heading);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 34, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(-52, -3, 28, 6);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.rotate(heading);
+
+      // Twin Landing Skids
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-22, -17);
+      ctx.lineTo(22, -17);
+      ctx.moveTo(-22, 17);
+      ctx.lineTo(22, 17);
+      ctx.stroke();
+
+      // Tail Boom & Horizontal Stabilizers
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#16202c';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.roundRect(-52, -4, 34, 8, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(-46, -12, 6, 24);
+      ctx.strokeRect(-46, -12, 6, 24);
+
+      // Tail Rotor Blur
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      const tailSpan = 7 + Math.sin(now * 0.04) * 2;
+      ctx.beginPath();
+      ctx.moveTo(-51, -tailSpan);
+      ctx.lineTo(-51, tailSpan);
+      ctx.stroke();
+
+      // Helicopter Main Fuselage
+      ctx.fillStyle = '#1e293b';
       ctx.strokeStyle = '#16202c';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(ez.x, ez.y - 18 + bob, 18, 0, Math.PI * 2);
+      ctx.ellipse(2, 0, 30, 15, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#14b8a6';
+
+      // Aeolus Amber Trim Stripe
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(-14, -4, 18, 8);
+
+      // Glossy Cockpit Canopy
+      ctx.fillStyle = '#38bdf8';
+      ctx.strokeStyle = '#0c4a6e';
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.ellipse(ez.x, ez.y - 18 + bob, 8, 17, 0, 0, Math.PI * 2);
+      ctx.ellipse(17, 0, 11, 10, 0, -Math.PI * 0.55, Math.PI * 0.55);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.beginPath();
+      ctx.ellipse(19, -3.5, 4, 2.2, 0.3, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#fbbf24';
+      // Main Rotor Wash Disc + 4 Spinning Rotor Blades
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.14)';
       ctx.beginPath();
-      ctx.roundRect(ez.x - 46, ez.y + 4, 92, 28, 10);
+      ctx.arc(-2, 0, 44, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(-2, 0);
+      ctx.rotate(rotorAngle);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let b = 0; b < 4; b++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.fillRect(-2.5, 0, 5, 43);
+        ctx.strokeRect(-2.5, 0, 5, 43);
+      }
+      ctx.fillStyle = '#fbbf24';
+      ctx.strokeStyle = '#16202c';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      ctx.restore();
+
+      // Extraction Pill Label
+      ctx.fillStyle = '#fbbf24';
+      ctx.strokeStyle = '#16202c';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(ez.x - 48, ez.y + 18, 96, 26, 10);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#16202c';
       ctx.font = '900 12px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('🎈 撤離熱氣球', ez.x, ez.y + 22);
+      ctx.fillText('🚁 撤離直升機', ez.x, ez.y + 35);
     }
     ctx.restore();
   }
@@ -7480,13 +7971,13 @@ class BattlefieldRenderer {
       ctx.strokeStyle = '#16202c';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.roundRect(-50, -16, 100, 32, 99);
+      ctx.roundRect(-56, -16, 112, 32, 99);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#16202c';
       ctx.font = '900 12px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('🎈 撤離熱氣球 ➔', 0, 4);
+      ctx.fillText('🚁 撤離直升機 ➔', 0, 4);
       ctx.restore();
     }
   }
@@ -7889,12 +8380,13 @@ class GameUI {
 
     this.selectedTab = CAMPAIGNS[0].id; // or 'multiplayer'
     this.selectedMissionIdx = 0;
+    this.lastMatchConfig = null;
     this.hasAutoDetectedServer = false;
 
     this.cacheDom();
     this.buildCartridgeBelt();
     this.bindEvents();
-    this.renderAllMenu();
+    this.selectMissionByMapId(this.profile.lastMissionId || CAMPAIGNS[0].missions[0]);
   }
 
   cacheDom() {
@@ -7923,6 +8415,22 @@ class GameUI {
     this.optAllies = document.getElementById('opt-allies');
     this.optGore = document.getElementById('opt-gore');
     this.optSound = document.getElementById('opt-sound');
+
+    this.btnOpenShop = document.getElementById('btn-open-shop');
+    this.btnShopMerit = document.getElementById('btn-shop-merit');
+    this.launchPerksBar = document.getElementById('launch-perks-bar');
+    this.shopModal = document.getElementById('shop-modal');
+    this.shopRankNote = document.getElementById('shop-rank-note');
+    this.shopMeritPill = document.getElementById('shop-merit-pill');
+    this.shopEscortStock = document.getElementById('shop-escort-stock');
+    this.shopArmorStock = document.getElementById('shop-armor-stock');
+    this.shopEscortEquipVal = document.getElementById('shop-escort-equip-val');
+    this.btnBuyEscort = document.getElementById('btn-buy-escort');
+    this.btnBuyArmor = document.getElementById('btn-buy-armor');
+    this.btnEscortMinus = document.getElementById('btn-escort-minus');
+    this.btnEscortPlus = document.getElementById('btn-escort-plus');
+    this.btnToggleArmorEquip = document.getElementById('btn-toggle-armor-equip');
+    this.btnCloseShop = document.getElementById('btn-close-shop');
 
     if (this.mpMapSelect) {
       this.mpMapSelect.innerHTML = '';
@@ -8066,19 +8574,32 @@ class GameUI {
       this.launchSelectedMatch();
     });
 
+    this.btnOpenShop?.addEventListener('click', () => this.openShopModal());
+    this.launchPerksBar?.addEventListener('click', () => this.openShopModal());
+    this.btnCloseShop?.addEventListener('click', () => this.shopModal?.classList.add('hidden'));
+    this.btnBuyEscort?.addEventListener('click', () => this.buyShopItem('escort'));
+    this.btnBuyArmor?.addEventListener('click', () => this.buyShopItem('heavyArmor'));
+    this.btnEscortMinus?.addEventListener('click', () => this.adjustEquippedEscorts(-1));
+    this.btnEscortPlus?.addEventListener('click', () => this.adjustEquippedEscorts(1));
+    this.btnToggleArmorEquip?.addEventListener('click', () => this.toggleEquippedArmor());
+
     document.getElementById('btn-hud-menu').addEventListener('click', () => {
       this.resultModal.classList.add('hidden');
-      this.onReturnToMenu();
+      this.onReturnToMenu(false);
     });
 
     document.getElementById('btn-result-menu').addEventListener('click', () => {
       this.resultModal.classList.add('hidden');
-      this.onReturnToMenu();
+      this.onReturnToMenu(true);
     });
 
     document.getElementById('btn-result-retry').addEventListener('click', () => {
       this.resultModal.classList.add('hidden');
-      this.launchSelectedMatch(true);
+      if (this.lastMatchConfig) {
+        this.onLaunchMatch({ ...this.lastMatchConfig }, true);
+      } else {
+        this.launchSelectedMatch(true);
+      }
     });
 
     this.btnResultNext.addEventListener('click', () => {
@@ -8127,11 +8648,127 @@ class GameUI {
     }
   }
 
+  getMissionMeta(mapId) {
+    for (let campIdx = 0; campIdx < CAMPAIGNS.length; campIdx++) {
+      const camp = CAMPAIGNS[campIdx];
+      const missionIdx = camp.missions.indexOf(mapId);
+      if (missionIdx >= 0) {
+        return {
+          campIdx,
+          campId: camp.id,
+          missionIdx,
+          code: `${campIdx + 1}-${missionIdx + 1}`,
+          mapDef: MAPS[mapId],
+        };
+      }
+    }
+    return null;
+  }
+
+  getSelectedCampaignMapId() {
+    const camp = CAMPAIGNS.find((c) => c.id === this.selectedTab) || CAMPAIGNS[0];
+    return camp.missions[this.selectedMissionIdx] || camp.missions[0];
+  }
+
+  selectMissionByMapId(mapId) {
+    const meta = this.getMissionMeta(mapId);
+    if (meta) {
+      this.selectedTab = meta.campId;
+      this.selectedMissionIdx = meta.missionIdx;
+    } else {
+      this.selectedTab = CAMPAIGNS[0].id;
+      this.selectedMissionIdx = 0;
+    }
+    this.renderAllMenu();
+  }
+
+  openShopModal() {
+    this.renderShopUi();
+    this.shopModal?.classList.remove('hidden');
+  }
+
+  buyShopItem(itemKey) {
+    const item = SHOP_ITEMS[itemKey];
+    if (!item || (this.profile.meritPoints || 0) < item.cost) return;
+    this.profile.meritPoints -= item.cost;
+    if (itemKey === 'escort') {
+      this.profile.escortStock = (this.profile.escortStock || 0) + 1;
+      if ((this.profile.equipEscorts || 0) < item.maxPerSortie) {
+        this.profile.equipEscorts = (this.profile.equipEscorts || 0) + 1;
+      }
+    } else if (itemKey === 'heavyArmor') {
+      this.profile.armorStock = (this.profile.armorStock || 0) + 1;
+      this.profile.equipHeavyArmor = true;
+    }
+    this.onSaveProfile(this.profile);
+    this.renderAllMenu();
+  }
+
+  adjustEquippedEscorts(delta) {
+    const maxAllowed = Math.min(SHOP_ITEMS.escort.maxPerSortie, this.profile.escortStock || 0);
+    const next = Math.max(0, Math.min(maxAllowed, (this.profile.equipEscorts || 0) + delta));
+    this.profile.equipEscorts = next;
+    this.onSaveProfile(this.profile);
+    this.renderShopUi();
+  }
+
+  toggleEquippedArmor() {
+    if ((this.profile.armorStock || 0) <= 0) return;
+    this.profile.equipHeavyArmor = !this.profile.equipHeavyArmor;
+    this.onSaveProfile(this.profile);
+    this.renderShopUi();
+  }
+
+  renderShopUi() {
+    const merit = this.profile.meritPoints || 0;
+    const escortStock = this.profile.escortStock || 0;
+    const armorStock = this.profile.armorStock || 0;
+    const equipEscorts = Math.min(SHOP_ITEMS.escort.maxPerSortie, escortStock, this.profile.equipEscorts || 0);
+    const equipArmor = armorStock > 0 && Boolean(this.profile.equipHeavyArmor);
+    this.profile.equipEscorts = equipEscorts;
+    this.profile.equipHeavyArmor = equipArmor;
+
+    if (this.btnShopMerit) this.btnShopMerit.textContent = String(merit);
+    if (this.shopMeritPill) this.shopMeritPill.textContent = `可用戰功: ${merit}`;
+    if (this.shopRankNote) {
+      this.shopRankNote.textContent = `累計戰功: ${this.profile.totalScore} · 兌換戰術物資不會降低軍階`;
+    }
+    if (this.shopEscortStock) this.shopEscortStock.textContent = String(escortStock);
+    if (this.shopArmorStock) this.shopArmorStock.textContent = String(armorStock);
+    if (this.shopEscortEquipVal) this.shopEscortEquipVal.textContent = `${equipEscorts} / 2`;
+
+    if (this.btnBuyEscort) {
+      this.btnBuyEscort.disabled = merit < SHOP_ITEMS.escort.cost;
+    }
+    if (this.btnBuyArmor) {
+      this.btnBuyArmor.disabled = merit < SHOP_ITEMS.heavyArmor.cost;
+    }
+    if (this.btnEscortMinus) {
+      this.btnEscortMinus.disabled = equipEscorts <= 0;
+    }
+    if (this.btnEscortPlus) {
+      this.btnEscortPlus.disabled = equipEscorts >= Math.min(2, escortStock);
+    }
+    if (this.btnToggleArmorEquip) {
+      this.btnToggleArmorEquip.disabled = armorStock <= 0;
+      this.btnToggleArmorEquip.textContent = equipArmor ? '已啟用 (200 護甲)' : '未啟用';
+      this.btnToggleArmorEquip.classList.toggle('active', equipArmor);
+    }
+
+    if (this.launchPerksBar) {
+      const armorSummary = equipArmor ? '重型護甲 200 已就緒' : `重型護甲 未啟用 (庫存 ${armorStock})`;
+      const escortSummary = equipEscorts > 0 ? `戰術護衛 ${equipEscorts} 名隨行` : `戰術護衛 0 名 (庫存 ${escortStock})`;
+      this.launchPerksBar.textContent = `🏪 軍需整備：${armorSummary} ｜ ${escortSummary}（點此兌換）`;
+      this.launchPerksBar.classList.toggle('has-perks', equipArmor || equipEscorts > 0);
+    }
+  }
+
   renderAllMenu() {
     this.renderCampaignNav();
     this.renderMissionTabsAndDossier();
     this.renderEquipmentBays();
     this.renderOptionsLeds();
+    this.renderShopUi();
   }
 
   renderOptionsLeds() {
@@ -8146,11 +8783,14 @@ class GameUI {
   renderCampaignNav() {
     this.campaignNav.innerHTML = '';
     for (const camp of CAMPAIGNS) {
+      const clearedCount = camp.missions.filter((id) =>
+        this.profile.clearedMissions.includes(id)
+      ).length;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `campaign-btn ${this.selectedTab === camp.id ? 'active' : ''}`;
       btn.innerHTML = `
-        <span class="camp-badge">${camp.badge}</span>
+        <span class="camp-badge">${camp.badge} · ${clearedCount}/${camp.missions.length}</span>
         <span class="camp-title">${camp.title}</span>
         <span class="camp-en">${camp.enTitle}</span>
       `;
@@ -8182,7 +8822,7 @@ class GameUI {
 
   renderMissionTabsAndDossier() {
     const rank = getRankForScore(this.profile.totalScore);
-    this.dossierRank.textContent = `階級: ${rank.title} | 戰功: ${this.profile.totalScore}`;
+    this.dossierRank.textContent = `階級: ${rank.title} | 可用戰功: ${this.profile.meritPoints || 0}`;
 
     this.missionTabs.innerHTML = '';
     if (this.selectedTab === 'multiplayer') {
@@ -8209,11 +8849,14 @@ class GameUI {
       tab.innerHTML = `<span>${isCoopCamp ? 'CO-OP' : 'MP'}</span><span class="mission-flag">${isCoopCamp ? '🤝' : '⚔️'}</span>`;
       this.missionTabs.appendChild(tab);
       this.checkMultiplayerHealth(true);
+      this.renderShopUi();
       return;
     }
 
     this.mpConfigPanel.classList.add('hidden');
-    const camp = CAMPAIGNS.find((c) => c.id === this.selectedTab) || CAMPAIGNS[0];
+    const campIdx = CAMPAIGNS.findIndex((c) => c.id === this.selectedTab);
+    const camp = CAMPAIGNS[campIdx >= 0 ? campIdx : 0];
+    const chapNum = (campIdx >= 0 ? campIdx : 0) + 1;
 
     camp.missions.forEach((mId, idx) => {
       const cleared = this.profile.clearedMissions.includes(mId);
@@ -8221,7 +8864,7 @@ class GameUI {
       tab.type = 'button';
       tab.className = `mission-tab ${idx === this.selectedMissionIdx ? 'active' : ''}`;
       const badge = cleared ? '★' : camp.id === 'mutant_ops' ? '☣' : '🎯';
-      tab.innerHTML = `<span>${idx + 1}</span><span class="mission-flag">${badge}</span>`;
+      tab.innerHTML = `<span>${chapNum}-${idx + 1}</span><span class="mission-flag">${badge}</span>`;
       tab.addEventListener('click', () => {
         this.selectedMissionIdx = idx;
         this.renderMissionTabsAndDossier();
@@ -8232,10 +8875,11 @@ class GameUI {
     const activeMapId = camp.missions[this.selectedMissionIdx];
     const mapDef = MAPS[activeMapId];
     if (mapDef) {
-      this.dossierTitle.textContent = `${mapDef.name} (${mapDef.enName})`;
+      this.dossierTitle.textContent = `${chapNum}-${this.selectedMissionIdx + 1} ${mapDef.name} (${mapDef.enName})`;
       this.dossierStory.textContent = mapDef.story;
       this.dossierTip.textContent = mapDef.subNote;
     }
+    this.renderShopUi();
   }
 
   renderEquipmentBays() {
@@ -8273,24 +8917,25 @@ class GameUI {
         mode === GAME_MODES.CAMPAIGN
           ? (this.mpMapSelect?.value || 'compound_breach')
           : 'pvp_crossfire';
-      this.onLaunchMatch(
-        {
-          mapId,
-          mode,
-          useWebSocket: useWs,
-          wsUrl: this.mpWsUrl.value.trim(),
-          roomId: this.mpRoomId.value.trim() || 'room-1',
-        },
-        preferResetRoom
-      );
+      const cfg = {
+        mapId,
+        mode,
+        useWebSocket: useWs,
+        wsUrl: this.mpWsUrl.value.trim(),
+        roomId: this.mpRoomId.value.trim() || 'room-1',
+      };
+      this.lastMatchConfig = { ...cfg };
+      this.onLaunchMatch(cfg, preferResetRoom);
     } else {
       const camp = CAMPAIGNS.find((c) => c.id === this.selectedTab) || CAMPAIGNS[0];
       const mapId = camp.missions[this.selectedMissionIdx];
-      this.onLaunchMatch({
+      const cfg = {
         mapId,
         mode: GAME_MODES.CAMPAIGN,
         useWebSocket: false,
-      });
+      };
+      this.lastMatchConfig = { ...cfg };
+      this.onLaunchMatch(cfg);
     }
   }
 
@@ -8366,6 +9011,7 @@ class GameUI {
       this.hudHpBar.style.width = `${Math.max(0, (me.hp / me.maxHp) * 100)}%`;
       this.hudArmorNum.textContent = Math.max(0, me.armor);
       this.hudArmorBar.style.width = `${Math.max(0, (me.armor / me.maxArmor) * 100)}%`;
+      this.hudArmorBar.classList.toggle('heavy-armor', me.maxArmor > 100);
       this.hudKickback.textContent = Math.round(me.kickback);
 
       const activeDef = WEAPONS[me.weaponId] || WEAPONS.g36;
@@ -8390,17 +9036,19 @@ class GameUI {
 
     // Objective / Score Pill
     const netBadge = isMultiplayer ? ` | 🌐 ${pingMs}ms` : '';
+    const missionMeta = this.getMissionMeta(snapshot.mapId);
+    const codePrefix = missionMeta ? `${missionMeta.code} | ` : '';
     if (snapshot.mode === GAME_MODES.CAMPAIGN) {
       if (me && !me.alive && !snapshot.missionFailed) {
-        this.hudObjectivePill.textContent = `隊友作戰中 | 剩餘敵軍: ${snapshot.enemiesLeft}${netBadge}`;
+        this.hudObjectivePill.textContent = `${codePrefix}隊友作戰中 | 剩餘敵軍: ${snapshot.enemiesLeft}${netBadge}`;
         this.centerBanner.textContent = `陣亡重整中... ${me.respawnTimer.toFixed(1)} 秒後於隊友身旁復活`;
         this.centerBanner.classList.remove('hidden');
       } else if (snapshot.sectorCleared) {
-        this.hudObjectivePill.textContent = `目標達成：前往 [撤離熱氣球]！${netBadge}`;
-        this.centerBanner.textContent = '區域敵軍全數肅清！跟著 [撤離熱氣球 ➔] 搭機離開！';
+        this.hudObjectivePill.textContent = `${codePrefix}前往 [撤離直升機]！${netBadge}`;
+        this.centerBanner.textContent = '區域敵軍全數肅清！跟著 [撤離直升機 ➔] 搭機離開！';
         this.centerBanner.classList.remove('hidden');
       } else {
-        this.hudObjectivePill.textContent = `剩餘敵軍: ${snapshot.enemiesLeft}${netBadge}`;
+        this.hudObjectivePill.textContent = `${codePrefix}剩餘敵軍: ${snapshot.enemiesLeft}${netBadge}`;
         if (!holdBanner) this.centerBanner.classList.add('hidden');
       }
     } else if (snapshot.mode === GAME_MODES.COOP_WAVE) {
@@ -8437,13 +9085,15 @@ class GameUI {
   }
 
   showResultModal({ victory, me, mapId }) {
+    const meta = this.getMissionMeta(mapId);
+    const stageText = meta ? `關卡 ${meta.code} ${meta.mapDef?.name || ''} — ` : '';
     this.resultTitle.textContent = victory
       ? '任務完成！MISSION ACCOMPLISHED'
       : '行動失敗！KILLED IN ACTION';
     this.resultTitle.style.color = victory ? '#facc15' : '#ef4444';
     this.resultSub.textContent = victory
-      ? '成功突破敵軍防線並完成撤離！戰功已計入軍階檔案。'
-      : '你在激戰中倒下了，可隨時調整裝備再次出擊！';
+      ? `${stageText}成功突破敵軍防線並搭上直升機撤離！戰功已計入軍階與軍需處。`
+      : `${stageText}你在激戰中倒下了，回大廳將停留在本關或可隨時重整裝備再戰！`;
 
     const acc =
       me && me.shotsFired > 0
@@ -8455,7 +9105,7 @@ class GameUI {
       <div>殲滅敵軍: <strong style="color:#facc15">${me?.kills || 0}</strong></div>
       <div>命中率: <strong style="color:#4ade80">${acc}%</strong></div>
       <div>本場戰功: <strong style="color:#38bdf8">+${me?.score || 0}</strong></div>
-      <div>當前階級: <strong>${rank.title}</strong></div>
+      <div>可用戰功 / 階級: <strong>${this.profile.meritPoints || 0} / ${rank.title}</strong></div>
     `;
 
     const hasNextCoop =
@@ -8468,13 +9118,13 @@ class GameUI {
       !victory || (this.selectedTab === 'multiplayer' && !hasNextCoop)
     );
     this.resultModal.classList.remove('hidden');
-    void mapId;
   }
 }
 
 
 // ---- src/client/main.js ----
 // Main Client Entrypoint: Input Loop, Transport Binding, Canvas Resize & Match Lifecycle
+
 
 
 
@@ -8494,6 +9144,8 @@ class EndlessWarClient {
     this.inBattle = false;
     this.resultShown = false;
     this.noticeBannerTimer = 0;
+    this.activeMatchMeta = null;
+    this.lastMatchResult = null;
 
     this.keys = new Set();
     this.mouseX = 400;
@@ -8511,19 +9163,29 @@ class EndlessWarClient {
         this.profile = saveProfile(updated);
         this.sound.enabled = this.profile.soundEnabled;
         this.renderer.goreFx = this.profile.goreFx;
+        this.ui.profile = this.profile;
       },
       onLaunchMatch: (opts, preferResetRoom = false) => {
-        if (
-          preferResetRoom &&
-          this.transport?.isMultiplayer &&
-          this.transport.resetRoom({ mapId: opts.mapId, mode: opts.mode })
-        ) {
-          this.resultShown = false;
-          return;
+        if (preferResetRoom && this.transport?.isMultiplayer) {
+          const isCoopOrCamp =
+            opts.mode === GAME_MODES.CAMPAIGN || opts.mode === GAME_MODES.COOP_WAVE;
+          const perks = this.consumeSortiePerks(isCoopOrCamp);
+          if (
+            this.transport.resetRoom({
+              mapId: opts.mapId,
+              mode: opts.mode,
+              ...perks,
+            })
+          ) {
+            this.resultShown = false;
+            this.lastMatchResult = null;
+            this.activeMatchMeta = { mapId: opts.mapId, mode: opts.mode, useWebSocket: true };
+            return;
+          }
         }
         this.startMatch(opts);
       },
-      onReturnToMenu: () => this.stopMatchAndReturn(),
+      onReturnToMenu: (fromResultModal = false) => this.stopMatchAndReturn(fromResultModal),
       onSwitchSlot: (slot) => {
         this.pendingSlot = slot;
       },
@@ -8638,6 +9300,33 @@ class EndlessWarClient {
     );
   }
 
+  consumeSortiePerks(applyPerks) {
+    let startArmor = 100;
+    let escortCount = 0;
+    if (applyPerks) {
+      escortCount = Math.min(2, this.profile.escortStock || 0, this.profile.equipEscorts || 0);
+      const useHeavyArmor =
+        (this.profile.armorStock || 0) > 0 && Boolean(this.profile.equipHeavyArmor);
+      if (useHeavyArmor) {
+        startArmor = 200;
+        this.profile.armorStock = Math.max(0, (this.profile.armorStock || 0) - 1);
+        if (this.profile.armorStock <= 0) {
+          this.profile.equipHeavyArmor = false;
+        }
+      }
+      if (escortCount > 0) {
+        this.profile.escortStock = Math.max(0, (this.profile.escortStock || 0) - escortCount);
+        this.profile.equipEscorts = Math.min(
+          this.profile.equipEscorts || 0,
+          this.profile.escortStock
+        );
+      }
+    }
+    this.profile = saveProfile(this.profile);
+    this.ui.profile = this.profile;
+    return { startArmor, escortCount };
+  }
+
   startMatch({ mapId, mode, useWebSocket, wsUrl, roomId }) {
     this.sound.unlock();
     if (this.transport) {
@@ -8648,7 +9337,15 @@ class EndlessWarClient {
     this.keys.clear();
     this.mouseDownLeft = false;
     this.resultShown = false;
+    this.lastMatchResult = null;
     this.inBattle = true;
+    this.activeMatchMeta = { mapId, mode, useWebSocket: Boolean(useWebSocket && wsUrl) };
+
+    if (!useWebSocket && mode === GAME_MODES.CAMPAIGN) {
+      this.profile.lastMissionId = mapId;
+    }
+    const isCoopOrCamp = mode === GAME_MODES.CAMPAIGN || mode === GAME_MODES.COOP_WAVE;
+    const { startArmor, escortCount } = this.consumeSortiePerks(isCoopOrCamp);
 
     this.ui.showBattleScreen();
     this.handleResize();
@@ -8662,6 +9359,8 @@ class EndlessWarClient {
         mapId,
         playerName: this.profile.playerName,
         loadout: this.profile.loadout,
+        startArmor,
+        escortCount,
         onReady: () => {
           this.resultShown = false;
           this.noticeBannerTimer = 0;
@@ -8680,6 +9379,7 @@ class EndlessWarClient {
           const banner = document.getElementById('center-banner');
           banner.textContent = `${msg} — 已自動切換為本地 AI 模擬模式`;
           banner.classList.remove('hidden');
+          this.activeMatchMeta = { mapId, mode, useWebSocket: false };
           this.transport = new LocalTransport({
             mapId,
             mode,
@@ -8687,6 +9387,8 @@ class EndlessWarClient {
             loadout: this.profile.loadout,
             enableAllies: this.profile.enableAllies,
             botCount: 5,
+            startArmor,
+            escortCount,
           });
           this.renderer.initMap(this.transport.getMapDef());
         },
@@ -8700,6 +9402,8 @@ class EndlessWarClient {
         loadout: this.profile.loadout,
         enableAllies: this.profile.enableAllies,
         botCount: 5,
+        startArmor,
+        escortCount,
       });
       this.renderer.initMap(this.transport.getMapDef());
 
@@ -8710,7 +9414,7 @@ class EndlessWarClient {
     }
   }
 
-  stopMatchAndReturn() {
+  stopMatchAndReturn(fromResultModal = false) {
     if (this.transport) {
       this.transport.disconnect();
       this.transport = null;
@@ -8719,6 +9423,25 @@ class EndlessWarClient {
     this.keys.clear();
     this.mouseDownLeft = false;
     this.ui.showMenuScreen();
+
+    if (
+      fromResultModal &&
+      this.lastMatchResult?.victory &&
+      !this.lastMatchResult.useWebSocket &&
+      this.lastMatchResult.mode === GAME_MODES.CAMPAIGN
+    ) {
+      this.ui.selectMissionByMapId(this.lastMatchResult.mapId);
+      this.ui.advanceToNextMission();
+      this.profile.lastMissionId = this.ui.getSelectedCampaignMapId();
+      this.profile = saveProfile(this.profile);
+      this.ui.profile = this.profile;
+    } else if (
+      this.activeMatchMeta &&
+      !this.activeMatchMeta.useWebSocket &&
+      this.activeMatchMeta.mode === GAME_MODES.CAMPAIGN
+    ) {
+      this.ui.selectMissionByMapId(this.activeMatchMeta.mapId);
+    }
   }
 
   gatherInputCommand() {
@@ -8785,13 +9508,21 @@ class EndlessWarClient {
         // Handle Campaign Mission Victory / Defeat
         if (!this.resultShown && (snapshot.missionCompleted || snapshot.missionFailed)) {
           this.resultShown = true;
+          this.lastMatchResult = {
+            victory: snapshot.missionCompleted,
+            mapId: snapshot.mapId,
+            mode: snapshot.mode,
+            useWebSocket: this.transport.isMultiplayer,
+          };
           if (me && me.score > 0) {
             this.profile.totalScore += me.score;
+            this.profile.meritPoints = (this.profile.meritPoints || 0) + me.score;
           }
           if (snapshot.missionCompleted && !this.profile.clearedMissions.includes(snapshot.mapId)) {
             this.profile.clearedMissions.push(snapshot.mapId);
           }
           this.profile = saveProfile(this.profile);
+          this.ui.profile = this.profile;
           setTimeout(() => {
             if (this.inBattle) {
               this.ui.showResultModal({

@@ -209,7 +209,7 @@ export const MAPS = {
       width: 1760,
       height: 1280,
       story: '敵軍武裝部隊佔領了前線補給站與指揮據點！狂風特攻隊將獨自滲透清場，善用門窗視角與牆角反彈手榴彈各個擊破！',
-      subNote: '戰術提示：手榴彈遇牆壁會物理反彈，可透過門窗或彈牆切入死角！肅清後前往 [撤離熱氣球]！',
+      subNote: '戰術提示：手榴彈遇牆壁會物理反彈，可透過門窗或彈牆切入死角！肅清後前往 [撤離直升機]！',
       playerSpawn: { x: 210, y: 1060 },
       allySpawns: [
         { x: 285, y: 1020, weapon: 'g36', name: 'Cpl. Miller' },
@@ -322,7 +322,7 @@ export const MAPS = {
       aiReactionDelay: 0.24,
       width: 1860,
       height: 1280,
-      story: '河岸對面集結了敵軍哨兵與裝甲戰車，企圖封鎖雙木橋！搶佔橋頭沙包掩體，壓制對岸守軍並登上東岸 [撤離熱氣球]！',
+      story: '河岸對面集結了敵軍哨兵與裝甲戰車，企圖封鎖雙木橋！搶佔橋頭沙包掩體，壓制對岸守軍並登上東岸 [撤離直升機]！',
       subNote: '戰術提示：遠距離交火時步槍與狙擊槍最有效，散彈槍過遠會大幅衰減傷害！',
       playerSpawn: { x: 220, y: 620 },
       allySpawns: [
@@ -387,9 +387,25 @@ export const MAPS = {
   })(),
 
   // =========================================================================
-  // MISSION 2-1: Jungle Tank Ambush (Directly modeled after image_3.png!)
+  // MISSION 2-1: Jungle Tank Ambush
   // =========================================================================
   jungle_tanks: (() => {
+    const startOutpost = buildRoom({
+      x: 70,
+      y: 920,
+      w: 320,
+      h: 300,
+      floorStyle: 'wood_cabin',
+      openings: {
+        north: [{ offset: 75, width: 95, type: 'door' }],
+        east: [
+          { offset: 60, width: 70, type: 'window' },
+          { offset: 165, width: 95, type: 'door' },
+        ],
+      },
+      props: [{ type: 'desk', x: 100, y: 955, w: 90, h: 42 }],
+    });
+
     const cabin = buildRoom({
       x: 1310,
       y: 70,
@@ -418,32 +434,36 @@ export const MAPS = {
       aiReactionDelay: 0.22,
       width: 1800,
       height: 1280,
-      story: '敵軍重裝坦克車隊正在穿越林地谷地！利用林間巨石與木屋掩護，以反裝甲武器擊毀戰車並抵達北側 [撤離熱氣球]！',
-      subNote: '戰術提示：戰車砲塔轉向較慢，繞側身用 RPG-7 或 M67 高爆手榴彈解決牠！',
-      playerSpawn: { x: 210, y: 1090 },
+      story: '敵軍重裝坦克車隊正在穿越林地谷地！先依託前哨木屋掩體整裝，逐一伏擊分駐兩側的戰車，並抵達北側 [撤離直升機]！',
+      subNote: '戰術提示：善用前哨木屋與巨石掩護，先突破西側第一台戰車再推進東側；戰車砲塔轉向較慢，繞側用 RPG-7 或手榴彈解決牠！',
+      playerSpawn: { x: 185, y: 1080 },
       allySpawns: [
-        { x: 295, y: 1050, weapon: 'm249', name: 'Sgt. Woods' },
-        { x: 170, y: 985, weapon: 'g36', name: 'Cpl. Mason' },
+        { x: 255, y: 1060, weapon: 'm249', name: 'Sgt. Woods' },
+        { x: 155, y: 1140, weapon: 'g36', name: 'Cpl. Mason' },
       ],
       teamSpawns: {
-        [TEAMS.ALPHA]: [{ x: 210, y: 1090 }, { x: 295, y: 1040 }],
+        [TEAMS.ALPHA]: [{ x: 185, y: 1080 }, { x: 255, y: 1060 }],
         [TEAMS.BRAVO]: [{ x: 1480, y: 220 }, { x: 1380, y: 820 }],
       },
       extractionZone: { x: 1540, y: 215, r: 90, label: 'THIS WAY' },
-      floors: [cabin.floor],
+      floors: [startOutpost.floor, cabin.floor],
       obstacles: [
+        ...startOutpost.obstacles,
         ...cabin.obstacles,
-        // Diagonal / Stepped Sandbag Trench Line (just like image_3.png!)
+        // Diagonal / Stepped Sandbag Trench Line
         { x: 1040, y: 95, w: 42, h: 135, type: OBSTACLE_TYPES.SANDBAG, hp: 210, maxHp: 210 },
         { x: 1105, y: 265, w: 42, h: 135, type: OBSTACLE_TYPES.SANDBAG, hp: 210, maxHp: 210 },
         { x: 1210, y: 440, w: 125, h: 38, type: OBSTACLE_TYPES.SANDBAG, hp: 210, maxHp: 210 },
         { x: 1365, y: 525, w: 135, h: 38, type: OBSTACLE_TYPES.SANDBAG, hp: 210, maxHp: 210 },
+        // Spawn Exit Cover & Tank-Separating Mid-Field Cover
+        { x: 260, y: 710, w: 110, h: 84, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
+        { x: 520, y: 940, w: 110, h: 86, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
+        { x: 430, y: 1110, w: 36, h: 95, type: OBSTACLE_TYPES.SANDBAG, hp: 220, maxHp: 220 },
+        { x: 760, y: 640, w: 120, h: 210, type: OBSTACLE_TYPES.VEHICLE, variant: 'camo_truck' },
         // Jungle Boulders & Crates
-        { x: 640, y: 310, w: 92, h: 76, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
-        { x: 460, y: 840, w: 88, h: 72, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
-        { x: 1240, y: 940, w: 105, h: 82, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
-        { x: 850, y: 640, w: 58, h: 58, type: OBSTACLE_TYPES.CRATE, hp: 100, maxHp: 100 },
-        { x: 915, y: 655, w: 58, h: 58, type: OBSTACLE_TYPES.CRATE, hp: 100, maxHp: 100 },
+        { x: 620, y: 310, w: 96, h: 78, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
+        { x: 1240, y: 960, w: 108, h: 84, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
+        { x: 520, y: 690, w: 58, h: 58, type: OBSTACLE_TYPES.CRATE, hp: 100, maxHp: 100 },
       ],
       foliage: [
         { x: 260, y: 180, r: 78 },
@@ -456,28 +476,28 @@ export const MAPS = {
         { x: 1620, y: 1060, r: 74 },
       ],
       pickups: [
+        { x: 140, y: 1020, type: PICKUP_TYPES.AMMO },
+        { x: 640, y: 1060, type: PICKUP_TYPES.ARMOR },
+        { x: 950, y: 610, type: PICKUP_TYPES.MEDKIT },
         { x: 1130, y: 115, type: PICKUP_TYPES.MEDKIT },
         { x: 1440, y: 130, type: PICKUP_TYPES.MEDKIT },
         { x: 1515, y: 130, type: PICKUP_TYPES.ARMOR },
-        { x: 560, y: 920, type: PICKUP_TYPES.AMMO },
-        { x: 980, y: 740, type: PICKUP_TYPES.MEDKIT },
-        { x: 820, y: 960, type: PICKUP_TYPES.ARMOR },
       ],
       enemies: [
-        // Two iconic olive Battle Tanks just like image_3.png!
-        { x: 530, y: 540, archetype: 'tank' },
-        { x: 930, y: 870, archetype: 'tank' },
-        // Infantry Escort & Trench Defenders
-        { x: 460, y: 390, archetype: 'rifleman' },
-        { x: 690, y: 520, archetype: 'smg' },
-        { x: 780, y: 760, archetype: 'rifleman' },
+        // Two Battle Tanks stationed separately across the valley (engaged sequentially)
+        { x: 540, y: 470, archetype: 'tank' },
+        { x: 1290, y: 760, archetype: 'tank' },
+        // Infantry Escort & Trench Defenders (no frame-1 LOS into startOutpost)
+        { x: 450, y: 680, archetype: 'rifleman' },
+        { x: 660, y: 860, archetype: 'smg' },
+        { x: 700, y: 510, archetype: 'rifleman' },
+        { x: 960, y: 720, archetype: 'smg' },
         { x: 1185, y: 210, archetype: 'heavy' },
         { x: 1215, y: 335, archetype: 'grenadier' },
         { x: 1330, y: 410, archetype: 'rifleman' },
         { x: 1460, y: 475, archetype: 'sniper' },
         { x: 1470, y: 230, archetype: 'shotgun' },
-        { x: 1380, y: 810, archetype: 'rifleman' },
-        { x: 1140, y: 1040, archetype: 'smg' },
+        { x: 1110, y: 1050, archetype: 'rifleman' },
       ],
     };
   })(),
@@ -533,7 +553,7 @@ export const MAPS = {
       aiReactionDelay: 0.2,
       width: 1800,
       height: 1280,
-      story: '深入林地腹地的敵軍指揮要塞設有多層沙包與鋼筋暗堡。突破外圍防線，攻入核心指揮室並抵達 [撤離熱氣球]！',
+      story: '深入林地腹地的敵軍指揮要塞設有多層沙包與鋼筋暗堡。突破外圍防線，攻入核心指揮室並抵達 [撤離直升機]！',
       subNote: '戰術提示：堡壘南側有裂縫牆面，使用爆破武器可炸開奇襲路線！',
       playerSpawn: { x: 240, y: 1110 },
       allySpawns: [
@@ -653,7 +673,7 @@ export const MAPS = {
       aiReactionDelay: 0.18,
       width: 1800,
       height: 1280,
-      story: '秘密基因實驗室發生實驗藥劑洩漏，高速變異體與重裝守衛盤踞廠區！裝備電漿脈衝槍或散彈槍進行淨化並抵達 [撤離熱氣球]！',
+      story: '秘密基因實驗室發生實驗藥劑洩漏，高速變異體與重裝守衛盤踞廠區！裝備電漿脈衝槍或散彈槍進行淨化並抵達 [撤離直升機]！',
       subNote: '戰術提示：高速變異體靠近後衝刺極快，發現警訊時趁早拉開距離點射！',
       playerSpawn: { x: 220, y: 1060 },
       allySpawns: [
@@ -736,7 +756,7 @@ export const MAPS = {
       aiReactionDelay: 0.16,
       width: 1800,
       height: 1280,
-      story: '最終決戰！重裝戰車與重型變異體正在守護奧米加反應爐。突破包圍並搭上東側 [撤離熱氣球]，結束這場危機！',
+      story: '最終決戰！重裝戰車與重型變異體正在守護奧米加反應爐。突破包圍並搭上東側 [撤離直升機]，結束這場危機！',
       subNote: '戰術提示：地圖四角皆有醫療瓶、藍甲與彈藥箱，善用翻滾閃避砲火！',
       playerSpawn: { x: 200, y: 640 },
       allySpawns: [

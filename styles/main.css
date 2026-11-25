@@ -237,6 +237,44 @@ body {
   flex-wrap: wrap;
 }
 
+.lobby-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.shop-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+  color: var(--ink-dark);
+  border: 2.5px solid var(--ink-dark);
+  border-radius: 99px;
+  padding: 5px 13px;
+  font-size: 0.84rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--ink-dark);
+  transition: transform 0.1s ease, filter 0.1s ease;
+}
+
+.shop-open-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.shop-merit-chip {
+  background: var(--ink-dark);
+  color: #fde047;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 900;
+  padding: 1px 8px;
+  border-radius: 99px;
+}
+
 .mission-tabs {
   display: flex;
   gap: 8px;
@@ -568,10 +606,29 @@ body {
   padding-top: 2px;
 }
 
-.launch-hint {
+.launch-perks-btn {
+  flex: 1;
+  text-align: left;
+  background: var(--cream-50);
+  color: var(--ink-dark);
+  border: 2px solid #94a3b8;
+  border-radius: 12px;
+  padding: 8px 12px;
   font-size: 0.82rem;
   font-weight: 800;
-  color: #334155;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.launch-perks-btn:hover {
+  border-color: var(--ink-dark);
+  background: #fffbeb;
+}
+
+.launch-perks-btn.has-perks {
+  border-color: #059669;
+  background: #ecfdf5;
+  color: #065f46;
 }
 
 .play-sar-btn {
@@ -720,7 +777,7 @@ body {
 }
 
 .vital-num {
-  width: 36px;
+  width: 42px;
   text-align: right;
   font-family: var(--font-mono);
   font-size: 1.05rem;
@@ -778,6 +835,10 @@ body {
 
 .vital-fill.armor {
   background: linear-gradient(90deg, #0284c7, #38bdf8);
+}
+
+.vital-fill.armor.heavy-armor {
+  background: linear-gradient(90deg, #0ea5e9, #a855f7);
 }
 
 /* Bottom-Center Weapon Pill Strip */
@@ -1023,12 +1084,163 @@ body {
   color: var(--ink-dark);
 }
 
+/* Quartermaster Shop Modal */
+.shop-modal-card {
+  width: min(620px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.shop-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.shop-item-card {
+  background: #e9e2d0;
+  border: 2.5px solid var(--ink-dark);
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-shadow: 0 3px 0 #cbd5e1;
+}
+
+.shop-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.shop-item-title {
+  font-size: 0.96rem;
+  font-weight: 900;
+  color: var(--ink-dark);
+}
+
+.shop-cost-badge {
+  background: var(--ink-dark);
+  color: #fde047;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.shop-item-desc {
+  font-size: 0.81rem;
+  line-height: 1.45;
+  color: #334155;
+  font-weight: 600;
+  flex: 1;
+}
+
+.shop-stock-row,
+.shop-deploy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink-dark);
+  background: var(--cream-50);
+  border: 2px solid #94a3b8;
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.shop-buy-btn {
+  background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+  color: var(--ink-dark);
+  border: 2px solid var(--ink-dark);
+  border-radius: 9px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--ink-dark);
+}
+
+.shop-buy-btn:disabled {
+  background: #cbd5e1;
+  color: #64748b;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.shop-stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shop-step-btn,
+.shop-toggle-btn {
+  background: #e2e8f0;
+  color: var(--ink-dark);
+  border: 2px solid var(--ink-dark);
+  border-radius: 8px;
+  padding: 2px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.shop-toggle-btn.active {
+  background: #4ade80;
+  color: #064e3b;
+}
+
+.shop-step-btn:disabled,
+.shop-toggle-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.shop-step-val {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 900;
+  min-width: 40px;
+  text-align: center;
+}
+
+.shop-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.shop-footnote {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #475569;
+}
+
 /* Responsive */
 @media (max-width: 920px) {
   .sar-lobby-shell {
     grid-template-columns: 1fr;
   }
-  .weapon-bays-grid {
+  .weapon-bays-grid,
+  .shop-grid {
     grid-template-columns: 1fr;
   }
   .launch-bar {

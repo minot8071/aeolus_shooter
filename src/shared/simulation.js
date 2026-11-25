@@ -523,6 +523,7 @@ export class GameWorld {
     name = '特戰隊員',
     team = TEAMS.ALPHA,
     loadout = DEFAULT_LOADOUT,
+    startArmor = 100,
   } = {}) {
     const spawn =
       this.mode === GAME_MODES.CAMPAIGN
@@ -533,6 +534,7 @@ export class GameWorld {
           )
         : this.pickSpawnPoint(team);
 
+    const initArmor = clamp(Math.round(Number(startArmor) || 100), 100, 200);
     const actualTeam = this.mode === GAME_MODES.PVP_FFA ? TEAMS.FFA : team;
     const player = this.createSoldierEntity({
       id,
@@ -548,8 +550,8 @@ export class GameWorld {
           : 'player_specops',
       hp: 100,
       maxHp: 100,
-      armor: 100,
-      maxArmor: 100,
+      armor: initArmor,
+      maxArmor: initArmor,
       speed: 224,
     });
 
@@ -581,9 +583,11 @@ export class GameWorld {
     return n;
   }
 
-  spawnAllyUnit(name, x, y, weaponId = 'g36') {
+  spawnAllyUnit(name, x, y, weaponId = 'g36', opts = {}) {
     const id = this.allocId('ally');
     const pos = this.findFreePosition(x, y, 16);
+    const hp = opts.hp ?? 125;
+    const armor = opts.armor ?? 60;
     const unit = this.createSoldierEntity({
       id,
       name,
@@ -593,14 +597,39 @@ export class GameWorld {
       loadout: { 1: weaponId, 2: 'mp7', 3: 'he_frag', 4: 'm79' },
       isAlly: true,
       skin: 'ally_green',
-      hp: 125,
-      maxHp: 125,
-      armor: 60,
-      maxArmor: 100,
-      speed: 190,
+      hp,
+      maxHp: hp,
+      armor,
+      maxArmor: Math.max(100, armor),
+      speed: opts.speed ?? 190,
     });
+    unit.ownerPlayerId = opts.ownerPlayerId || null;
     this.units.set(id, unit);
     return unit;
+  }
+
+  spawnPlayerEscorts(player, count = 0) {
+    const n = clamp(Math.floor(Number(count) || 0), 0, 2);
+    if (n <= 0 || !player) return [];
+    const presets = [
+      { name: '護衛 Alpha', weapon: 'f2000', hp: 150, armor: 80, speed: 205, dx: -34, dy: -26 },
+      { name: '護衛 Bravo', weapon: 'm249', hp: 165, armor: 90, speed: 198, dx: -34, dy: 28 },
+    ];
+    const spawned = [];
+    for (let i = 0; i < n; i++) {
+      const p = presets[i];
+      const sx = clamp(player.x + p.dx, 40, this.width - 40);
+      const sy = clamp(player.y + p.dy, 40, this.height - 40);
+      spawned.push(
+        this.spawnAllyUnit(p.name, sx, sy, p.weapon, {
+          hp: p.hp,
+          armor: p.armor,
+          speed: p.speed,
+          ownerPlayerId: player.id,
+        })
+      );
+    }
+    return spawned;
   }
 
   spawnAiUnit(archetypeKey, x, y) {
@@ -791,7 +820,7 @@ export class GameWorld {
           u.x = sp.x;
           u.y = sp.y;
           u.hp = Math.round(u.maxHp * 0.75);
-          u.armor = 50;
+          u.armor = Math.round(u.maxArmor * 0.5);
           u.alive = true;
           u.stunTimer = 0;
           u.burnTimer = 0;
@@ -1057,10 +1086,15 @@ export class GameWorld {
 
       let followLeader = null;
       if (u.isAlly) {
-        for (const p of this.units.values()) {
-          if (p.isHuman && p.alive && p.team === u.team) {
-            followLeader = p;
-            break;
+        const owner = u.ownerPlayerId ? this.units.get(u.ownerPlayerId) : null;
+        if (owner && owner.alive && owner.team === u.team) {
+          followLeader = owner;
+        } else {
+          for (const p of this.units.values()) {
+            if (p.isHuman && p.alive && p.team === u.team) {
+              followLeader = p;
+              break;
+            }
           }
         }
       }
@@ -1124,18 +1158,23 @@ export class GameWorld {
       return;
     }
 
-    // 2. Allied Squadmates in Campaign (only engage visible hostiles within 440px, stay tethered to leader)
+    // 2. Allied Squadmates in Campaign (engage visible hostiles within 500px, stay tethered to leader)
     if (u.isAlly) {
       let followLeader = null;
-      for (const p of this.units.values()) {
-        if (p.isHuman && p.alive && p.team === u.team) {
-          followLeader = p;
-          break;
+      const owner = u.ownerPlayerId ? this.units.get(u.ownerPlayerId) : null;
+      if (owner && owner.alive && owner.team === u.team) {
+        followLeader = owner;
+      } else {
+        for (const p of this.units.values()) {
+          if (p.isHuman && p.alive && p.team === u.team) {
+            followLeader = p;
+            break;
+          }
         }
       }
 
       let bestTarget = null;
-      let bestDist = 440;
+      let bestDist = 500;
       for (const other of this.units.values()) {
         if (!other.alive || !this.areHostile(u, other)) continue;
         const d = dist(u.x, u.y, other.x, other.y);

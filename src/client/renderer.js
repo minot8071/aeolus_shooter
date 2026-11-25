@@ -790,7 +790,10 @@ export class BattlefieldRenderer {
 
   drawExtractionZone(ctx, ez, active) {
     ctx.save();
-    const pulse = 0.65 + Math.sin(performance.now() * 0.006) * 0.3;
+    const now = performance.now();
+    const pulse = 0.65 + Math.sin(now * 0.006) * 0.3;
+
+    // Helipad Landing Circle + H Pad Markings
     ctx.strokeStyle = active
       ? `rgba(251, 191, 36, ${pulse})`
       : 'rgba(255, 255, 255, 0.28)';
@@ -801,35 +804,143 @@ export class BattlefieldRenderer {
     ctx.stroke();
     ctx.setLineDash([]);
 
+    ctx.strokeStyle = active ? 'rgba(251, 191, 36, 0.45)' : 'rgba(255, 255, 255, 0.16)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(ez.x - 16, ez.y - 18);
+    ctx.lineTo(ez.x - 16, ez.y + 18);
+    ctx.moveTo(ez.x + 16, ez.y - 18);
+    ctx.lineTo(ez.x + 16, ez.y + 18);
+    ctx.moveTo(ez.x - 16, ez.y);
+    ctx.lineTo(ez.x + 16, ez.y);
+    ctx.stroke();
+
     if (active) {
       ctx.fillStyle = 'rgba(20, 184, 166, 0.22)';
       ctx.beginPath();
       ctx.arc(ez.x, ez.y, ez.r, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cute Hot-Air Extraction Balloon Icon
-      const bob = Math.sin(performance.now() * 0.005) * 4;
-      ctx.fillStyle = '#f59e0b';
+      // Top-Down SpecOps Extraction Helicopter
+      const bob = Math.sin(now * 0.005) * 3;
+      const hx = ez.x;
+      const hy = ez.y - 12 + bob;
+      const heading = -0.32;
+      const rotorAngle = now * 0.022;
+
+      // Ground Drop Shadow
+      ctx.save();
+      ctx.translate(ez.x + 14, ez.y + 8);
+      ctx.rotate(heading);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 34, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(-52, -3, 28, 6);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.rotate(heading);
+
+      // Twin Landing Skids
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-22, -17);
+      ctx.lineTo(22, -17);
+      ctx.moveTo(-22, 17);
+      ctx.lineTo(22, 17);
+      ctx.stroke();
+
+      // Tail Boom & Horizontal Stabilizers
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#16202c';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.roundRect(-52, -4, 34, 8, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(-46, -12, 6, 24);
+      ctx.strokeRect(-46, -12, 6, 24);
+
+      // Tail Rotor Blur
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      const tailSpan = 7 + Math.sin(now * 0.04) * 2;
+      ctx.beginPath();
+      ctx.moveTo(-51, -tailSpan);
+      ctx.lineTo(-51, tailSpan);
+      ctx.stroke();
+
+      // Helicopter Main Fuselage
+      ctx.fillStyle = '#1e293b';
       ctx.strokeStyle = '#16202c';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(ez.x, ez.y - 18 + bob, 18, 0, Math.PI * 2);
+      ctx.ellipse(2, 0, 30, 15, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#14b8a6';
+
+      // Aeolus Amber Trim Stripe
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(-14, -4, 18, 8);
+
+      // Glossy Cockpit Canopy
+      ctx.fillStyle = '#38bdf8';
+      ctx.strokeStyle = '#0c4a6e';
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.ellipse(ez.x, ez.y - 18 + bob, 8, 17, 0, 0, Math.PI * 2);
+      ctx.ellipse(17, 0, 11, 10, 0, -Math.PI * 0.55, Math.PI * 0.55);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.beginPath();
+      ctx.ellipse(19, -3.5, 4, 2.2, 0.3, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#fbbf24';
+      // Main Rotor Wash Disc + 4 Spinning Rotor Blades
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.14)';
       ctx.beginPath();
-      ctx.roundRect(ez.x - 46, ez.y + 4, 92, 28, 10);
+      ctx.arc(-2, 0, 44, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(-2, 0);
+      ctx.rotate(rotorAngle);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let b = 0; b < 4; b++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.fillRect(-2.5, 0, 5, 43);
+        ctx.strokeRect(-2.5, 0, 5, 43);
+      }
+      ctx.fillStyle = '#fbbf24';
+      ctx.strokeStyle = '#16202c';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      ctx.restore();
+
+      // Extraction Pill Label
+      ctx.fillStyle = '#fbbf24';
+      ctx.strokeStyle = '#16202c';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(ez.x - 48, ez.y + 18, 96, 26, 10);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#16202c';
       ctx.font = '900 12px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('🎈 撤離熱氣球', ez.x, ez.y + 22);
+      ctx.fillText('🚁 撤離直升機', ez.x, ez.y + 35);
     }
     ctx.restore();
   }
@@ -1607,13 +1718,13 @@ export class BattlefieldRenderer {
       ctx.strokeStyle = '#16202c';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.roundRect(-50, -16, 100, 32, 99);
+      ctx.roundRect(-56, -16, 112, 32, 99);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#16202c';
       ctx.font = '900 12px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('🎈 撤離熱氣球 ➔', 0, 4);
+      ctx.fillText('🚁 撤離直升機 ➔', 0, 4);
       ctx.restore();
     }
   }

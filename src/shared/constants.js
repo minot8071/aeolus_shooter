@@ -34,6 +34,21 @@ export const PICKUP_TYPES = {
   AMMO: 'ammo',
 };
 
+export const SHOP_ITEMS = {
+  escort: {
+    id: 'escort',
+    name: '戰術護衛',
+    cost: 600,
+    maxPerSortie: 2,
+  },
+  heavyArmor: {
+    id: 'heavyArmor',
+    name: '重型戰術護甲',
+    cost: 500,
+    armorValue: 200,
+  },
+};
+
 export const RANKS = [
   { minScore: 0, title: '新進隊員 (Recruit)', en: 'Recruit' },
   { minScore: 600, title: '一等特務 (Scout)', en: 'Scout' },

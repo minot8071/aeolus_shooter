@@ -1,5 +1,6 @@
 // Main Client Entrypoint: Input Loop, Transport Binding, Canvas Resize & Match Lifecycle
 
+import { GAME_MODES } from '../shared/constants.js';
 import { loadProfile, saveProfile } from './storage.js';
 import { SoundEngine } from './audio.js';
 import { LocalTransport, WebSocketTransport } from './transport.js';
@@ -20,6 +21,8 @@ class EndlessWarClient {
     this.inBattle = false;
     this.resultShown = false;
     this.noticeBannerTimer = 0;
+    this.activeMatchMeta = null;
+    this.lastMatchResult = null;
 
     this.keys = new Set();
     this.mouseX = 400;
@@ -37,19 +40,29 @@ class EndlessWarClient {
         this.profile = saveProfile(updated);
         this.sound.enabled = this.profile.soundEnabled;
         this.renderer.goreFx = this.profile.goreFx;
+        this.ui.profile = this.profile;
       },
       onLaunchMatch: (opts, preferResetRoom = false) => {
-        if (
-          preferResetRoom &&
-          this.transport?.isMultiplayer &&
-          this.transport.resetRoom({ mapId: opts.mapId, mode: opts.mode })
-        ) {
-          this.resultShown = false;
-          return;
+        if (preferResetRoom && this.transport?.isMultiplayer) {
+          const isCoopOrCamp =
+            opts.mode === GAME_MODES.CAMPAIGN || opts.mode === GAME_MODES.COOP_WAVE;
+          const perks = this.consumeSortiePerks(isCoopOrCamp);
+          if (
+            this.transport.resetRoom({
+              mapId: opts.mapId,
+              mode: opts.mode,
+              ...perks,
+            })
+          ) {
+            this.resultShown = false;
+            this.lastMatchResult = null;
+            this.activeMatchMeta = { mapId: opts.mapId, mode: opts.mode, useWebSocket: true };
+            return;
+          }
         }
         this.startMatch(opts);
       },
-      onReturnToMenu: () => this.stopMatchAndReturn(),
+      onReturnToMenu: (fromResultModal = false) => this.stopMatchAndReturn(fromResultModal),
       onSwitchSlot: (slot) => {
         this.pendingSlot = slot;
       },
@@ -164,6 +177,33 @@ class EndlessWarClient {
     );
   }
 
+  consumeSortiePerks(applyPerks) {
+    let startArmor = 100;
+    let escortCount = 0;
+    if (applyPerks) {
+      escortCount = Math.min(2, this.profile.escortStock || 0, this.profile.equipEscorts || 0);
+      const useHeavyArmor =
+        (this.profile.armorStock || 0) > 0 && Boolean(this.profile.equipHeavyArmor);
+      if (useHeavyArmor) {
+        startArmor = 200;
+        this.profile.armorStock = Math.max(0, (this.profile.armorStock || 0) - 1);
+        if (this.profile.armorStock <= 0) {
+          this.profile.equipHeavyArmor = false;
+        }
+      }
+      if (escortCount > 0) {
+        this.profile.escortStock = Math.max(0, (this.profile.escortStock || 0) - escortCount);
+        this.profile.equipEscorts = Math.min(
+          this.profile.equipEscorts || 0,
+          this.profile.escortStock
+        );
+      }
+    }
+    this.profile = saveProfile(this.profile);
+    this.ui.profile = this.profile;
+    return { startArmor, escortCount };
+  }
+
   startMatch({ mapId, mode, useWebSocket, wsUrl, roomId }) {
     this.sound.unlock();
     if (this.transport) {
@@ -174,7 +214,15 @@ class EndlessWarClient {
     this.keys.clear();
     this.mouseDownLeft = false;
     this.resultShown = false;
+    this.lastMatchResult = null;
     this.inBattle = true;
+    this.activeMatchMeta = { mapId, mode, useWebSocket: Boolean(useWebSocket && wsUrl) };
+
+    if (!useWebSocket && mode === GAME_MODES.CAMPAIGN) {
+      this.profile.lastMissionId = mapId;
+    }
+    const isCoopOrCamp = mode === GAME_MODES.CAMPAIGN || mode === GAME_MODES.COOP_WAVE;
+    const { startArmor, escortCount } = this.consumeSortiePerks(isCoopOrCamp);
 
     this.ui.showBattleScreen();
     this.handleResize();
@@ -188,6 +236,8 @@ class EndlessWarClient {
         mapId,
         playerName: this.profile.playerName,
         loadout: this.profile.loadout,
+        startArmor,
+        escortCount,
         onReady: () => {
           this.resultShown = false;
           this.noticeBannerTimer = 0;
@@ -206,6 +256,7 @@ class EndlessWarClient {
           const banner = document.getElementById('center-banner');
           banner.textContent = `${msg} — 已自動切換為本地 AI 模擬模式`;
           banner.classList.remove('hidden');
+          this.activeMatchMeta = { mapId, mode, useWebSocket: false };
           this.transport = new LocalTransport({
             mapId,
             mode,
@@ -213,6 +264,8 @@ class EndlessWarClient {
             loadout: this.profile.loadout,
             enableAllies: this.profile.enableAllies,
             botCount: 5,
+            startArmor,
+            escortCount,
           });
           this.renderer.initMap(this.transport.getMapDef());
         },
@@ -226,6 +279,8 @@ class EndlessWarClient {
         loadout: this.profile.loadout,
         enableAllies: this.profile.enableAllies,
         botCount: 5,
+        startArmor,
+        escortCount,
       });
       this.renderer.initMap(this.transport.getMapDef());
 
@@ -236,7 +291,7 @@ class EndlessWarClient {
     }
   }
 
-  stopMatchAndReturn() {
+  stopMatchAndReturn(fromResultModal = false) {
     if (this.transport) {
       this.transport.disconnect();
       this.transport = null;
@@ -245,6 +300,25 @@ class EndlessWarClient {
     this.keys.clear();
     this.mouseDownLeft = false;
     this.ui.showMenuScreen();
+
+    if (
+      fromResultModal &&
+      this.lastMatchResult?.victory &&
+      !this.lastMatchResult.useWebSocket &&
+      this.lastMatchResult.mode === GAME_MODES.CAMPAIGN
+    ) {
+      this.ui.selectMissionByMapId(this.lastMatchResult.mapId);
+      this.ui.advanceToNextMission();
+      this.profile.lastMissionId = this.ui.getSelectedCampaignMapId();
+      this.profile = saveProfile(this.profile);
+      this.ui.profile = this.profile;
+    } else if (
+      this.activeMatchMeta &&
+      !this.activeMatchMeta.useWebSocket &&
+      this.activeMatchMeta.mode === GAME_MODES.CAMPAIGN
+    ) {
+      this.ui.selectMissionByMapId(this.activeMatchMeta.mapId);
+    }
   }
 
   gatherInputCommand() {
@@ -311,13 +385,21 @@ class EndlessWarClient {
         // Handle Campaign Mission Victory / Defeat
         if (!this.resultShown && (snapshot.missionCompleted || snapshot.missionFailed)) {
           this.resultShown = true;
+          this.lastMatchResult = {
+            victory: snapshot.missionCompleted,
+            mapId: snapshot.mapId,
+            mode: snapshot.mode,
+            useWebSocket: this.transport.isMultiplayer,
+          };
           if (me && me.score > 0) {
             this.profile.totalScore += me.score;
+            this.profile.meritPoints = (this.profile.meritPoints || 0) + me.score;
           }
           if (snapshot.missionCompleted && !this.profile.clearedMissions.includes(snapshot.mapId)) {
             this.profile.clearedMissions.push(snapshot.mapId);
           }
           this.profile = saveProfile(this.profile);
+          this.ui.profile = this.profile;
           setTimeout(() => {
             if (this.inBattle) {
               this.ui.showResultModal({

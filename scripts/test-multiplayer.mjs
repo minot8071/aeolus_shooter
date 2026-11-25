@@ -159,6 +159,80 @@ async function testWebSocketTransportClientUpdate() {
   console.log('[PASS] Verified WebSocketTransport Co-op Campaign frame update loop.');
 }
 
+async function testQuartermasterPerksAndJungleTanks() {
+  // 1. Heavy armor (200) & Escort NPCs
+  const world = new GameWorld({
+    mapId: 'jungle_tanks',
+    mode: GAME_MODES.CAMPAIGN,
+    enableAllies: false,
+  });
+  const p = world.addPlayer({
+    id: 'shop_tester',
+    name: 'Quartermaster_Tester',
+    loadout: { 1: 'f2000', 2: 'mp7', 3: 'he_frag', 4: 'rpg7' },
+    startArmor: 200,
+  });
+  assert.equal(p.armor, 200, 'Heavy armor perk must set initial armor to 200');
+  assert.equal(p.maxArmor, 200, 'Heavy armor perk must set maxArmor to 200');
+
+  const escorts = world.spawnPlayerEscorts(p, 2);
+  assert.equal(escorts.length, 2, 'Should spawn 2 purchased escort allies');
+  assert.ok(escorts.every((e) => e.isAlly && e.ownerPlayerId === p.id));
+
+  // Verify jungle_tanks spawn safety: neither tank should have frame-1 LOS to playerSpawn, and tanks stay well separated
+  const tanks = Array.from(world.units.values()).filter((u) => u.isTank);
+  assert.equal(tanks.length, 2, 'jungle_tanks should still feature 2 tanks total');
+  const tankDist = Math.hypot(tanks[0].x - tanks[1].x, tanks[0].y - tanks[1].y);
+  assert.ok(tankDist >= 650, `Two tanks in jungle_tanks should be separated (>=650px, got ${Math.round(tankDist)})`);
+  for (const t of tanks) {
+    assert.equal(
+      world.hasLineOfSight(t.x, t.y, p.x, p.y),
+      false,
+      `Tank (${t.x},${t.y}) should not have immediate line of sight into player spawn (${p.x},${p.y})`
+    );
+  }
+
+  for (let i = 0; i < 30; i++) world.step();
+  assert.ok(p.alive, 'Player should remain safe inside startOutpost when idle for 0.5s');
+
+  // 2. WebSocket Co-op Campaign join with 200 armor + 1 escort
+  const server = createGameServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const wsUrl = `ws://127.0.0.1:${port}/ws`;
+
+  let ready = false;
+  let snapOut = null;
+  const transport = new WebSocketTransport({
+    wsUrl,
+    roomId: 'shop-coop-room',
+    mode: GAME_MODES.CAMPAIGN,
+    mapId: 'jungle_tanks',
+    playerName: 'CoopBuyer',
+    loadout: { 1: 'f2000', 2: 'mp7', 3: 'he_frag', 4: 'rpg7' },
+    startArmor: 200,
+    escortCount: 1,
+    onReady: () => {
+      ready = true;
+    },
+  });
+
+  for (let i = 0; i < 20 && !ready; i++) {
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  assert.ok(ready, 'WebSocketTransport with shop perks should connect cleanly');
+  snapOut = transport.update(0.05).snapshot;
+  const me = snapOut.units.find((u) => u.id === transport.localPlayerId);
+  const allies = snapOut.units.filter((u) => u.isAlly && u.alive);
+  assert.equal(me?.armor, 200, 'WebSocket Co-op player should spawn with 200 armor');
+  assert.equal(allies.length, 1, 'WebSocket Co-op room should include 1 spawned escort ally');
+
+  transport.disconnect();
+  await new Promise((r) => server.close(r));
+  console.log('[PASS] Verified Quartermaster perks (200 armor + escorts) & jungle_tanks spawn safety.');
+}
+
 await testSimulationAndMaps();
 await testLiveWebSocketMultiplayer();
 await testWebSocketTransportClientUpdate();
+await testQuartermasterPerksAndJungleTanks();

@@ -47,10 +47,16 @@
         <div class="main-col">
           <div class="mission-tabs-row">
             <div id="mission-tabs" class="mission-tabs" role="tablist"></div>
-            <label class="callsign-box" for="player-name-input">
-              <span>特勤代號</span>
-              <input id="player-name-input" type="text" maxlength="16" value="Aeolus_01" />
-            </label>
+            <div class="lobby-top-actions">
+              <button id="btn-open-shop" type="button" class="shop-open-btn">
+                <span>🏪 軍需處</span>
+                <span id="btn-shop-merit" class="shop-merit-chip">0</span>
+              </button>
+              <label class="callsign-box" for="player-name-input">
+                <span>特勤代號</span>
+                <input id="player-name-input" type="text" maxlength="16" value="Aeolus_01" />
+              </label>
+            </div>
           </div>
 
           <article class="briefing-dossier">
@@ -162,7 +168,9 @@
             </div>
 
             <div class="launch-bar">
-              <div class="launch-hint">準備好了嗎？全武器支援距離傷害衰減與戰術翻滾！</div>
+              <button id="launch-perks-bar" type="button" class="launch-perks-btn">
+                軍需整備：重型護甲 200 未啟用 ｜ 戰術護衛 0 名（點此前往軍需處）
+              </button>
               <button id="btn-play-launch" type="button" class="play-sar-btn">
                 <span>⚡ 出擊作戰 DEPLOY!</span>
               </button>
@@ -177,7 +185,7 @@
       <div class="canvas-stage">
         <canvas id="battle-canvas" tabindex="0"></canvas>
 
-        <div id="center-banner" class="center-banner hidden">區域敵軍已肅清！前往 [撤離熱氣球 ➔]！</div>
+        <div id="center-banner" class="center-banner hidden">區域敵軍已肅清！前往 [撤離直升機 ➔]！</div>
 
         <div class="top-hud-overlay">
           <div id="hud-objective-pill" class="mission-pill">剩餘敵軍: 12</div>
@@ -274,11 +282,67 @@
       </div>
     </div>
 
+    <!-- ================= QUARTERMASTER SHOP MODAL (軍需處) ================= -->
+    <div id="shop-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card shop-modal-card">
+        <div class="shop-header-row">
+          <div>
+            <h2>🏪 軍需處 (QUARTERMASTER)</h2>
+            <p id="shop-rank-note" class="result-sub-text">累計戰功: 0 · 兌換戰術物資不會降低軍階</p>
+          </div>
+          <div id="shop-merit-pill" class="dossier-rank">可用戰功: 0</div>
+        </div>
+
+        <div class="shop-grid">
+          <div class="shop-item-card">
+            <div class="shop-item-head">
+              <span class="shop-item-title">🛡 戰術護衛 (持槍友軍)</span>
+              <span class="shop-cost-badge">600 戰功</span>
+            </div>
+            <p class="shop-item-desc">召喚全副武裝的友軍特戰隊員跟隨主角並自動索敵開火，單場最多攜帶 2 名。</p>
+            <div class="shop-stock-row">
+              <span>目前庫存: <strong id="shop-escort-stock">0</strong> 名</span>
+              <button id="btn-buy-escort" type="button" class="shop-buy-btn">兌換 1 名 (-600)</button>
+            </div>
+            <div class="shop-deploy-row">
+              <span>下次出擊部署:</span>
+              <div class="shop-stepper">
+                <button id="btn-escort-minus" type="button" class="shop-step-btn">-</button>
+                <span id="shop-escort-equip-val" class="shop-step-val">0 / 2</span>
+                <button id="btn-escort-plus" type="button" class="shop-step-btn">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="shop-item-card">
+            <div class="shop-item-head">
+              <span class="shop-item-title">🦺 重型戰術護甲 (200)</span>
+              <span class="shop-cost-badge">500 戰功</span>
+            </div>
+            <p class="shop-item-desc">出擊時基礎護甲上限由 100 提升至 200，大幅強化對重砲與交叉火力耐受力。</p>
+            <div class="shop-stock-row">
+              <span>目前庫存: <strong id="shop-armor-stock">0</strong> 套</span>
+              <button id="btn-buy-armor" type="button" class="shop-buy-btn">兌換 1 套 (-500)</button>
+            </div>
+            <div class="shop-deploy-row">
+              <span>下次出擊穿戴:</span>
+              <button id="btn-toggle-armor-equip" type="button" class="shop-toggle-btn">未啟用</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="shop-footer-row">
+          <span class="shop-footnote">※ 軍需物資於進入「戰役 / 合作關卡」時消耗生效（PvP 模式不套用）。</span>
+          <button id="btn-close-shop" type="button" class="tactical-action-btn">完成整備</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ================= MISSION RESULT MODAL ================= -->
     <div id="result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
       <div class="modal-card">
         <h2 id="result-title">任務完成！MISSION ACCOMPLISHED</h2>
-        <p id="result-sub" class="result-sub-text">成功肅清園區並搭上撤離熱氣球！</p>
+        <p id="result-sub" class="result-sub-text">成功肅清園區並搭上撤離直升機！</p>
         <div id="result-stats" class="modal-stats"></div>
         <div class="modal-btn-row">
           <button id="btn-result-menu" type="button" class="tactical-action-btn secondary">返回大廳</button>

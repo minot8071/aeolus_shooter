@@ -305,13 +305,25 @@ export function createGameServer() {
                   ? TEAMS.ALPHA
                   : TEAMS.BRAVO;
 
+          const isCoopRoom =
+            room.world.mode === GAME_MODES.CAMPAIGN ||
+            room.world.mode === GAME_MODES.COOP_WAVE;
+          const safeArmor = isCoopRoom && Number(msg.startArmor) >= 200 ? 200 : 100;
+          const safeEscorts = isCoopRoom
+            ? Math.max(0, Math.min(2, Math.floor(Number(msg.escortCount) || 0)))
+            : 0;
+
           const pName = String(msg.playerName || 'Soldier').slice(0, 16);
           const p = room.world.addPlayer({
             id: `net_${room.nextPlayerSeq++}`,
             name: pName,
             team,
             loadout: msg.loadout,
+            startArmor: safeArmor,
           });
+          if (isCoopRoom && safeEscorts > 0) {
+            room.world.spawnPlayerEscorts(p, safeEscorts);
+          }
           playerId = p.id;
           room.clients.set(playerId, ws);
           room.playerMeta.set(playerId, { name: pName, team, loadout: msg.loadout });
@@ -335,14 +347,23 @@ export function createGameServer() {
             botCount: isCoop ? 0 : 4,
           });
           joinedRoom.pendingEvents = [];
+          const reqArmor = isCoop && Number(msg.startArmor) >= 200 ? 200 : 100;
+          const reqEscorts = isCoop
+            ? Math.max(0, Math.min(2, Math.floor(Number(msg.escortCount) || 0)))
+            : 0;
           for (const [cid, cws] of joinedRoom.clients.entries()) {
             const meta = joinedRoom.playerMeta.get(cid) || { name: 'Soldier', team: TEAMS.ALPHA };
-            joinedRoom.world.addPlayer({
+            const isRequester = cid === playerId;
+            const added = joinedRoom.world.addPlayer({
               id: cid,
               name: meta.name,
               team: isCoop ? TEAMS.ALPHA : meta.team,
               loadout: meta.loadout,
+              startArmor: isRequester ? reqArmor : 100,
             });
+            if (isCoop && isRequester && reqEscorts > 0) {
+              joinedRoom.world.spawnPlayerEscorts(added, reqEscorts);
+            }
             cws.send({
               type: 'welcome',
               playerId: cid,

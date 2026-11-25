@@ -6,6 +6,12 @@ const STORAGE_KEY = 'aeolus_save_v1';
 const DEFAULT_SAVE = {
   playerName: 'Aeolus_01',
   totalScore: 0,
+  meritPoints: 0,
+  escortStock: 0,
+  armorStock: 0,
+  equipEscorts: 0,
+  equipHeavyArmor: false,
+  lastMissionId: 'compound_breach',
   clearedMissions: [],
   allGunsUnlocked: true,
   enableAllies: false,
@@ -19,31 +25,46 @@ const DEFAULT_SAVE = {
   },
 };
 
+function sanitizeProfile(rawObj) {
+  const merged = {
+    ...DEFAULT_SAVE,
+    ...rawObj,
+    loadout: { ...DEFAULT_SAVE.loadout, ...(rawObj?.loadout || {}) },
+  };
+  if (rawObj && rawObj.meritPoints === undefined) {
+    merged.meritPoints = Math.max(0, Math.floor(Number(rawObj.totalScore) || 0));
+  }
+  merged.totalScore = Math.max(0, Math.floor(Number(merged.totalScore) || 0));
+  merged.meritPoints = Math.max(0, Math.floor(Number(merged.meritPoints) || 0));
+  merged.escortStock = Math.max(0, Math.floor(Number(merged.escortStock) || 0));
+  merged.armorStock = Math.max(0, Math.floor(Number(merged.armorStock) || 0));
+  merged.equipEscorts = Math.max(
+    0,
+    Math.min(2, merged.escortStock, Math.floor(Number(merged.equipEscorts) || 0))
+  );
+  merged.equipHeavyArmor = Boolean(merged.equipHeavyArmor && merged.armorStock > 0);
+  merged.clearedMissions = Array.isArray(merged.clearedMissions)
+    ? [...merged.clearedMissions]
+    : [];
+  return merged;
+}
+
 export function loadProfile() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw);
-      return {
-        ...DEFAULT_SAVE,
-        ...parsed,
-        loadout: { ...DEFAULT_SAVE.loadout, ...(parsed.loadout || {}) },
-      };
+      return sanitizeProfile(JSON.parse(raw));
     }
   } catch {
     if (memoryStore.has(STORAGE_KEY)) {
-      return memoryStore.get(STORAGE_KEY);
+      return sanitizeProfile(memoryStore.get(STORAGE_KEY));
     }
   }
-  return { ...DEFAULT_SAVE, loadout: { ...DEFAULT_SAVE.loadout } };
+  return sanitizeProfile({});
 }
 
 export function saveProfile(profile) {
-  const copy = {
-    ...DEFAULT_SAVE,
-    ...profile,
-    loadout: { ...DEFAULT_SAVE.loadout, ...(profile.loadout || {}) },
-  };
+  const copy = sanitizeProfile(profile);
   memoryStore.set(STORAGE_KEY, copy);
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(copy));

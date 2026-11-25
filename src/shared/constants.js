@@ -1,0 +1,54 @@
+// Shared constants between Client and Authoritative Multiplayer Server
+
+export const TICK_RATE = 60;
+export const DT = 1 / TICK_RATE;
+export const SNAPSHOT_INTERVAL_MS = 50; // 20Hz network state sync
+
+export const TEAMS = {
+  FFA: 0,
+  ALPHA: 1,   // Player & Allied Squad (US / Coalition Olive & Tan)
+  BRAVO: 2,   // Opposing Forces / Red Team in PvP
+  MUTANT: 3,  // Bio-Mutant Swarm
+};
+
+export const GAME_MODES = {
+  CAMPAIGN: 'campaign',
+  PVP_TDM: 'pvp_tdm',
+  PVP_FFA: 'pvp_ffa',
+  COOP_WAVE: 'coop_wave',
+};
+
+export const OBSTACLE_TYPES = {
+  WALL: 'wall',                 // Solid building wall: blocks movement & bullets
+  CRACKED_WALL: 'cracked_wall', // Breachable wall: destroyed by high explosives
+  WINDOW: 'window',             // Glass/frame: blocks movement, bullets pass through
+  SANDBAG: 'sandbag',           // Low tactical cover: destructible, reduces incoming hit chance slightly
+  CRATE: 'crate',               // Wooden/ammo crate: destructible, can drop supplies
+  VEHICLE: 'vehicle',           // Military truck / APC hull: solid cover
+  WATER: 'water',               // Deep river water: blocks movement, bullets pass over
+};
+
+export const PICKUP_TYPES = {
+  MEDKIT: 'medkit',
+  ARMOR: 'armor',
+  AMMO: 'ammo',
+};
+
+export const RANKS = [
+  { minScore: 0, title: '新進隊員 (Recruit)', en: 'Recruit' },
+  { minScore: 600, title: '一等特務 (Scout)', en: 'Scout' },
+  { minScore: 1500, title: '戰術下士 (Corporal)', en: 'Corporal' },
+  { minScore: 3000, title: '突擊中士 (Sergeant)', en: 'Sergeant' },
+  { minScore: 5200, title: '特戰上士 (Staff Sgt)', en: 'Staff Sergeant' },
+  { minScore: 8000, title: '先鋒少尉 (Lieutenant)', en: 'Lieutenant' },
+  { minScore: 12000, title: '狂風上尉 (Captain)', en: 'Captain' },
+  { minScore: 18000, title: '傳奇指揮官 (Commander)', en: 'Commander' },
+];
+
+export function getRankForScore(score) {
+  let current = RANKS[0];
+  for (const r of RANKS) {
+    if (score >= r.minScore) current = r;
+  }
+  return current;
+}

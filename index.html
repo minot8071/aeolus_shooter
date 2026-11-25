@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>狂風特攻隊 (Aeolus) — 2D Top-Down Tactical Shooter</title>
+  <meta name="description" content="明快風格的 2D 鳥瞰戰術射擊遊戲《狂風特攻隊 (Aeolus)》，具備距離傷害衰減彈道、牆面反彈手榴彈、警戒視野 AI 與多人合作戰役闖關。" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <main id="app">
+    <!-- ================= LOBBY & ARMORY SCREEN ================= -->
+    <section id="menu-screen" aria-label="作戰大廳與戰術軍械庫">
+      <div class="sar-lobby-shell">
+        <!-- Left Sidebar: Brand Emblem, Biome Chapters & Pill Toggles -->
+        <aside class="sidebar-col">
+          <div>
+            <div class="brand-plate">
+              <div class="brand-pill">2D TOP-DOWN TACTICAL SHOOTER</div>
+              <h1>狂風特攻隊</h1>
+              <div class="brand-sub">AEOLUS // 戰術特勤行動</div>
+            </div>
+            <nav id="campaign-nav" class="campaign-list" aria-label="章節與競技場"></nav>
+          </div>
+
+          <div class="led-options">
+            <button id="opt-all-guns" type="button" class="led-btn">
+              <span class="led-dot on"></span>
+              <span>全軍械解鎖 (All Guns)</span>
+            </button>
+            <button id="opt-gore" type="button" class="led-btn">
+              <span class="led-dot on"></span>
+              <span>擊倒彩花特效 (KO Puff FX)</span>
+            </button>
+            <button id="opt-sound" type="button" class="led-btn">
+              <span class="led-dot on"></span>
+              <span>戰術音效 (WebAudio)</span>
+            </button>
+            <button id="btn-open-controls" type="button" class="led-btn info-btn">
+              <span class="led-dot on"></span>
+              <span>操作指南 (Controls)</span>
+            </button>
+          </div>
+        </aside>
+
+        <!-- Right Main Column: Mission Pills, Briefing Card, 2x2 Armory Locker & Launch -->
+        <div class="main-col">
+          <div class="mission-tabs-row">
+            <div id="mission-tabs" class="mission-tabs" role="tablist"></div>
+            <label class="callsign-box" for="player-name-input">
+              <span>特勤代號</span>
+              <input id="player-name-input" type="text" maxlength="16" value="Aeolus_01" />
+            </label>
+          </div>
+
+          <article class="briefing-dossier">
+            <div class="dossier-header">
+              <h2 id="dossier-title" class="dossier-title">園區前哨突襲</h2>
+              <div id="dossier-rank" class="dossier-rank">階級: 新進隊員 (Recruit)</div>
+            </div>
+            <p id="dossier-story" class="dossier-story"></p>
+            <p id="dossier-tip" class="dossier-tip"></p>
+
+            <!-- Multiplayer / Co-op Config -->
+            <div id="mp-config-panel" class="mp-config-panel hidden">
+              <div class="mp-field">
+                <label for="mp-mode-select">模式:</label>
+                <select id="mp-mode-select">
+                  <option value="campaign">合作戰役闖關 (Co-op Campaign)</option>
+                  <option value="coop_wave">無盡波次防守 (Co-op Survival)</option>
+                  <option value="pvp_tdm">團隊對抗 (PvP Team Deathmatch)</option>
+                  <option value="pvp_ffa">大亂鬥混戰 (Free-For-All)</option>
+                </select>
+              </div>
+              <div id="mp-map-field" class="mp-field">
+                <label for="mp-map-select">關卡:</label>
+                <select id="mp-map-select"></select>
+              </div>
+              <div class="mp-field">
+                <label for="mp-net-select">連線:</label>
+                <select id="mp-net-select">
+                  <option value="local_bots">單機 / AI 模擬 (立即開戰)</option>
+                  <option value="websocket">WebSocket 多人連線伺服器</option>
+                </select>
+              </div>
+              <div id="mp-ws-fields" class="mp-field hidden">
+                <label for="mp-room-id">房號(同房填一樣):</label>
+                <input id="mp-room-id" type="text" value="room-1" style="width:82px;" />
+                <label for="mp-ws-url">伺服器(自動帶入免改):</label>
+                <input id="mp-ws-url" type="text" value="" placeholder="ws://localhost:3000/ws" style="width:190px;" />
+              </div>
+              <div id="mp-server-status" class="mp-status-badge hidden"></div>
+            </div>
+          </article>
+
+          <div class="equipment-console">
+            <div class="equip-header-row">
+              <span class="equip-pill">ARMORY // 戰術軍械庫</span>
+              <div id="wep-desc-banner" class="wep-desc-banner">點選左右箭頭切換武器，查看有效射程與距離衰減特性</div>
+            </div>
+
+            <div class="weapon-bays-grid">
+              <!-- Slot 1: Primary -->
+              <div class="weapon-bay" data-slot="1">
+                <div class="bay-top">
+                  <span>主武器 PRIMARY</span>
+                  <span class="bay-key">按鍵 1</span>
+                </div>
+                <div class="bay-screen-wrap">
+                  <canvas id="preview-slot-1" class="bay-canvas" width="380" height="76"></canvas>
+                  <button id="prev-slot-1" type="button" class="bay-arrow prev" aria-label="上一個主武器">◀</button>
+                  <span id="name-slot-1" class="bay-wep-name">FN F2000</span>
+                  <button id="next-slot-1" type="button" class="bay-arrow next" aria-label="下一個主武器">▶</button>
+                </div>
+                <div id="stats-slot-1" class="bay-stats"></div>
+              </div>
+
+              <!-- Slot 2: Secondary -->
+              <div class="weapon-bay" data-slot="2">
+                <div class="bay-top">
+                  <span>副武器 SECONDARY</span>
+                  <span class="bay-key">按鍵 2</span>
+                </div>
+                <div class="bay-screen-wrap">
+                  <canvas id="preview-slot-2" class="bay-canvas" width="380" height="76"></canvas>
+                  <button id="prev-slot-2" type="button" class="bay-arrow prev" aria-label="上一個副武器">◀</button>
+                  <span id="name-slot-2" class="bay-wep-name">H&K MP7</span>
+                  <button id="next-slot-2" type="button" class="bay-arrow next" aria-label="下一個副武器">▶</button>
+                </div>
+                <div id="stats-slot-2" class="bay-stats"></div>
+              </div>
+
+              <!-- Slot 3: Grenades -->
+              <div class="weapon-bay" data-slot="3">
+                <div class="bay-top">
+                  <span>投擲物 GRENADES</span>
+                  <span class="bay-key">按鍵 3 / 右鍵</span>
+                </div>
+                <div class="bay-screen-wrap">
+                  <canvas id="preview-slot-3" class="bay-canvas" width="380" height="76"></canvas>
+                  <button id="prev-slot-3" type="button" class="bay-arrow prev" aria-label="上一個投擲物">◀</button>
+                  <span id="name-slot-3" class="bay-wep-name">M67 Frag</span>
+                  <button id="next-slot-3" type="button" class="bay-arrow next" aria-label="下一個投擲物">▶</button>
+                </div>
+                <div id="stats-slot-3" class="bay-stats"></div>
+              </div>
+
+              <!-- Slot 4: Heavy / Special -->
+              <div class="weapon-bay" data-slot="4">
+                <div class="bay-top">
+                  <span>特戰重武 SPECIAL</span>
+                  <span class="bay-key">按鍵 4</span>
+                </div>
+                <div class="bay-screen-wrap">
+                  <canvas id="preview-slot-4" class="bay-canvas" width="380" height="76"></canvas>
+                  <button id="prev-slot-4" type="button" class="bay-arrow prev" aria-label="上一個重武器">◀</button>
+                  <span id="name-slot-4" class="bay-wep-name">RPG-7</span>
+                  <button id="next-slot-4" type="button" class="bay-arrow next" aria-label="下一個重武器">▶</button>
+                </div>
+                <div id="stats-slot-4" class="bay-stats"></div>
+              </div>
+            </div>
+
+            <div class="launch-bar">
+              <div class="launch-hint">準備好了嗎？全武器支援距離傷害衰減與戰術翻滾！</div>
+              <button id="btn-play-launch" type="button" class="play-sar-btn">
+                <span>⚡ 出擊作戰 DEPLOY!</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FULL-SCREEN BATTLEFIELD + FLOATING CORNER HUD ================= -->
+    <section id="battle-screen" class="hidden" aria-label="戰鬥畫面">
+      <div class="canvas-stage">
+        <canvas id="battle-canvas" tabindex="0"></canvas>
+
+        <div id="center-banner" class="center-banner hidden">區域敵軍已肅清！前往 [撤離熱氣球 ➔]！</div>
+
+        <div class="top-hud-overlay">
+          <div id="hud-objective-pill" class="mission-pill">剩餘敵軍: 12</div>
+          <div id="kill-feed" class="kill-feed-list"></div>
+        </div>
+
+        <!-- Floating Corner HUD Cards -->
+        <footer id="hud-bar">
+          <!-- Bottom-Left: Vitals Card -->
+          <div class="vitals-col hud-float-card">
+            <div class="vital-row">
+              <span class="vital-icon hp">♥</span>
+              <div class="vital-track">
+                <div id="hud-hp-bar" class="vital-fill hp" style="width:100%;"></div>
+              </div>
+              <span id="hud-hp-num" class="vital-num hp">100</span>
+            </div>
+            <div class="vital-row">
+              <span class="vital-icon armor">🛡</span>
+              <div class="vital-track">
+                <div id="hud-armor-bar" class="vital-fill armor" style="width:100%;"></div>
+              </div>
+              <span id="hud-armor-num" class="vital-num armor">100</span>
+            </div>
+          </div>
+
+          <!-- Bottom-Center: Weapon Slots & Recoil Pill -->
+          <div class="center-hud-col">
+            <div class="kickback-box hud-float-card">
+              <div class="kickback-label">後座</div>
+              <div id="hud-kickback-val" class="kickback-val">0</div>
+            </div>
+            <div id="hud-slot-strip" class="slot-strip">
+              <button id="hud-slot-1" type="button" class="hud-slot-btn active" data-slot="1">
+                <span class="hud-slot-key">[1] 主武</span>
+                <span class="hud-slot-name">FN F2000</span>
+              </button>
+              <button id="hud-slot-2" type="button" class="hud-slot-btn" data-slot="2">
+                <span class="hud-slot-key">[2] 副武</span>
+                <span class="hud-slot-name">MP7</span>
+              </button>
+              <button id="hud-slot-3" type="button" class="hud-slot-btn" data-slot="3">
+                <span class="hud-slot-key">[3] 投擲</span>
+                <span class="hud-slot-name">M67 Frag</span>
+              </button>
+              <button id="hud-slot-4" type="button" class="hud-slot-btn" data-slot="4">
+                <span class="hud-slot-key">[4] 重武</span>
+                <span class="hud-slot-name">RPG-7</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bottom-Right: Ammo Readout & Quick Menu -->
+          <div class="ammo-hud-col hud-float-card">
+            <div class="wep-readout">
+              <div id="hud-wep-mode" class="wep-mode-text">Tactical Auto</div>
+              <div id="hud-wep-name" class="wep-title-text">FN F2000</div>
+            </div>
+            <div class="ammo-counters">
+              <span id="hud-mag" class="mag-big">36</span>
+              <span class="ammo-slash">/</span>
+              <span id="hud-reserve" class="res-small">216</span>
+            </div>
+            <div class="hud-actions">
+              <button id="btn-hud-menu" type="button" class="hud-mini-btn">選單</button>
+              <button id="btn-hud-info" type="button" class="hud-mini-btn">操作</button>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ================= CONTROLS / PAUSE MODAL ================= -->
+    <div id="controls-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h2>狂風特攻隊 操作指南 (Controls)</h2>
+        <div class="controls-grid">
+          <span class="kbd-badge">W A S D</span>
+          <span>角色八方向靈活移動</span>
+          <span class="kbd-badge">滑鼠左鍵</span>
+          <span>瞄準準星方向射擊 / 投擲（注意有效射程！）</span>
+          <span class="kbd-badge">1 / 2 / 3 / 4</span>
+          <span>切換：主武器 / 副武器 / 手榴彈 / 特戰重武（或滾輪）</span>
+          <span class="kbd-badge">R</span>
+          <span>裝填彈匣（準星旁顯示即時進度環）</span>
+          <span class="kbd-badge">滑鼠右鍵 / G</span>
+          <span>朝準星拋投炸彈（遇牆面物理反彈，可穿窗投擲！）</span>
+          <span class="kbd-badge">Space 空白鍵</span>
+          <span>戰術翻滾閃避子彈</span>
+        </div>
+        <div class="modal-btn-row">
+          <button id="btn-close-controls" type="button" class="tactical-action-btn">繼續作戰</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MISSION RESULT MODAL ================= -->
+    <div id="result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h2 id="result-title">任務完成！MISSION ACCOMPLISHED</h2>
+        <p id="result-sub" class="result-sub-text">成功肅清園區並搭上撤離熱氣球！</p>
+        <div id="result-stats" class="modal-stats"></div>
+        <div class="modal-btn-row">
+          <button id="btn-result-menu" type="button" class="tactical-action-btn secondary">返回大廳</button>
+          <button id="btn-result-retry" type="button" class="tactical-action-btn secondary">再次挑戰</button>
+          <button id="btn-result-next" type="button" class="tactical-action-btn">下一關 ➔</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="./src/client/main.js"></script>
+</body>
+</html>

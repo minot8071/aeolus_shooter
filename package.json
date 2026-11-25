@@ -1,0 +1,15 @@
+{
+  "name": "aeolus-tactical-web",
+  "version": "1.2.0",
+  "description": "《狂風特攻隊 (Aeolus)》2D Top-Down Tactical Shooter with distance damage falloff, wall-bouncing grenades, tactical AI perception, and Co-op Campaign multiplayer.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "build:artifact": "node scripts/build-artifact.mjs",
+    "test": "node scripts/test-multiplayer.mjs"
+  }
+}

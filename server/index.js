@@ -1,0 +1,382 @@
+// Authoritative Multiplayer Game Server (Pure Node.js HTTP + RFC-6455 WebSocket)
+// Shares the exact same `GameWorld` simulation engine (`src/shared/simulation.js`) as the client!
+
+import http from 'node:http';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { DT, GAME_MODES, SNAPSHOT_INTERVAL_MS, TEAMS } from '../src/shared/constants.js';
+import { GameWorld } from '../src/shared/simulation.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT_DIR = path.resolve(__dirname, '..');
+const PORT = Number(process.env.PORT || 3000);
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+};
+
+// ==================== RFC-6455 Minimal WebSocket Framing ====================
+function encodeWsFrame(str) {
+  const payload = Buffer.from(str, 'utf8');
+  const len = payload.length;
+  let header;
+  if (len < 126) {
+    header = Buffer.alloc(2);
+    header[0] = 0x81; // FIN + text frame
+    header[1] = len;
+  } else if (len < 65536) {
+    header = Buffer.alloc(4);
+    header[0] = 0x81;
+    header[1] = 126;
+    header.writeUInt16BE(len, 2);
+  } else {
+    header = Buffer.alloc(10);
+    header[0] = 0x81;
+    header[1] = 127;
+    header.writeBigUInt64BE(BigInt(len), 2);
+  }
+  return Buffer.concat([header, payload]);
+}
+
+function createWsConnection(socket) {
+  let buffer = Buffer.alloc(0);
+  const listeners = { message: [], close: [] };
+
+  const conn = {
+    open: true,
+    send(obj) {
+      if (!conn.open || socket.destroyed) return;
+      const data = typeof obj === 'string' ? obj : JSON.stringify(obj);
+      socket.write(encodeWsFrame(data));
+    },
+    on(evt, fn) {
+      listeners[evt]?.push(fn);
+    },
+    close() {
+      if (!conn.open) return;
+      conn.open = false;
+      try {
+        socket.end(Buffer.from([0x88, 0x00]));
+      } catch {
+        socket.destroy();
+      }
+    },
+  };
+
+  socket.on('data', (chunk) => {
+    buffer = Buffer.concat([buffer, chunk]);
+    while (buffer.length >= 2) {
+      const firstByte = buffer[0];
+      const opcode = firstByte & 0x0f;
+      const secondByte = buffer[1];
+      const masked = (secondByte & 0x80) !== 0;
+      let payloadLen = secondByte & 0x7f;
+      let offset = 2;
+
+      if (payloadLen === 126) {
+        if (buffer.length < 4) return;
+        payloadLen = buffer.readUInt16BE(2);
+        offset = 4;
+      } else if (payloadLen === 127) {
+        if (buffer.length < 10) return;
+        payloadLen = Number(buffer.readBigUInt64BE(2));
+        offset = 10;
+      }
+
+      const maskLen = masked ? 4 : 0;
+      if (buffer.length < offset + maskLen + payloadLen) return;
+
+      const payload = Buffer.alloc(payloadLen);
+      if (masked) {
+        const mask = buffer.subarray(offset, offset + 4);
+        const enc = buffer.subarray(offset + 4, offset + 4 + payloadLen);
+        for (let i = 0; i < payloadLen; i++) {
+          payload[i] = enc[i] ^ mask[i & 3];
+        }
+      } else {
+        buffer.copy(payload, 0, offset, offset + payloadLen);
+      }
+
+      buffer = buffer.subarray(offset + maskLen + payloadLen);
+
+      if (opcode === 0x8) {
+        // Close frame
+        conn.open = false;
+        socket.end();
+        for (const fn of listeners.close) fn();
+        return;
+      }
+      if (opcode === 0x9) {
+        // Ping -> Pong
+        const pong = Buffer.from([0x8a, 0x00]);
+        socket.write(pong);
+        continue;
+      }
+      if (opcode === 0x1) {
+        const text = payload.toString('utf8');
+        for (const fn of listeners.message) fn(text);
+      }
+    }
+  });
+
+  const handleDisconnect = () => {
+    if (!conn.open) return;
+    conn.open = false;
+    for (const fn of listeners.close) fn();
+  };
+  socket.on('close', handleDisconnect);
+  socket.on('error', handleDisconnect);
+
+  return conn;
+}
+
+// ==================== Multi-Room Authoritative Match Manager ====================
+const rooms = new Map();
+
+function getOrCreateRoom(roomId, mode = GAME_MODES.CAMPAIGN, mapId = 'compound_breach') {
+  let room = rooms.get(roomId);
+  if (!room) {
+    const isCoop = mode === GAME_MODES.CAMPAIGN || mode === GAME_MODES.COOP_WAVE;
+    const world = new GameWorld({
+      mapId,
+      mode,
+      enableAllies: false,
+      botCount: isCoop ? 0 : 4,
+    });
+    room = {
+      id: roomId,
+      world,
+      clients: new Map(), // playerId -> wsConn
+      playerMeta: new Map(), // playerId -> { name, team, loadout }
+      pendingEvents: [],
+      nextPlayerSeq: 1,
+    };
+    rooms.set(roomId, room);
+  }
+  return room;
+}
+
+// 60Hz Simulation Loop across active rooms
+setInterval(() => {
+  for (const [roomId, room] of rooms.entries()) {
+    if (room.clients.size === 0) {
+      rooms.delete(roomId);
+      continue;
+    }
+    room.world.step(DT);
+    const evts = room.world.consumeEvents();
+    if (evts.length) room.pendingEvents.push(...evts);
+  }
+}, 1000 / 60).unref();
+
+// 20Hz Network Snapshot Broadcast Loop
+setInterval(() => {
+  for (const room of rooms.values()) {
+    if (room.clients.size === 0) continue;
+    const packet = JSON.stringify({
+      type: 'state',
+      snapshot: room.world.getSnapshot(),
+      events: room.pendingEvents,
+    });
+    room.pendingEvents = [];
+    for (const ws of room.clients.values()) {
+      ws.send(packet);
+    }
+  }
+}, SNAPSHOT_INTERVAL_MS).unref();
+
+// ==================== HTTP Static Server + WS Upgrade ====================
+export function createGameServer() {
+  const server = http.createServer((req, res) => {
+    const reqUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+
+    if (reqUrl.pathname === '/api/health') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          ok: true,
+          activeRooms: Array.from(rooms.values()).map((r) => ({
+            id: r.id,
+            players: r.clients.size,
+            mode: r.world.mode,
+            mapId: r.world.mapId,
+          })),
+        })
+      );
+      return;
+    }
+
+    let relPath = reqUrl.pathname === '/' ? '/index.html' : reqUrl.pathname;
+    relPath = path.normalize(relPath).replace(/^(\.\.[/\\])+/, '');
+    const absPath = path.join(ROOT_DIR, relPath);
+
+    if (!absPath.startsWith(ROOT_DIR)) {
+      res.writeHead(403);
+      res.end('Forbidden');
+      return;
+    }
+
+    fs.readFile(absPath, (err, data) => {
+      if (err) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Not Found');
+        return;
+      }
+      const ext = path.extname(absPath).toLowerCase();
+      res.writeHead(200, {
+        'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+        'Cache-Control': 'no-cache',
+      });
+      res.end(data);
+    });
+  });
+
+  server.on('upgrade', (req, socket) => {
+    const key = req.headers['sec-websocket-key'];
+    if (!key) {
+      socket.destroy();
+      return;
+    }
+
+    const accept = crypto
+      .createHash('sha1')
+      .update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11')
+      .digest('base64');
+
+    socket.write(
+      [
+        'HTTP/1.1 101 Switching Protocols',
+        'Upgrade: websocket',
+        'Connection: Upgrade',
+        `Sec-WebSocket-Accept: ${accept}`,
+        '\r\n',
+      ].join('\r\n')
+    );
+
+    socket.setNoDelay(true);
+    const ws = createWsConnection(socket);
+    let joinedRoom = null;
+    let playerId = null;
+
+    ws.on('message', (raw) => {
+      try {
+        const msg = JSON.parse(raw);
+        if (msg.type === 'join' && !joinedRoom) {
+          const reqMode = msg.mode || GAME_MODES.PVP_TDM;
+          const reqMap = msg.mapId || (reqMode === GAME_MODES.CAMPAIGN ? 'compound_breach' : 'pvp_crossfire');
+          const room = getOrCreateRoom(msg.roomId || 'room-1', reqMode, reqMap);
+          joinedRoom = room;
+
+          if (room.clients.size === 0 && (room.world.mode !== reqMode || room.world.mapId !== reqMap)) {
+            const isCoop = reqMode === GAME_MODES.CAMPAIGN || reqMode === GAME_MODES.COOP_WAVE;
+            room.world = new GameWorld({
+              mapId: reqMap,
+              mode: reqMode,
+              enableAllies: false,
+              botCount: isCoop ? 0 : 4,
+            });
+          }
+
+          // Auto-balance teams in TDM; all human players share ALPHA in Co-op modes
+          let alphaCount = 0;
+          let bravoCount = 0;
+          for (const u of room.world.units.values()) {
+            if (u.isHuman) {
+              if (u.team === TEAMS.ALPHA) alphaCount++;
+              if (u.team === TEAMS.BRAVO) bravoCount++;
+            }
+          }
+          const team =
+            room.world.mode === GAME_MODES.CAMPAIGN ||
+            room.world.mode === GAME_MODES.COOP_WAVE
+              ? TEAMS.ALPHA
+              : room.world.mode === GAME_MODES.PVP_FFA
+                ? TEAMS.FFA
+                : alphaCount <= bravoCount
+                  ? TEAMS.ALPHA
+                  : TEAMS.BRAVO;
+
+          const pName = String(msg.playerName || 'Soldier').slice(0, 16);
+          const p = room.world.addPlayer({
+            id: `net_${room.nextPlayerSeq++}`,
+            name: pName,
+            team,
+            loadout: msg.loadout,
+          });
+          playerId = p.id;
+          room.clients.set(playerId, ws);
+          room.playerMeta.set(playerId, { name: pName, team, loadout: msg.loadout });
+
+          ws.send({
+            type: 'welcome',
+            playerId,
+            roomId: room.id,
+            mapId: room.world.mapId,
+            mode: room.world.mode,
+            snapshot: room.world.getSnapshot(),
+          });
+        } else if (msg.type === 'resetRoom' && joinedRoom && playerId) {
+          const nextMode = msg.mode || joinedRoom.world.mode;
+          const nextMap = msg.mapId || joinedRoom.world.mapId;
+          const isCoop = nextMode === GAME_MODES.CAMPAIGN || nextMode === GAME_MODES.COOP_WAVE;
+          joinedRoom.world = new GameWorld({
+            mapId: nextMap,
+            mode: nextMode,
+            enableAllies: false,
+            botCount: isCoop ? 0 : 4,
+          });
+          joinedRoom.pendingEvents = [];
+          for (const [cid, cws] of joinedRoom.clients.entries()) {
+            const meta = joinedRoom.playerMeta.get(cid) || { name: 'Soldier', team: TEAMS.ALPHA };
+            joinedRoom.world.addPlayer({
+              id: cid,
+              name: meta.name,
+              team: isCoop ? TEAMS.ALPHA : meta.team,
+              loadout: meta.loadout,
+            });
+            cws.send({
+              type: 'welcome',
+              playerId: cid,
+              roomId: joinedRoom.id,
+              mapId: joinedRoom.world.mapId,
+              mode: joinedRoom.world.mode,
+              snapshot: joinedRoom.world.getSnapshot(),
+            });
+          }
+        } else if (msg.type === 'input' && joinedRoom && playerId) {
+          joinedRoom.world.applyInput(playerId, msg.cmd || {});
+        } else if (msg.type === 'ping') {
+          ws.send({ type: 'pong', clientTime: msg.clientTime });
+        }
+      } catch {
+        // Ignore invalid JSON frames
+      }
+    });
+
+    ws.on('close', () => {
+      if (joinedRoom && playerId) {
+        joinedRoom.clients.delete(playerId);
+        joinedRoom.playerMeta.delete(playerId);
+        joinedRoom.world.removePlayer(playerId);
+      }
+    });
+  });
+
+  return server;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const srv = createGameServer();
+  srv.listen(PORT, '0.0.0.0', () => {
+    console.log(`[Aeolus Server] HTTP + WebSocket listening on http://localhost:${PORT}`);
+  });
+}

@@ -7,7 +7,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DT, GAME_MODES, SNAPSHOT_INTERVAL_MS, TEAMS } from '../src/shared/constants.js';
+import {
+  DEFAULT_DIFFICULTY,
+  DT,
+  GAME_MODES,
+  SNAPSHOT_INTERVAL_MS,
+  TEAMS,
+  normalizeDifficulty,
+} from '../src/shared/constants.js';
 import { GameWorld } from '../src/shared/simulation.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -142,13 +149,19 @@ function createWsConnection(socket) {
 // ==================== Multi-Room Authoritative Match Manager ====================
 const rooms = new Map();
 
-function getOrCreateRoom(roomId, mode = GAME_MODES.CAMPAIGN, mapId = 'compound_breach') {
+function getOrCreateRoom(
+  roomId,
+  mode = GAME_MODES.CAMPAIGN,
+  mapId = 'compound_breach',
+  difficulty = DEFAULT_DIFFICULTY
+) {
   let room = rooms.get(roomId);
   if (!room) {
     const isCoop = mode === GAME_MODES.CAMPAIGN || mode === GAME_MODES.COOP_WAVE;
     const world = new GameWorld({
       mapId,
       mode,
+      difficulty: normalizeDifficulty(difficulty),
       enableAllies: false,
       botCount: isCoop ? 0 : 4,
     });
@@ -209,6 +222,7 @@ export function createGameServer() {
             players: r.clients.size,
             mode: r.world.mode,
             mapId: r.world.mapId,
+            difficulty: r.world.difficulty,
           })),
         })
       );
@@ -273,14 +287,21 @@ export function createGameServer() {
         if (msg.type === 'join' && !joinedRoom) {
           const reqMode = msg.mode || GAME_MODES.PVP_TDM;
           const reqMap = msg.mapId || (reqMode === GAME_MODES.CAMPAIGN ? 'compound_breach' : 'pvp_crossfire');
-          const room = getOrCreateRoom(msg.roomId || 'room-1', reqMode, reqMap);
+          const reqDiff = normalizeDifficulty(msg.difficulty);
+          const room = getOrCreateRoom(msg.roomId || 'room-1', reqMode, reqMap, reqDiff);
           joinedRoom = room;
 
-          if (room.clients.size === 0 && (room.world.mode !== reqMode || room.world.mapId !== reqMap)) {
+          if (
+            room.clients.size === 0 &&
+            (room.world.mode !== reqMode ||
+              room.world.mapId !== reqMap ||
+              room.world.difficulty !== reqDiff)
+          ) {
             const isCoop = reqMode === GAME_MODES.CAMPAIGN || reqMode === GAME_MODES.COOP_WAVE;
             room.world = new GameWorld({
               mapId: reqMap,
               mode: reqMode,
+              difficulty: reqDiff,
               enableAllies: false,
               botCount: isCoop ? 0 : 4,
             });
@@ -312,6 +333,7 @@ export function createGameServer() {
           const safeEscorts = isCoopRoom
             ? Math.max(0, Math.min(2, Math.floor(Number(msg.escortCount) || 0)))
             : 0;
+          const safeCobra = isCoopRoom && Boolean(msg.spawnCobra);
 
           const pName = String(msg.playerName || 'Soldier').slice(0, 16);
           const p = room.world.addPlayer({
@@ -324,6 +346,9 @@ export function createGameServer() {
           if (isCoopRoom && safeEscorts > 0) {
             room.world.spawnPlayerEscorts(p, safeEscorts);
           }
+          if (safeCobra) {
+            room.world.spawnCobraCar(p);
+          }
           playerId = p.id;
           room.clients.set(playerId, ws);
           room.playerMeta.set(playerId, { name: pName, team, loadout: msg.loadout });
@@ -334,15 +359,18 @@ export function createGameServer() {
             roomId: room.id,
             mapId: room.world.mapId,
             mode: room.world.mode,
+            difficulty: room.world.difficulty,
             snapshot: room.world.getSnapshot(),
           });
         } else if (msg.type === 'resetRoom' && joinedRoom && playerId) {
           const nextMode = msg.mode || joinedRoom.world.mode;
           const nextMap = msg.mapId || joinedRoom.world.mapId;
+          const nextDiff = normalizeDifficulty(msg.difficulty || joinedRoom.world.difficulty);
           const isCoop = nextMode === GAME_MODES.CAMPAIGN || nextMode === GAME_MODES.COOP_WAVE;
           joinedRoom.world = new GameWorld({
             mapId: nextMap,
             mode: nextMode,
+            difficulty: nextDiff,
             enableAllies: false,
             botCount: isCoop ? 0 : 4,
           });
@@ -351,6 +379,7 @@ export function createGameServer() {
           const reqEscorts = isCoop
             ? Math.max(0, Math.min(2, Math.floor(Number(msg.escortCount) || 0)))
             : 0;
+          const reqCobra = isCoop && Boolean(msg.spawnCobra);
           for (const [cid, cws] of joinedRoom.clients.entries()) {
             const meta = joinedRoom.playerMeta.get(cid) || { name: 'Soldier', team: TEAMS.ALPHA };
             const isRequester = cid === playerId;
@@ -364,12 +393,16 @@ export function createGameServer() {
             if (isCoop && isRequester && reqEscorts > 0) {
               joinedRoom.world.spawnPlayerEscorts(added, reqEscorts);
             }
+            if (isRequester && reqCobra) {
+              joinedRoom.world.spawnCobraCar(added);
+            }
             cws.send({
               type: 'welcome',
               playerId: cid,
               roomId: joinedRoom.id,
               mapId: joinedRoom.world.mapId,
               mode: joinedRoom.world.mode,
+              difficulty: joinedRoom.world.difficulty,
               snapshot: joinedRoom.world.getSnapshot(),
             });
           }

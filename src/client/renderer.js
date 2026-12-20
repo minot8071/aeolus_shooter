@@ -29,6 +29,7 @@ export class BattlefieldRenderer {
     this.smokePuffs = [];
     this.lightningBolts = [];
     this.slashArcs = [];
+    this.shockwaves = [];
     this.floatingTexts = [];
     this.muzzleFlashes = [];
 
@@ -46,7 +47,7 @@ export class BattlefieldRenderer {
 
   initMap(mapDef) {
     this.mapDef = mapDef;
-    this.groundDpr = clamp(window.devicePixelRatio || 1, 1, 2);
+    this.groundDpr = clamp(window.devicePixelRatio || 1, 1, mapDef.width > 2000 ? 1.5 : 2);
     this.groundCanvas.width = Math.round(mapDef.width * this.groundDpr);
     this.groundCanvas.height = Math.round(mapDef.height * this.groundDpr);
     this.groundCtx.setTransform(this.groundDpr, 0, 0, this.groundDpr, 0, 0);
@@ -54,6 +55,7 @@ export class BattlefieldRenderer {
     this.smokePuffs = [];
     this.lightningBolts = [];
     this.slashArcs = [];
+    this.shockwaves = [];
     this.floatingTexts = [];
     this.muzzleFlashes = [];
     this.shakeMag = 0;
@@ -390,6 +392,19 @@ export class BattlefieldRenderer {
       return;
     }
 
+    if (evt.isCobraCar) {
+      g.rotate(evt.angle || 0);
+      g.fillStyle = '#1e3a8a';
+      g.strokeStyle = '#0f172a';
+      g.lineWidth = 2.5;
+      g.beginPath();
+      g.roundRect(-24, -13, 48, 26, 7);
+      g.fill();
+      g.stroke();
+      g.restore();
+      return;
+    }
+
     if (this.goreFx) {
       // Comic SAR feather/berry KO puff + dropped tactical backpack
       const puffs = evt.cause === 'explosion' ? 10 : 6;
@@ -405,7 +420,7 @@ export class BattlefieldRenderer {
         g.fill();
       }
       g.rotate(evt.angle || 0);
-      g.fillStyle = evt.isMutant ? '#a21caf' : '#f59e0b';
+      g.fillStyle = evt.isMutant ? '#65a30d' : '#f59e0b';
       g.strokeStyle = '#16202c';
       g.lineWidth = 2;
       g.beginPath();
@@ -451,7 +466,12 @@ export class BattlefieldRenderer {
     for (const evt of events) {
       if (evt.type === 'shot') {
         sound.playShot(evt.weaponId, evt.x, evt.y, listenerX, listenerY);
-        if (evt.weaponId !== 'tesla' && evt.weaponId !== 'flamer' && evt.weaponId !== 'rpg7') {
+        if (
+          evt.weaponId !== 'tesla' &&
+          evt.weaponId !== 'flamer' &&
+          evt.weaponId !== 'rpg7' &&
+          evt.weaponId !== 'tank_he'
+        ) {
           this.stampCasing(evt.x, evt.y, evt.angle);
         }
         this.muzzleFlashes.push({
@@ -470,20 +490,22 @@ export class BattlefieldRenderer {
           y: evt.y,
           angle: evt.angle,
           range: evt.range,
-          color: evt.isMutant ? '#ef4444' : '#e2e8f0',
+          color: evt.isMutant ? '#84cc16' : '#e2e8f0',
           life: 0.14,
           maxLife: 0.14,
         });
       } else if (evt.type === 'hit') {
         const sparkColor =
-          evt.isTank
-            ? '#fbbf24'
-            : this.goreFx
-              ? '#f472b6'
-              : '#38bdf8';
-        for (let i = 0; i < 5; i++) {
+          evt.ricochet
+            ? '#f8fafc'
+            : evt.isTank
+              ? '#fbbf24'
+              : this.goreFx
+                ? '#f472b6'
+                : '#38bdf8';
+        for (let i = 0; i < (evt.ricochet ? 7 : 5); i++) {
           const a = Math.random() * Math.PI * 2;
-          const sp = 55 + Math.random() * 130;
+          const sp = 55 + Math.random() * 140;
           this.particles.push({
             x: evt.x,
             y: evt.y,
@@ -497,15 +519,24 @@ export class BattlefieldRenderer {
         }
         if (Math.hypot(evt.x - listenerX, evt.y - listenerY) < 780) {
           const fm = evt.falloffMult ?? 1;
-          const dmgColor =
-            fm >= 0.85 ? '#fef08a' : fm >= 0.5 ? '#f8fafc' : '#94a3b8';
+          let dmgColor = fm >= 0.85 ? '#fef08a' : fm >= 0.5 ? '#f8fafc' : '#94a3b8';
+          let fontSize = fm >= 0.85 ? 14 : fm >= 0.5 ? 12 : 11;
+          let dmgText = `-${evt.damage}`;
+          if (evt.ricochet) {
+            dmgColor = '#cbd5e1';
+            fontSize = 11;
+            dmgText = `🛡 -${evt.damage}`;
+          } else if (evt.isTank) {
+            dmgColor = '#fb923c';
+            fontSize = 15;
+          }
           if (this.floatingTexts.length > 42) this.floatingTexts.shift();
           this.floatingTexts.push({
             x: evt.x + (Math.random() - 0.5) * 14,
             y: evt.y - 16,
-            text: `-${evt.damage}`,
+            text: dmgText,
             color: dmgColor,
-            fontSize: fm >= 0.85 ? 14 : fm >= 0.5 ? 12 : 11,
+            fontSize,
             life: 0.65,
             maxLife: 0.65,
           });
@@ -530,33 +561,48 @@ export class BattlefieldRenderer {
       } else if (evt.type === 'explosion') {
         sound.playExplosion(evt.kind, evt.x, evt.y, listenerX, listenerY);
         this.stampScorch(evt.x, evt.y, evt.radius, evt.kind);
+        const mini = Boolean(evt.isMiniBlast || evt.radius <= 75);
+        const isAirburst = evt.kind === 'he_airburst';
+        if (isAirburst) {
+          this.shockwaves.push({
+            x: evt.x,
+            y: evt.y,
+            r: 18,
+            maxR: evt.radius || 185,
+            life: 0.32,
+            maxLife: 0.32,
+            color: '#fb923c',
+          });
+        }
         const distToCam = Math.hypot(evt.x - listenerX, evt.y - listenerY);
         if (distToCam < 900) {
-          this.shakeMag = Math.max(this.shakeMag, (1 - distToCam / 900) * 16);
+          this.shakeMag = Math.max(this.shakeMag, (1 - distToCam / 900) * (mini ? 4 : isAirburst ? 19 : 16));
         }
         const fireColor = evt.kind === 'emp' ? '#38bdf8' : '#fb923c';
-        for (let i = 0; i < 24; i++) {
+        const sparkCount = mini ? 10 : isAirburst ? 30 : 24;
+        for (let i = 0; i < sparkCount; i++) {
           const a = Math.random() * Math.PI * 2;
-          const sp = 80 + Math.random() * 260;
+          const sp = (mini ? 60 : 80) + Math.random() * (mini ? 150 : 260);
           this.particles.push({
             x: evt.x,
             y: evt.y,
             vx: Math.cos(a) * sp,
             vy: Math.sin(a) * sp,
-            size: 5 + Math.random() * 8,
+            size: (mini ? 3.5 : 5) + Math.random() * (mini ? 4 : 8),
             color: i % 3 === 0 ? '#fef08a' : fireColor,
-            life: 0.35 + Math.random() * 0.25,
-            maxLife: 0.6,
+            life: 0.25 + Math.random() * 0.2,
+            maxLife: 0.5,
           });
         }
-        for (let i = 0; i < 5; i++) {
+        const smokeCount = mini ? 1 : 5;
+        for (let i = 0; i < smokeCount; i++) {
           this.smokePuffs.push({
-            x: evt.x + (Math.random() - 0.5) * 40,
-            y: evt.y + (Math.random() - 0.5) * 40,
+            x: evt.x + (Math.random() - 0.5) * (mini ? 18 : 40),
+            y: evt.y + (Math.random() - 0.5) * (mini ? 18 : 40),
             vx: (Math.random() - 0.5) * 22,
             vy: -10 - Math.random() * 18,
-            r: 22 + Math.random() * 24,
-            life: 1.8 + Math.random() * 1.1,
+            r: (mini ? 12 : 22) + Math.random() * (mini ? 10 : 24),
+            life: (mini ? 0.9 : 1.8) + Math.random() * 0.8,
             maxLife: 2.9,
           });
         }
@@ -569,6 +615,60 @@ export class BattlefieldRenderer {
         });
       } else if (evt.type === 'obstacleDestroyed') {
         this.stampRubble(evt);
+      } else if (evt.type === 'zombieInfect') {
+        for (let i = 0; i < 14; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 45 + Math.random() * 145;
+          this.particles.push({
+            x: evt.x,
+            y: evt.y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            size: 3 + Math.random() * 3.5,
+            color: i % 2 === 0 ? '#a3e635' : '#4ade80',
+            life: 0.35 + Math.random() * 0.2,
+            maxLife: 0.55,
+          });
+        }
+        if (Math.hypot(evt.x - listenerX, evt.y - listenerY) < 900) {
+          this.floatingTexts.push({
+            x: evt.x,
+            y: evt.y - 20,
+            text: '☣ 屍變！',
+            color: '#a3e635',
+            fontSize: 15,
+            life: 1.25,
+            maxLife: 1.25,
+          });
+        }
+      } else if (evt.type === 'zombieLunge') {
+        sound.playZombieLunge(evt.x, evt.y, listenerX, listenerY);
+        for (let i = 0; i < 6; i++) {
+          const backAng = evt.angle + Math.PI + (Math.random() - 0.5) * 0.9;
+          const sp = 55 + Math.random() * 95;
+          this.particles.push({
+            x: evt.x,
+            y: evt.y,
+            vx: Math.cos(backAng) * sp,
+            vy: Math.sin(backAng) * sp,
+            size: 3 + Math.random() * 2.5,
+            color: '#84cc16',
+            life: 0.22 + Math.random() * 0.12,
+            maxLife: 0.34,
+          });
+        }
+      } else if (evt.type === 'dodge') {
+        if (Math.hypot(evt.x - listenerX, evt.y - listenerY) < 820 && this.floatingTexts.length < 36) {
+          this.floatingTexts.push({
+            x: evt.x + (Math.random() - 0.5) * 16,
+            y: evt.y - 22,
+            text: '⚡ 閃避！',
+            color: '#38bdf8',
+            fontSize: 13,
+            life: 0.55,
+            maxLife: 0.55,
+          });
+        }
       } else if (evt.type === 'pickup') {
         if (Math.hypot(evt.x - listenerX, evt.y - listenerY) < 120) {
           sound.playPickup(evt.pickupType);
@@ -664,6 +764,12 @@ export class BattlefieldRenderer {
       if (this.slashArcs[i].life <= 0) this.slashArcs.splice(i, 1);
     }
 
+    for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+      const sw = this.shockwaves[i];
+      sw.life -= dt;
+      if (sw.life <= 0) this.shockwaves.splice(i, 1);
+    }
+
     for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
       const ft = this.floatingTexts[i];
       ft.y -= 28 * dt;
@@ -729,12 +835,14 @@ export class BattlefieldRenderer {
       this.drawObstacle(ctx, staticObs, stateObs, snapshot.time);
     }
 
-    // 6. Living Units (Soldiers, Mutants, Battle Tanks)
+    // 6. Living Units (Soldiers, Mutants, Cobra Car, Battle Tanks)
     const localUnit = snapshot.units.find((u) => u.id === localPlayerId);
     for (const u of snapshot.units) {
       if (!u.alive) continue;
       if (u.isTank) {
         this.drawBattleTank(ctx, u);
+      } else if (u.isCobraCar) {
+        this.drawCobraCar(ctx, u);
       } else {
         this.drawSoldier(ctx, u, u.id === localPlayerId);
       }
@@ -1184,6 +1292,62 @@ export class BattlefieldRenderer {
       ctx.stroke();
     }
 
+    // Tactical Roll Trail (Space Dash)
+    if (u.dashTimer > 0) {
+      ctx.save();
+      ctx.rotate(u.hullAngle || u.angle);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+      ctx.beginPath();
+      ctx.arc(-14, 0, u.radius * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.72)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, u.radius + 5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Zombie Lunge Telegraph Lane (windup) or Pounce Streaks (lunge)
+    if (u.lungeState === 'windup') {
+      const pulse = 0.55 + Math.sin(performance.now() * 0.025) * 0.35;
+      ctx.save();
+      ctx.rotate(u.angle);
+      ctx.strokeStyle = `rgba(163, 230, 53, ${pulse})`;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(u.radius + 4, 0);
+      ctx.lineTo(125, 0);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = `rgba(239, 68, 68, ${pulse})`;
+      ctx.beginPath();
+      ctx.moveTo(135, 0);
+      ctx.lineTo(120, -7);
+      ctx.lineTo(120, 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = `rgba(239, 68, 68, ${pulse})`;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, u.radius + 6, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    } else if (u.lungeState === 'lunge') {
+      ctx.save();
+      ctx.rotate(u.angle);
+      ctx.strokeStyle = 'rgba(163, 230, 53, 0.78)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-u.radius - 2, -6);
+      ctx.lineTo(-u.radius - 22, -6);
+      ctx.moveTo(-u.radius - 2, 6);
+      ctx.lineTo(-u.radius - 22, 6);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // Drop Shadow
     ctx.fillStyle = 'rgba(15, 23, 42, 0.3)';
     ctx.beginPath();
@@ -1194,45 +1358,49 @@ export class BattlefieldRenderer {
     ctx.rotate(u.angle);
 
     if (u.isMutant) {
-      // Cute-Feral Bio-Critter (SAR ink outline + glowing berry fur!)
+      // Undead Zombie (pale toxic-green skin, tattered dark lab/tactical suit, grabbing arms)
       const isBrute = u.skin === 'mutant_brute';
-      ctx.fillStyle = isBrute ? '#a21caf' : '#db2777';
+      const skinCol = isBrute ? '#3f6212' : '#65a30d';
+      const headCol = isBrute ? '#65a30d' : '#a3e635';
+      const suitCol = isBrute ? '#1e293b' : '#334155';
       ctx.strokeStyle = '#16202c';
-      ctx.lineWidth = 2.5;
-      // Spiky ears
+      ctx.lineWidth = 2.4;
+
+      // Outstretched grabbing zombie arms + pale claws
+      ctx.fillStyle = skinCol;
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.roundRect(2, side * (u.radius * 0.52) - 3.5, u.radius + 5, 7, 3.5);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Tattered zombie shoulders/torso
+      ctx.fillStyle = suitCol;
       ctx.beginPath();
-      ctx.moveTo(-4, -u.radius * 0.5);
-      ctx.lineTo(-11, -u.radius - 6);
-      ctx.lineTo(4, -u.radius * 0.6);
-      ctx.moveTo(-4, u.radius * 0.5);
-      ctx.lineTo(-11, u.radius + 6);
-      ctx.lineTo(4, u.radius * 0.6);
+      ctx.ellipse(-2, 0, u.radius * 0.72, u.radius * 0.96, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      // Claws
+
+      // Zombie Head
+      ctx.fillStyle = headCol;
       ctx.beginPath();
-      ctx.moveTo(4, -u.radius * 0.8);
-      ctx.lineTo(u.radius + 11, -8);
-      ctx.lineTo(4, -3);
-      ctx.moveTo(4, u.radius * 0.8);
-      ctx.lineTo(u.radius + 11, 8);
-      ctx.lineTo(4, 3);
-      ctx.stroke();
-      // Body + Head
-      ctx.beginPath();
-      ctx.ellipse(0, 0, u.radius * 0.8, u.radius * 1.02, 0, 0, Math.PI * 2);
+      ctx.arc(2, 0, u.radius * 0.62, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#f5d0fe';
+
+      // Stitched / scarred brow detail + glowing eyes
+      ctx.strokeStyle = '#365314';
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.arc(2, 0, u.radius * 0.56, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(-3, -4);
+      ctx.lineTo(1, 3);
       ctx.stroke();
-      // Glowing Eyes
-      ctx.fillStyle = '#fef08a';
+
+      ctx.fillStyle = isBrute ? '#ef4444' : '#fef08a';
       ctx.beginPath();
-      ctx.arc(7, -4, 2.3, 0, Math.PI * 2);
-      ctx.arc(7, 4, 2.3, 0, Math.PI * 2);
+      ctx.arc(6.5, -4, isBrute ? 2.6 : 2.1, 0, Math.PI * 2);
+      ctx.arc(6.5, 4, isBrute ? 2.6 : 2.1, 0, Math.PI * 2);
       ctx.fill();
     } else {
       const critters = {
@@ -1341,11 +1509,12 @@ export class BattlefieldRenderer {
       ctx.stroke();
     }
 
-    // Overhead Alert Badge ('!' or '?')
+    // Overhead Alert Badge ('!', '?' or '☣')
     if (u.alertBadge) {
       const isCombat = u.alertBadge === '!';
+      const isInfect = u.alertBadge === '☣';
       const by = -u.radius - 22;
-      ctx.fillStyle = isCombat ? '#ef4444' : '#fbbf24';
+      ctx.fillStyle = isCombat ? '#ef4444' : isInfect ? '#22c55e' : '#fbbf24';
       ctx.strokeStyle = '#16202c';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1542,6 +1711,121 @@ export class BattlefieldRenderer {
     ctx.restore();
   }
 
+  drawCobraCar(ctx, u) {
+    ctx.save();
+    ctx.translate(u.x, u.y);
+
+    // Classic Blue & White Striped Shelby Cobra AC 427 Body
+    ctx.save();
+    ctx.rotate(u.hullAngle);
+
+    // Ground drop shadow
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
+    ctx.beginPath();
+    ctx.roundRect(-27, -14, 56, 30, 9);
+    ctx.fill();
+
+    // 4 Rubber Tires
+    ctx.fillStyle = '#0f172a';
+    for (const wx of [-17, 11]) {
+      ctx.fillRect(wx, -16, 10, 4);
+      ctx.fillRect(wx, 12, 10, 4);
+    }
+
+    // Chrome Side Exhaust Pipes
+    ctx.fillStyle = '#cbd5e1';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.2;
+    ctx.fillRect(-13, -15, 19, 2.5);
+    ctx.fillRect(-13, 12.5, 19, 2.5);
+
+    // Glossy Royal Blue Roadster Chassis
+    ctx.fillStyle = '#1d4ed8';
+    ctx.strokeStyle = '#16202c';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.roundRect(-26, -13, 52, 26, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Twin White Racing Stripes
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(-25, -4.5, 50, 3.2);
+    ctx.fillRect(-25, 1.3, 50, 3.2);
+
+    // Hood Air Scoop
+    ctx.fillStyle = '#1e3a8a';
+    ctx.fillRect(7, -3.5, 9, 7);
+
+    // Curved Cyan Windshield
+    ctx.fillStyle = '#38bdf8';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(1, -10, 4, 20);
+    ctx.strokeRect(1, -10, 4, 20);
+
+    // Open Roadster Cockpit + Driver
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.roundRect(-14, -9, 14, 18, 4);
+    ctx.fill();
+    ctx.fillStyle = '#f8fafc';
+    ctx.strokeStyle = '#16202c';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(-8, -3, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Headlights & Taillights
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(23, -10, 2.5, 4);
+    ctx.fillRect(23, 6, 2.5, 4);
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(-26, -10, 2, 4);
+    ctx.fillRect(-26, 6, 2, 4);
+    ctx.restore();
+
+    // Hood-Mounted Twin Autocannon Turret (aims at target)
+    ctx.save();
+    ctx.rotate(u.angle);
+    ctx.fillStyle = '#334155';
+    ctx.strokeStyle = '#16202c';
+    ctx.lineWidth = 1.6;
+    ctx.fillRect(6, -5.5, 22, 3.5);
+    ctx.strokeRect(6, -5.5, 22, 3.5);
+    ctx.fillRect(6, 2, 22, 3.5);
+    ctx.strokeRect(6, 2, 22, 3.5);
+    ctx.fillStyle = '#0ea5e9';
+    ctx.beginPath();
+    ctx.arc(4, 0, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Overhead Health + Armor Bar + Nameplate
+    const bw = 46;
+    const by = -u.radius - 11;
+    ctx.fillStyle = '#16202c';
+    ctx.fillRect(-bw / 2 - 1, by - 1, bw + 2, 6.5);
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(-bw / 2, by, bw * clamp(u.hp / u.maxHp, 0, 1), 4.5);
+    if (u.armor > 0) {
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(-bw / 2, by - 3.5, bw * clamp(u.armor / u.maxArmor, 0, 1), 2.5);
+    }
+
+    ctx.font = '900 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = '#16202c';
+    ctx.strokeText('🏎️ 眼鏡蛇跑車', 0, by - 5);
+    ctx.fillStyle = '#93c5fd';
+    ctx.fillText('🏎️ 眼鏡蛇跑車', 0, by - 5);
+
+    ctx.restore();
+  }
+
   drawProjectiles(ctx, projectiles) {
     for (const p of projectiles) {
       ctx.save();
@@ -1551,6 +1835,45 @@ export class BattlefieldRenderer {
         ctx.shadowBlur = 10;
         ctx.beginPath();
         ctx.arc(p.x, p.y, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.weaponId === 'cobra_cannon') {
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.fillStyle = '#38bdf8';
+        ctx.shadowColor = '#0284c7';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.roundRect(-8, -2.8, 16, 5.6, 2.8);
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(-2, -1.5, 8, 3);
+      } else if (p.type === 'tank_he') {
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        // Subtle pulsing proximity-fuse sensor ring
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // Propellant flare + 120mm HE shell + red VT nose cone
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.arc(-10, 0, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#d97706';
+        ctx.strokeStyle = '#16202c';
+        ctx.lineWidth = 1.6;
+        ctx.fillRect(-7, -3.5, 13, 7);
+        ctx.strokeRect(-7, -3.5, 13, 7);
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(6, -3.5);
+        ctx.lineTo(13, 0);
+        ctx.lineTo(6, 3.5);
+        ctx.closePath();
         ctx.fill();
       } else if (p.type === 'rocket') {
         ctx.translate(p.x, p.y);
@@ -1663,6 +1986,20 @@ export class BattlefieldRenderer {
       ctx.lineWidth = 6;
       ctx.beginPath();
       ctx.arc(sl.x, sl.y, sl.range * 0.78, sl.angle - 0.95, sl.angle + 0.95);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // HE-VT Airburst Shockwave Rings
+    for (const sw of this.shockwaves) {
+      const progress = 1 - clamp(sw.life / sw.maxLife, 0, 1);
+      const curR = sw.r + (sw.maxR - sw.r) * progress;
+      ctx.save();
+      ctx.globalAlpha = (1 - progress) * 0.85;
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = 5 * (1 - progress * 0.65);
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, curR, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }

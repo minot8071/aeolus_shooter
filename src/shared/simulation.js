@@ -2,11 +2,14 @@
 // Zero DOM/Canvas dependencies: runs identically in Browser (LocalTransport) and Node.js (Multiplayer Server)
 
 import {
+  DEFAULT_DIFFICULTY,
   DT,
   GAME_MODES,
   OBSTACLE_TYPES,
   PICKUP_TYPES,
   TEAMS,
+  getDifficultyConfig,
+  normalizeDifficulty,
 } from './constants.js';
 import {
   DEFAULT_LOADOUT,
@@ -34,6 +37,28 @@ function normalizeAngle(a) {
   while (a > Math.PI) a -= Math.PI * 2;
   while (a < -Math.PI) a += Math.PI * 2;
   return a;
+}
+
+export function getTankDamageMultiplier(cause) {
+  switch (cause) {
+    case 'explosion':
+      return 1.25;
+    case 'tesla':
+      return 0.65;
+    case 'sniper':
+      return 0.22;
+    case 'fire':
+    case 'flame':
+      return 0.2;
+    case 'bullet':
+      return 0.08;
+    case 'melee':
+      return 0.06;
+    case 'pellet':
+      return 0.05;
+    default:
+      return 0.15;
+  }
 }
 
 /**
@@ -195,19 +220,34 @@ const ARCHETYPES = {
     armor: 180,
     speed: 60,
     radius: 44,
-    weapon: 'rpg7',
+    weapon: 'tank_he',
     isTank: true,
-    sight: 680,
+    sight: 720,
     preferDist: 380,
-    fireRateScale: 0.58,
-    spreadAdd: 0.022,
+    fireRateScale: 0.62,
+    spreadAdd: 0.016,
     score: 500,
     skin: 'tank_olive',
     team: TEAMS.BRAVO,
   },
+  guard_pistol: {
+    name: '實驗室保安',
+    hp: 52,
+    armor: 0,
+    speed: 122,
+    radius: 15,
+    weapon: 'dual_m9',
+    sight: 460,
+    preferDist: 210,
+    fireRateScale: 0.3,
+    spreadAdd: 0.085,
+    score: 85,
+    skin: 'enemy_urban',
+    team: TEAMS.BRAVO,
+  },
   mutant_runner: {
-    name: '狂暴突襲體',
-    hp: 80,
+    name: '疾行殭屍',
+    hp: 95,
     armor: 0,
     speed: 204,
     radius: 15,
@@ -222,8 +262,8 @@ const ARCHETYPES = {
     team: TEAMS.MUTANT,
   },
   mutant_brute: {
-    name: '重型變異體',
-    hp: 310,
+    name: '巨型暴君殭屍',
+    hp: 320,
     armor: 60,
     speed: 138,
     radius: 23,
@@ -244,10 +284,12 @@ export class GameWorld {
   constructor({
     mapId = 'compound_breach',
     mode = GAME_MODES.CAMPAIGN,
+    difficulty = DEFAULT_DIFFICULTY,
     enableAllies = false,
     botCount = 5,
   } = {}) {
     this.mode = mode;
+    this.difficulty = normalizeDifficulty(difficulty);
     this.enableAllies = enableAllies;
     this.botCount = botCount;
     this.nextId = 1;
@@ -466,6 +508,7 @@ export class GameWorld {
       isBotPlayer,
       isTank: false,
       isMutant: false,
+      isCobraCar: false,
       alive: true,
       respawnTimer: 0,
       hp,
@@ -514,6 +557,13 @@ export class GameWorld {
         firePause: false,
         badgeType: null,
         badgeTimer: 0,
+        lungeWindup: 0,
+        lungeTimer: 0,
+        lungeRecover: 0,
+        lungeCooldown: 1.5 + Math.random() * 1.5,
+        lungeDirX: 0,
+        lungeDirY: 0,
+        lungeHitDone: false,
       },
     };
   }
@@ -632,14 +682,45 @@ export class GameWorld {
     return spawned;
   }
 
+  spawnCobraCar(player) {
+    if (!player) return null;
+    const id = this.allocId('cobra');
+    const sx = clamp(player.x + 36, 48, this.width - 48);
+    const sy = clamp(player.y + 32, 48, this.height - 48);
+    const pos = this.findFreePosition(sx, sy, 25);
+    const unit = this.createSoldierEntity({
+      id,
+      name: '眼鏡蛇跑車',
+      x: pos.x,
+      y: pos.y,
+      team: TEAMS.ALPHA,
+      loadout: { 1: 'cobra_cannon', 2: 'cobra_cannon', 3: 'he_frag', 4: 'cobra_cannon' },
+      isAlly: true,
+      skin: 'cobra_car',
+      hp: 460,
+      maxHp: 460,
+      armor: 220,
+      maxArmor: 220,
+      speed: 265,
+      radius: 25,
+    });
+    unit.isCobraCar = true;
+    unit.ownerPlayerId = player.id;
+    unit.hullAngle = player.angle || 0;
+    unit.angle = player.angle || 0;
+    this.units.set(id, unit);
+    return unit;
+  }
+
   spawnAiUnit(archetypeKey, x, y) {
     const arch = ARCHETYPES[archetypeKey] || ARCHETYPES.rifleman;
     const id = this.allocId('ai');
     const pos = this.findFreePosition(x, y, arch.radius);
-    const speedScale =
-      this.mode === GAME_MODES.CAMPAIGN
-        ? this.mapDef.enemySpeedScale || 1
-        : 1;
+    const isCamp = this.mode === GAME_MODES.CAMPAIGN;
+    const speedScale = isCamp ? this.mapDef.enemySpeedScale || 1 : 1;
+    const hpScale = isCamp ? this.mapDef.enemyHpScale || 1 : 1;
+    const scaledHp = Math.round(arch.hp * hpScale);
+    const scaledArmor = arch.armor > 0 ? Math.round(arch.armor * Math.max(1, hpScale * 0.95)) : 0;
     const unit = this.createSoldierEntity({
       id,
       name: arch.name,
@@ -654,10 +735,10 @@ export class GameWorld {
       },
       isHuman: false,
       skin: arch.skin,
-      hp: arch.hp,
-      maxHp: arch.hp,
-      armor: arch.armor,
-      maxArmor: Math.max(100, arch.armor),
+      hp: scaledHp,
+      maxHp: scaledHp,
+      armor: scaledArmor,
+      maxArmor: Math.max(100, scaledArmor),
       speed: arch.speed * speedScale,
       radius: arch.radius,
     });
@@ -964,8 +1045,8 @@ export class GameWorld {
       }
       u.dashDirX = dx;
       u.dashDirY = dy;
-      u.dashTimer = 0.18;
-      u.dashCooldown = 2.0;
+      u.dashTimer = 0.2;
+      u.dashCooldown = 1.45;
       this.emitEvent({ type: 'dash', unitId: u.id, x: u.x, y: u.y, dx, dy });
     }
     inp.dash = false;
@@ -1048,6 +1129,93 @@ export class GameWorld {
     }
   }
 
+  stepZombieLunge(u, spottedTarget, spottedDist, dt) {
+    if (!u.isMutant) return false;
+    const st = u.aiState;
+    if (st.lungeCooldown > 0) st.lungeCooldown = Math.max(0, st.lungeCooldown - dt);
+
+    if (st.lungeRecover > 0) {
+      st.lungeRecover = Math.max(0, st.lungeRecover - dt);
+      this.applyAiMovement(u, 0, 0, 0, dt);
+      return true;
+    }
+
+    if (st.lungeWindup > 0) {
+      st.lungeWindup = Math.max(0, st.lungeWindup - dt);
+      if (st.lungeWindup > 0.16 && spottedTarget) {
+        u.angle = Math.atan2(spottedTarget.y - u.y, spottedTarget.x - u.x);
+      }
+      this.applyAiMovement(u, 0, 0, 0, dt);
+      if (st.lungeWindup <= 0) {
+        st.lungeTimer = 0.24;
+        st.lungeHitDone = false;
+        st.lungeDirX = Math.cos(u.angle);
+        st.lungeDirY = Math.sin(u.angle);
+        this.emitEvent({ type: 'zombieLunge', unitId: u.id, x: u.x, y: u.y, angle: u.angle });
+      }
+      return true;
+    }
+
+    if (st.lungeTimer > 0) {
+      st.lungeTimer = Math.max(0, st.lungeTimer - dt);
+      this.applyAiMovement(u, st.lungeDirX, st.lungeDirY, 2.45, dt);
+      if (!st.lungeHitDone) {
+        for (const h of this.units.values()) {
+          if (!h.alive || !this.areHostile(u, h)) continue;
+          if (dist(u.x, u.y, h.x, h.y) <= u.radius + h.radius + 16) {
+            if (h.dashTimer > 0) {
+              this.emitEvent({ type: 'dodge', unitId: h.id, x: h.x, y: h.y });
+              st.lungeHitDone = true;
+              break;
+            }
+            const dmg = u.archetype === 'mutant_brute' ? 58 : 38;
+            u.shotsHit++;
+            this.damageUnit(h, dmg, u.id, 'melee', h.x, h.y);
+            this.emitEvent({
+              type: 'slash',
+              unitId: u.id,
+              isMutant: true,
+              x: u.x,
+              y: u.y,
+              angle: u.angle,
+              range: u.radius + 42,
+            });
+            st.lungeHitDone = true;
+            st.lungeTimer = 0;
+            st.lungeRecover = 0.28;
+            break;
+          }
+        }
+      }
+      if (st.lungeTimer <= 0 && !st.lungeHitDone) {
+        st.lungeRecover = 0.34;
+      }
+      return true;
+    }
+
+    const maxLungeDist = u.archetype === 'mutant_brute' ? 200 : 235;
+    if (
+      spottedTarget &&
+      spottedTarget.alive &&
+      st.reactionTimer <= 0 &&
+      st.lungeCooldown <= 0 &&
+      spottedDist >= 105 &&
+      spottedDist <= maxLungeDist &&
+      this.hasLineOfSight(u.x, u.y, spottedTarget.x, spottedTarget.y)
+    ) {
+      u.angle = Math.atan2(spottedTarget.y - u.y, spottedTarget.x - u.x);
+      st.lungeWindup = 0.36;
+      st.lungeCooldown = (u.archetype === 'mutant_brute' ? 4.4 : 3.2) + Math.random() * 1.4;
+      st.badgeType = '⚡';
+      st.badgeTimer = 0.6;
+      this.emitEvent({ type: 'zombieTelegraph', unitId: u.id, x: u.x, y: u.y, angle: u.angle });
+      this.applyAiMovement(u, 0, 0, 0, dt);
+      return true;
+    }
+
+    return false;
+  }
+
   updateAiUnit(u, dt) {
     if (u.aiState.badgeTimer > 0) {
       u.aiState.badgeTimer = Math.max(0, u.aiState.badgeTimer - dt);
@@ -1069,7 +1237,7 @@ export class GameWorld {
 
     // 1. Arena Bots & Co-op Wave Enemies (active map pursuit + LOS combat)
     if (this.mode !== GAME_MODES.CAMPAIGN || u.isBotPlayer) {
-      const sightRange = u.isBotPlayer ? 900 : u.isAlly ? 620 : 700;
+      const sightRange = u.isBotPlayer ? 900 : u.isAlly ? (u.isCobraCar ? 720 : 620) : 700;
       let bestTarget = null;
       let bestScore = Infinity;
 
@@ -1099,6 +1267,13 @@ export class GameWorld {
         }
       }
 
+      if (
+        u.isMutant &&
+        this.stepZombieLunge(u, bestTarget?.los ? bestTarget.unit : null, bestTarget?.dist ?? Infinity, dt)
+      ) {
+        return;
+      }
+
       let moveX = 0;
       let moveY = 0;
       if (bestTarget) {
@@ -1111,7 +1286,11 @@ export class GameWorld {
         } else {
           u.angle = angleToTgt;
         }
-        const preferDist = u.isBotPlayer ? 240 : u.isAlly ? 220 : u.archConfig?.preferDist || 250;
+        const preferDist = u.isBotPlayer
+          ? 240
+          : u.isAlly
+            ? (u.isCobraCar ? 260 : 220)
+            : u.archConfig?.preferDist || 250;
         if (bestTarget.los) {
           let forward = 0;
           if (d > preferDist + 55) forward = 1;
@@ -1174,7 +1353,7 @@ export class GameWorld {
       }
 
       let bestTarget = null;
-      let bestDist = 500;
+      let bestDist = u.isCobraCar ? 680 : 500;
       for (const other of this.units.values()) {
         if (!other.alive || !this.areHostile(u, other)) continue;
         const d = dist(u.x, u.y, other.x, other.y);
@@ -1187,8 +1366,9 @@ export class GameWorld {
       let moveX = 0;
       let moveY = 0;
       const dLeader = followLeader ? dist(u.x, u.y, followLeader.x, followLeader.y) : 0;
+      const maxTether = u.isCobraCar ? 430 : 380;
 
-      if (followLeader && dLeader > 380) {
+      if (followLeader && dLeader > maxTether) {
         const ang = Math.atan2(followLeader.y - u.y, followLeader.x - u.x);
         moveX = Math.cos(ang);
         moveY = Math.sin(ang);
@@ -1198,13 +1378,16 @@ export class GameWorld {
         const angleToTgt = Math.atan2(bestTarget.y - u.y, bestTarget.x - u.x);
         u.angle = angleToTgt;
         let forward = 0;
-        if (bestDist > 265) forward = 0.75;
-        else if (bestDist < 175) forward = -0.65;
+        const farThresh = u.isCobraCar ? 310 : 265;
+        const nearThresh = u.isCobraCar ? 175 : 175;
+        if (bestDist > farThresh) forward = u.isCobraCar ? 0.85 : 0.75;
+        else if (bestDist < nearThresh) forward = -0.65;
         const perpAngle = angleToTgt + (Math.PI / 2) * u.aiState.strafeDir;
-        moveX = Math.cos(angleToTgt) * forward + Math.cos(perpAngle) * 0.7;
-        moveY = Math.sin(angleToTgt) * forward + Math.sin(perpAngle) * 0.7;
+        const strafeAmt = u.isCobraCar ? 0.85 : 0.7;
+        moveX = Math.cos(angleToTgt) * forward + Math.cos(perpAngle) * strafeAmt;
+        moveY = Math.sin(angleToTgt) * forward + Math.sin(perpAngle) * strafeAmt;
         this.tryFireWeapon(u, bestTarget.x, bestTarget.y, true);
-      } else if (followLeader && dLeader > 115) {
+      } else if (followLeader && dLeader > 125) {
         const ang = Math.atan2(followLeader.y - u.y, followLeader.x - u.x);
         moveX = Math.cos(ang);
         moveY = Math.sin(ang);
@@ -1271,6 +1454,10 @@ export class GameWorld {
       st.reactionTimer = Math.max(0, st.reactionTimer - dt);
       st.stuckTimer = 0;
 
+      if (u.isMutant && this.stepZombieLunge(u, spottedTarget, spottedDist, dt)) {
+        return;
+      }
+
       const angleToTgt = Math.atan2(spottedTarget.y - u.y, spottedTarget.x - u.x);
       if (u.isTank) {
         const diff = normalizeAngle(angleToTgt - u.angle);
@@ -1294,10 +1481,15 @@ export class GameWorld {
       }
 
       const aiWepDef = WEAPONS[u.weapons[u.activeSlot].id];
-      const wepMaxRange = u.isTank ? 950 : (aiWepDef?.range || 750);
+      const wepMaxRange = u.isTank
+        ? 950
+        : u.isMutant
+          ? u.radius + 38
+          : aiWepDef?.range || 750;
       const outOfWepRange = spottedDist > wepMaxRange * 0.95;
 
       const preferDist = u.archConfig?.preferDist || 250;
+      const closeMargin = u.isMutant ? 8 : 75;
       const isDefensive =
         u.archetype === 'sniper' ||
         u.archetype === 'heavy' ||
@@ -1306,10 +1498,10 @@ export class GameWorld {
 
       let forward = 0;
       if (outOfWepRange) {
-        forward = 0.95;
-        speedFactor = 1.06;
-      } else if (spottedDist > preferDist + 75) {
-        forward = isDefensive && distFromHome > 460 ? 0 : 0.85;
+        forward = 1.0;
+        speedFactor = 1.08;
+      } else if (spottedDist > preferDist + closeMargin) {
+        forward = isDefensive && distFromHome > 460 ? 0 : u.isMutant ? 1.0 : 0.85;
       } else if (spottedDist < preferDist - 55 && !u.isMutant) {
         forward = -0.7;
       }
@@ -1341,6 +1533,9 @@ export class GameWorld {
         }
       }
     } else {
+      if (u.isMutant && this.stepZombieLunge(u, null, Infinity, dt)) {
+        return;
+      }
       if (st.alertState === 'combat') {
         // Lost direct sight: freeze lastKnownX/Y and investigate rather than wallhacking
         st.alertState = 'investigate';
@@ -1424,6 +1619,12 @@ export class GameWorld {
         u.hullAngle += clamp(hDiff, -1.1 * dt, 1.1 * dt);
         u.vx = Math.cos(u.hullAngle) * spd;
         u.vy = Math.sin(u.hullAngle) * spd;
+      } else if (u.isCobraCar) {
+        const targetHull = Math.atan2(moveY, moveX);
+        const hDiff = normalizeAngle(targetHull - u.hullAngle);
+        u.hullAngle += clamp(hDiff, -5.5 * dt, 5.5 * dt);
+        u.vx = moveX * spd;
+        u.vy = moveY * spd;
       } else {
         u.hullAngle = Math.atan2(moveY, moveX);
         u.vx = moveX * spd;
@@ -1557,7 +1758,11 @@ export class GameWorld {
       w.mag -= 1;
     }
 
-    const rateScale = isAi && u.archConfig ? u.archConfig.fireRateScale : 1;
+    const campRateBoost =
+      isAi && !u.isAlly && !u.isBotPlayer && this.mode === GAME_MODES.CAMPAIGN
+        ? this.mapDef.enemyFireRateScale || 1
+        : 1;
+    const rateScale = (isAi && u.archConfig ? u.archConfig.fireRateScale : 1) * campRateBoost;
     w.cooldown = 60 / (def.rpm * rateScale);
     u.shotsFired++;
 
@@ -1580,11 +1785,17 @@ export class GameWorld {
     const totalSpread =
       def.spread + aiExtraSpread + (u.kickback / 100) * 0.14;
 
+    const isTankHe = def.projectileType === 'tank_he';
     const pellets = def.pellets || 1;
-    const baseDmg = u.isTank ? 95 : def.damage;
-    const falloffStart = u.isTank ? 900 : (def.falloffStart ?? def.range ?? 900);
-    const maxDist = u.isTank ? 950 : (def.range || 950);
-    const minDamageMult = u.isTank ? 1.0 : (def.minDamageMult ?? 1.0);
+    const baseDmg = isTankHe ? def.damage : u.isTank ? 78 : def.damage;
+    const falloffStart = isTankHe ? 960 : u.isTank ? 900 : (def.falloffStart ?? def.range ?? 900);
+    const aimDist = dist(muzzleX, muzzleY, aimX, aimY);
+    const maxDist = isTankHe
+      ? clamp(aimDist + 26, 115, def.range || 960)
+      : u.isTank
+        ? 950
+        : (def.range || 950);
+    const minDamageMult = isTankHe || u.isTank ? 1.0 : (def.minDamageMult ?? 1.0);
     const falloffPower = def.falloffPower ?? 1.0;
 
     for (let i = 0; i < pellets; i++) {
@@ -1612,7 +1823,9 @@ export class GameWorld {
         minDamageMult,
         falloffPower,
         pierceDecay: 1.0,
-        blastRadius: u.isTank ? 125 : def.blastRadius || 0,
+        blastRadius: isTankHe ? def.blastRadius || 104 : u.isTank ? 104 : def.blastRadius || 0,
+        proximityRadius: isTankHe ? def.proximityRadius || 62 : 0,
+        armDist: isTankHe ? 68 : 0,
         pierceLeft: def.pierce || 0,
         hitIds: new Set(),
         maxDist,
@@ -1664,10 +1877,14 @@ export class GameWorld {
       if (d <= slashRange + target.radius) {
         const angTo = Math.atan2(target.y - u.y, target.x - u.x);
         if (Math.abs(normalizeAngle(angTo - angle)) <= 1.25) {
+          if (target.dashTimer > 0) {
+            this.emitEvent({ type: 'dodge', unitId: target.id, x: target.x, y: target.y });
+            continue;
+          }
           const dmg = u.archConfig?.isMutant
             ? u.archetype === 'mutant_brute'
-              ? 44
-              : 24
+              ? 46
+              : 28
             : def.damage;
           u.shotsHit++;
           this.damageUnit(target, dmg, u.id, 'melee', target.x, target.y);
@@ -1740,8 +1957,11 @@ export class GameWorld {
         if (owner ? !this.areHostile(owner, u) : u.team === p.team && p.team !== TEAMS.FFA) {
           continue;
         }
-        // Dashing soldiers have brief bullet graze evasion against regular bullets
-        if (u.dashTimer > 0 && p.type === 'bullet') continue;
+        // Dashing soldiers evade regular bullets & pellets with a tactical roll
+        if (u.dashTimer > 0 && (p.type === 'bullet' || p.type === 'pellet')) {
+          this.emitEvent({ type: 'dodge', unitId: u.id, x: u.x, y: u.y });
+          continue;
+        }
 
         const t = segmentIntersectsCircle(
           p.prevX,
@@ -1757,6 +1977,9 @@ export class GameWorld {
           hitUnit = u;
         }
       }
+
+      const isExplosiveProj = p.type === 'rocket' || p.type === 'tank_he';
+      const blastKind = p.type === 'tank_he' ? 'he_airburst' : 'he';
 
       if (hitUnit) {
         const hx = p.prevX + (p.x - p.prevX) * bestUnitT;
@@ -1776,14 +1999,15 @@ export class GameWorld {
         p.hitIds.add(hitUnit.id);
         if (owner) owner.shotsHit++;
 
-        if (p.type === 'rocket') {
+        if (isExplosiveProj) {
           this.triggerExplosion({
             x: hx,
             y: hy,
             radius: p.blastRadius || 155,
             damage: effectiveDamage,
             ownerId: p.ownerId,
-            kind: 'he',
+            kind: blastKind,
+            weaponId: p.weaponId,
           });
           this.projectiles.splice(i, 1);
           continue;
@@ -1824,14 +2048,16 @@ export class GameWorld {
         );
         const effectiveDamage = p.baseDamage * falloffMult * (p.pierceDecay ?? 1);
 
-        if (p.type === 'rocket') {
+        if (isExplosiveProj) {
+          const spd = Math.hypot(p.vx, p.vy) || 1;
           this.triggerExplosion({
-            x: hx,
-            y: hy,
+            x: hx - (p.vx / spd) * 5,
+            y: hy - (p.vy / spd) * 5,
             radius: p.blastRadius || 155,
             damage: effectiveDamage,
             ownerId: p.ownerId,
-            kind: 'he',
+            kind: blastKind,
+            weaponId: p.weaponId,
           });
         } else {
           this.damageObstacle(
@@ -1846,6 +2072,39 @@ export class GameWorld {
         continue;
       }
 
+      // In-flight Tank HE-VT Anti-Infantry Proximity Fuse
+      if (p.type === 'tank_he' && p.traveled >= (p.armDist || 68)) {
+        const proxR = p.proximityRadius || 62;
+        let proxTriggered = false;
+        for (const u of this.units.values()) {
+          if (!u.alive || u.id === p.ownerId) continue;
+          if (owner ? !this.areHostile(owner, u) : u.team === p.team && p.team !== TEAMS.FFA) {
+            continue;
+          }
+          const d = dist(p.x, p.y, u.x, u.y);
+          if (d > proxR) continue;
+          if (!this.hasLineOfSight(p.x, p.y, u.x, u.y)) continue;
+          const dot = (u.x - p.x) * p.vx + (u.y - p.y) * p.vy;
+          if (d <= 38 || dot <= 0) {
+            proxTriggered = true;
+            break;
+          }
+        }
+        if (proxTriggered) {
+          this.triggerExplosion({
+            x: p.x,
+            y: p.y,
+            radius: p.blastRadius || 104,
+            damage: p.baseDamage,
+            ownerId: p.ownerId,
+            kind: 'he_airburst',
+            weaponId: p.weaponId,
+          });
+          this.projectiles.splice(i, 1);
+          continue;
+        }
+      }
+
       if (
         p.traveled >= p.maxDist ||
         p.x < 0 ||
@@ -1853,14 +2112,15 @@ export class GameWorld {
         p.y < 0 ||
         p.y > this.height
       ) {
-        if (p.type === 'rocket') {
+        if (isExplosiveProj) {
           this.triggerExplosion({
             x: clamp(p.x, 10, this.width - 10),
             y: clamp(p.y, 10, this.height - 10),
             radius: p.blastRadius || 140,
             damage: p.baseDamage,
             ownerId: p.ownerId,
-            kind: 'he',
+            kind: blastKind,
+            weaponId: p.weaponId,
           });
         }
         this.projectiles.splice(i, 1);
@@ -1998,7 +2258,7 @@ export class GameWorld {
     }
   }
 
-  triggerExplosion({ x, y, radius, damage, ownerId, kind = 'he', stunSec = 0 }) {
+  triggerExplosion({ x, y, radius, damage, ownerId, kind = 'he', stunSec = 0, weaponId = null }) {
     const owner = this.units.get(ownerId);
 
     // Damage destructible obstacles (Cracked Walls, Sandbags, Crates)
@@ -2008,16 +2268,15 @@ export class GameWorld {
       const cy = clamp(y, obs.y, obs.y + obs.h);
       const d = dist(x, y, cx, cy);
       if (d <= radius) {
-        const mult = kind === 'he' ? 2.2 : 0.9;
+        const mult = kind === 'he' ? 2.2 : kind === 'he_airburst' ? 1.6 : 0.9;
         this.damageObstacle(obs, damage * mult * (1 - d / (radius * 1.25)), cx, cy);
       }
     }
 
-    // Damage units in blast radius (shielded by intact solid walls!)
+    // Damage units in blast radius (shielded by intact solid walls; explosives hurt self & allies too!)
     for (const u of this.units.values()) {
       if (!u.alive) continue;
-      // Avoid friendly fire on allies (and avoid massive self-gibbing, cap self splash at 35%)
-      if (owner && !this.areHostile(owner, u) && u.id !== ownerId) continue;
+      if (weaponId === 'cobra_cannon' && owner && !this.areHostile(owner, u)) continue;
 
       const d = dist(x, y, u.x, u.y);
       if (d <= radius + u.radius) {
@@ -2035,7 +2294,15 @@ export class GameWorld {
 
         const falloff = clamp(1 - d / (radius + u.radius + 25), 0.25, 1);
         let dealt = damage * falloff;
-        if (u.id === ownerId) dealt *= 0.32;
+        if (u.id === ownerId) {
+          dealt *= 0.55;
+        } else if (owner && !this.areHostile(owner, u)) {
+          dealt *= 0.65;
+        }
+        if (u.dashTimer > 0) {
+          dealt *= 0.4;
+          this.emitEvent({ type: 'dodge', unitId: u.id, x: u.x, y: u.y });
+        }
         if (kind === 'emp') {
           u.armor = Math.max(0, u.armor - 65 * falloff);
           if (u.id !== ownerId) {
@@ -2046,7 +2313,7 @@ export class GameWorld {
       }
     }
 
-    this.emitEvent({ type: 'explosion', x, y, radius, kind });
+    this.emitEvent({ type: 'explosion', x, y, radius, kind, isMiniBlast: radius <= 75 });
     this.notifySound(x, y, 460, 250, owner?.team);
   }
 
@@ -2084,7 +2351,29 @@ export class GameWorld {
   damageUnit(u, rawDamage, attackerId, cause, hx, hy, falloffMult = 1) {
     if (!u.alive || rawDamage <= 0) return;
 
-    let remaining = rawDamage;
+    let adjustedRaw = rawDamage;
+    if (this.mode === GAME_MODES.CAMPAIGN || this.mode === GAME_MODES.COOP_WAVE) {
+      const diffCfg = getDifficultyConfig(this.difficulty);
+      const attacker = attackerId ? this.units.get(attackerId) : null;
+      if (attacker && attacker.isHuman && this.areHostile(attacker, u)) {
+        adjustedRaw *= diffCfg.damageDealtMult;
+      }
+      if (u.isHuman) {
+        adjustedRaw *= diffCfg.damageTakenMult;
+      }
+    }
+
+    let effectiveRaw = adjustedRaw;
+    let ricochet = false;
+    if (u.isTank) {
+      const armorMult = getTankDamageMultiplier(cause);
+      effectiveRaw = Math.max(1, adjustedRaw * armorMult);
+      ricochet = armorMult <= 0.25;
+    } else if (u.isCobraCar && (cause === 'bullet' || cause === 'pellet')) {
+      effectiveRaw = Math.max(1, adjustedRaw * 0.5);
+    }
+
+    let remaining = effectiveRaw;
     // Armor absorbs 65% of incoming kinetic/blast damage!
     if (u.armor > 0 && cause !== 'fire') {
       const absorb = Math.min(u.armor, remaining * 0.65);
@@ -2100,9 +2389,11 @@ export class GameWorld {
       cause,
       isTank: u.isTank,
       isMutant: u.isMutant,
+      isCobraCar: Boolean(u.isCobraCar),
+      ricochet,
       x: hx ?? u.x,
       y: hy ?? u.y,
-      damage: Math.max(1, Math.round(rawDamage)),
+      damage: Math.max(1, Math.round(effectiveRaw)),
       falloffMult: Math.round(falloffMult * 100) / 100,
     });
 
@@ -2158,7 +2449,7 @@ export class GameWorld {
       u.respawnTimer = this.mode === GAME_MODES.CAMPAIGN ? 5.5 : 3.0;
 
       const attacker = attackerId ? this.units.get(attackerId) : null;
-      if (attacker && attacker.id !== u.id) {
+      if (attacker && attacker.id !== u.id && this.areHostile(attacker, u)) {
         attacker.kills++;
         const pts = u.archConfig?.score || 150;
         attacker.score += pts;
@@ -2196,11 +2487,38 @@ export class GameWorld {
         cause,
         isTank: u.isTank,
         isMutant: u.isMutant,
+        isCobraCar: Boolean(u.isCobraCar),
         skin: u.skin,
         x: u.x,
         y: u.y,
         angle: u.angle,
       });
+
+      // Zombie Infection: humans/soldiers killed by Zombies turn into fresh Zombies!
+      if (attacker && attacker.isMutant && !u.isMutant && !u.isHuman && !u.isTank && !u.isCobraCar) {
+        const infected = this.spawnAiUnit('mutant_runner', u.x, u.y);
+        infected.name = '感染殭屍';
+        infected.stunTimer = 0.35;
+        infected.aiState.alertState = 'combat';
+        infected.aiState.alertTimer = 6.0;
+        infected.aiState.badgeType = '☣';
+        infected.aiState.badgeTimer = 2.0;
+
+        this.killFeed.unshift({
+          killer: '☣ 屍毒感染',
+          victim: `${u.name} 變成了殭屍！`,
+          cause: 'infection',
+          time: this.time,
+        });
+        if (this.killFeed.length > 5) this.killFeed.pop();
+
+        this.emitEvent({
+          type: 'zombieInfect',
+          x: u.x,
+          y: u.y,
+          victimName: u.name,
+        });
+      }
     }
   }
 
@@ -2395,6 +2713,7 @@ export class GameWorld {
         isBotPlayer: u.isBotPlayer,
         isTank: u.isTank,
         isMutant: u.isMutant,
+        isCobraCar: Boolean(u.isCobraCar),
         alive: u.alive,
         respawnTimer: Math.round(u.respawnTimer * 10) / 10,
         hp: Math.ceil(u.hp),
@@ -2428,6 +2747,12 @@ export class GameWorld {
         shotsHit: u.shotsHit,
         alertState: u.aiState?.alertState || 'idle',
         alertBadge: u.aiState?.badgeTimer > 0 ? u.aiState.badgeType : null,
+        lungeState:
+          u.aiState?.lungeWindup > 0
+            ? 'windup'
+            : u.aiState?.lungeTimer > 0
+              ? 'lunge'
+              : null,
       });
     }
 
@@ -2436,6 +2761,7 @@ export class GameWorld {
       time: Math.round(this.time * 100) / 100,
       mapId: this.mapId,
       mode: this.mode,
+      difficulty: this.difficulty,
       wave: this.wave,
       sectorCleared: this.sectorCleared,
       missionCompleted: this.missionCompleted,
@@ -2447,6 +2773,7 @@ export class GameWorld {
       projectiles: this.projectiles.map((p) => ({
         id: p.id,
         type: p.type,
+        weaponId: p.weaponId,
         x: Math.round(p.x),
         y: Math.round(p.y),
         prevX: Math.round(p.prevX),

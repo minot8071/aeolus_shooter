@@ -68,6 +68,11 @@ export class SoundEngine {
       this.playNoiseBurst(0.11, 650, 'bandpass', atten * 0.12);
       return;
     }
+    if (weaponId === 'tank_he') {
+      this.playToneSweep(135, 32, 0.34, 'sawtooth', atten * 0.36);
+      this.playNoiseBurst(0.32, 720, 'lowpass', atten * 0.36);
+      return;
+    }
     if (weaponId === 'rpg7' || weaponId === 'm79') {
       this.playToneSweep(240, 68, 0.22, 'sawtooth', atten * 0.24);
       this.playNoiseBurst(0.24, 900, 'lowpass', atten * 0.22);
@@ -101,6 +106,14 @@ export class SoundEngine {
     this.playToneSweep(620, 180, 0.09, 'sine', atten * 0.15);
   }
 
+  playZombieLunge(x, y, lx, ly) {
+    if (!this.enabled || !this.ctx || !this.noiseBuffer) return;
+    const atten = this.calcAttenuation(x, y, lx, ly);
+    if (atten <= 0.03) return;
+    this.playToneSweep(180, 440, 0.14, 'sawtooth', atten * 0.18);
+    this.playNoiseBurst(0.14, 1600, 'bandpass', atten * 0.16);
+  }
+
   playTeslaZap(vol = 0.25) {
     if (!this.enabled || !this.ctx) return;
     const now = this.ctx.currentTime;
@@ -123,6 +136,12 @@ export class SoundEngine {
     if (kind === 'emp') {
       this.playToneSweep(880, 90, 0.38, 'sine', atten * 0.32);
       this.playNoiseBurst(0.28, 1800, 'bandpass', atten * 0.25);
+      return;
+    }
+    if (kind === 'he_airburst') {
+      this.playNoiseBurst(0.14, 2400, 'bandpass', atten * 0.38);
+      this.playToneSweep(135, 28, 0.48, 'sine', atten * 0.44);
+      this.playNoiseBurst(0.5, 760, 'lowpass', atten * 0.42);
       return;
     }
     this.playToneSweep(115, 26, 0.48, 'sine', atten * 0.42);

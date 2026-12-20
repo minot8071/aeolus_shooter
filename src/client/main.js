@@ -1,6 +1,6 @@
 // Main Client Entrypoint: Input Loop, Transport Binding, Canvas Resize & Match Lifecycle
 
-import { GAME_MODES } from '../shared/constants.js';
+import { GAME_MODES, getDifficultyConfig, normalizeDifficulty } from '../shared/constants.js';
 import { loadProfile, saveProfile } from './storage.js';
 import { SoundEngine } from './audio.js';
 import { LocalTransport, WebSocketTransport } from './transport.js';
@@ -46,17 +46,24 @@ class EndlessWarClient {
         if (preferResetRoom && this.transport?.isMultiplayer) {
           const isCoopOrCamp =
             opts.mode === GAME_MODES.CAMPAIGN || opts.mode === GAME_MODES.COOP_WAVE;
+          const matchDifficulty = normalizeDifficulty(opts.difficulty || this.profile.difficulty);
           const perks = this.consumeSortiePerks(isCoopOrCamp);
           if (
             this.transport.resetRoom({
               mapId: opts.mapId,
               mode: opts.mode,
+              difficulty: matchDifficulty,
               ...perks,
             })
           ) {
             this.resultShown = false;
             this.lastMatchResult = null;
-            this.activeMatchMeta = { mapId: opts.mapId, mode: opts.mode, useWebSocket: true };
+            this.activeMatchMeta = {
+              mapId: opts.mapId,
+              mode: opts.mode,
+              difficulty: matchDifficulty,
+              useWebSocket: true,
+            };
             return;
           }
         }
@@ -180,6 +187,7 @@ class EndlessWarClient {
   consumeSortiePerks(applyPerks) {
     let startArmor = 100;
     let escortCount = 0;
+    let spawnCobra = false;
     if (applyPerks) {
       escortCount = Math.min(2, this.profile.escortStock || 0, this.profile.equipEscorts || 0);
       const useHeavyArmor =
@@ -198,31 +206,41 @@ class EndlessWarClient {
           this.profile.escortStock
         );
       }
+      if (this.profile.cobraReady) {
+        spawnCobra = true;
+        this.profile.cobraReady = false;
+      }
     }
     this.profile = saveProfile(this.profile);
     this.ui.profile = this.profile;
-    return { startArmor, escortCount };
+    return { startArmor, escortCount, spawnCobra };
   }
 
-  startMatch({ mapId, mode, useWebSocket, wsUrl, roomId }) {
+  startMatch({ mapId, mode, difficulty, useWebSocket, wsUrl, roomId }) {
     this.sound.unlock();
     if (this.transport) {
       this.transport.disconnect();
       this.transport = null;
     }
 
+    const matchDifficulty = normalizeDifficulty(difficulty || this.profile.difficulty);
     this.keys.clear();
     this.mouseDownLeft = false;
     this.resultShown = false;
     this.lastMatchResult = null;
     this.inBattle = true;
-    this.activeMatchMeta = { mapId, mode, useWebSocket: Boolean(useWebSocket && wsUrl) };
+    this.activeMatchMeta = {
+      mapId,
+      mode,
+      difficulty: matchDifficulty,
+      useWebSocket: Boolean(useWebSocket && wsUrl),
+    };
 
     if (!useWebSocket && mode === GAME_MODES.CAMPAIGN) {
       this.profile.lastMissionId = mapId;
     }
     const isCoopOrCamp = mode === GAME_MODES.CAMPAIGN || mode === GAME_MODES.COOP_WAVE;
-    const { startArmor, escortCount } = this.consumeSortiePerks(isCoopOrCamp);
+    const { startArmor, escortCount, spawnCobra } = this.consumeSortiePerks(isCoopOrCamp);
 
     this.ui.showBattleScreen();
     this.handleResize();
@@ -234,10 +252,12 @@ class EndlessWarClient {
         roomId,
         mode,
         mapId,
+        difficulty: matchDifficulty,
         playerName: this.profile.playerName,
         loadout: this.profile.loadout,
         startArmor,
         escortCount,
+        spawnCobra,
         onReady: () => {
           this.resultShown = false;
           this.noticeBannerTimer = 0;
@@ -256,16 +276,23 @@ class EndlessWarClient {
           const banner = document.getElementById('center-banner');
           banner.textContent = `${msg} — 已自動切換為本地 AI 模擬模式`;
           banner.classList.remove('hidden');
-          this.activeMatchMeta = { mapId, mode, useWebSocket: false };
+          this.activeMatchMeta = {
+            mapId,
+            mode,
+            difficulty: matchDifficulty,
+            useWebSocket: false,
+          };
           this.transport = new LocalTransport({
             mapId,
             mode,
+            difficulty: matchDifficulty,
             playerName: this.profile.playerName,
             loadout: this.profile.loadout,
             enableAllies: this.profile.enableAllies,
             botCount: 5,
             startArmor,
             escortCount,
+            spawnCobra,
           });
           this.renderer.initMap(this.transport.getMapDef());
         },
@@ -275,12 +302,14 @@ class EndlessWarClient {
       this.transport = new LocalTransport({
         mapId,
         mode,
+        difficulty: matchDifficulty,
         playerName: this.profile.playerName,
         loadout: this.profile.loadout,
         enableAllies: this.profile.enableAllies,
         botCount: 5,
         startArmor,
         escortCount,
+        spawnCobra,
       });
       this.renderer.initMap(this.transport.getMapDef());
 
@@ -385,18 +414,35 @@ class EndlessWarClient {
         // Handle Campaign Mission Victory / Defeat
         if (!this.resultShown && (snapshot.missionCompleted || snapshot.missionFailed)) {
           this.resultShown = true;
+          const matchDifficulty = normalizeDifficulty(
+            snapshot.difficulty || this.activeMatchMeta?.difficulty || this.profile.difficulty
+          );
           this.lastMatchResult = {
             victory: snapshot.missionCompleted,
             mapId: snapshot.mapId,
             mode: snapshot.mode,
+            difficulty: matchDifficulty,
             useWebSocket: this.transport.isMultiplayer,
           };
           if (me && me.score > 0) {
             this.profile.totalScore += me.score;
             this.profile.meritPoints = (this.profile.meritPoints || 0) + me.score;
           }
-          if (snapshot.missionCompleted && !this.profile.clearedMissions.includes(snapshot.mapId)) {
-            this.profile.clearedMissions.push(snapshot.mapId);
+          if (snapshot.missionCompleted) {
+            if (!this.profile.clearedMissions.includes(snapshot.mapId)) {
+              this.profile.clearedMissions.push(snapshot.mapId);
+            }
+            if (!this.profile.clearedDifficulties || typeof this.profile.clearedDifficulties !== 'object') {
+              this.profile.clearedDifficulties = {};
+            }
+            const prevDiff = this.profile.clearedDifficulties[snapshot.mapId];
+            if (
+              !prevDiff ||
+              getDifficultyConfig(matchDifficulty).rankOrder >=
+                getDifficultyConfig(prevDiff).rankOrder
+            ) {
+              this.profile.clearedDifficulties[snapshot.mapId] = matchDifficulty;
+            }
           }
           this.profile = saveProfile(this.profile);
           this.ui.profile = this.profile;
@@ -406,6 +452,7 @@ class EndlessWarClient {
                 victory: snapshot.missionCompleted,
                 me,
                 mapId: snapshot.mapId,
+                difficulty: matchDifficulty,
               });
             }
           }, 550);

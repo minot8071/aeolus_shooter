@@ -1,6 +1,14 @@
 // Menu, Loadout Console, HUD & Modal Controller
 
-import { GAME_MODES, RANKS, SHOP_ITEMS, getRankForScore } from '../shared/constants.js';
+import {
+  DIFFICULTIES,
+  GAME_MODES,
+  RANKS,
+  SHOP_ITEMS,
+  getDifficultyConfig,
+  getRankForScore,
+  normalizeDifficulty,
+} from '../shared/constants.js';
 import { CAMPAIGNS, MAPS } from '../shared/maps.js';
 import { WEAPONS, WEAPONS_BY_SLOT } from '../shared/weapons.js';
 import { drawWeaponSideProfile } from './renderer.js';
@@ -31,9 +39,13 @@ export class GameUI {
     this.missionTabs = document.getElementById('mission-tabs');
     this.playerNameInput = document.getElementById('player-name-input');
     this.dossierTitle = document.getElementById('dossier-title');
+    this.dossierClearBadge = document.getElementById('dossier-clear-badge');
     this.dossierRank = document.getElementById('dossier-rank');
     this.dossierStory = document.getElementById('dossier-story');
     this.dossierTip = document.getElementById('dossier-tip');
+    this.difficultyBar = document.getElementById('difficulty-bar');
+    this.difficultyPills = Array.from(document.querySelectorAll('.diff-pill'));
+    this.difficultyEffectNote = document.getElementById('difficulty-effect-note');
     this.wepDescBanner = document.getElementById('wep-desc-banner');
 
     this.mpConfigPanel = document.getElementById('mp-config-panel');
@@ -66,6 +78,10 @@ export class GameUI {
     this.btnEscortPlus = document.getElementById('btn-escort-plus');
     this.btnToggleArmorEquip = document.getElementById('btn-toggle-armor-equip');
     this.btnCloseShop = document.getElementById('btn-close-shop');
+    this.shopCipherInput = document.getElementById('shop-cipher-input');
+    this.btnRedeemCipher = document.getElementById('btn-redeem-cipher');
+    this.shopCipherMsg = document.getElementById('shop-cipher-msg');
+    this.shopCobraBadge = document.getElementById('shop-cobra-badge');
 
     if (this.mpMapSelect) {
       this.mpMapSelect.innerHTML = '';
@@ -86,6 +102,7 @@ export class GameUI {
     this.hudArmorNum = document.getElementById('hud-armor-num');
     this.hudArmorBar = document.getElementById('hud-armor-bar');
     this.hudKickback = document.getElementById('hud-kickback-val');
+    this.hudDashVal = document.getElementById('hud-dash-val');
     this.hudWepMode = document.getElementById('hud-wep-mode');
     this.hudWepName = document.getElementById('hud-wep-name');
     this.hudMag = document.getElementById('hud-mag');
@@ -97,8 +114,10 @@ export class GameUI {
     this.controlsModal = document.getElementById('controls-modal');
     this.resultModal = document.getElementById('result-modal');
     this.resultTitle = document.getElementById('result-title');
+    this.resultMedalBanner = document.getElementById('result-medal-banner');
     this.resultSub = document.getElementById('result-sub');
     this.resultStats = document.getElementById('result-stats');
+    this.resultTip = document.getElementById('result-tip');
     this.btnResultNext = document.getElementById('btn-result-next');
 
     // Default WebSocket URL when running over http(s)
@@ -181,6 +200,14 @@ export class GameUI {
       });
     }
 
+    for (const pill of this.difficultyPills) {
+      pill.addEventListener('click', () => {
+        this.profile.difficulty = normalizeDifficulty(pill.dataset.difficulty);
+        this.onSaveProfile(this.profile);
+        this.renderDifficultySelector();
+      });
+    }
+
     for (const slot of [1, 2, 3, 4]) {
       document.getElementById(`prev-slot-${slot}`).addEventListener('click', () => {
         this.cycleWeapon(slot, -1);
@@ -217,6 +244,13 @@ export class GameUI {
     this.btnEscortMinus?.addEventListener('click', () => this.adjustEquippedEscorts(-1));
     this.btnEscortPlus?.addEventListener('click', () => this.adjustEquippedEscorts(1));
     this.btnToggleArmorEquip?.addEventListener('click', () => this.toggleEquippedArmor());
+    this.btnRedeemCipher?.addEventListener('click', () => this.redeemCipher());
+    this.shopCipherInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        this.redeemCipher();
+      }
+    });
 
     document.getElementById('btn-hud-menu').addEventListener('click', () => {
       this.resultModal.classList.add('hidden');
@@ -318,8 +352,35 @@ export class GameUI {
   }
 
   openShopModal() {
+    if (this.shopCipherMsg) {
+      this.shopCipherMsg.classList.remove('ok', 'err');
+      this.shopCipherMsg.textContent = this.profile.cobraReady
+        ? '✅ 眼鏡蛇跑車已就緒，下次進入戰役／合作關卡將隨隊登場！'
+        : '輸入秘密軍方電報代碼，即可於下場戰役／合作關卡空投特別支援載具！';
+      if (this.profile.cobraReady) this.shopCipherMsg.classList.add('ok');
+    }
     this.renderShopUi();
     this.shopModal?.classList.remove('hidden');
+  }
+
+  redeemCipher() {
+    if (!this.shopCipherInput || !this.shopCipherMsg) return;
+    const code = this.shopCipherInput.value.trim().toLowerCase().replace(/\s+/g, ' ');
+    this.shopCipherMsg.classList.remove('ok', 'err');
+
+    if (code === 'how do you turn this on') {
+      this.profile.cobraReady = true;
+      this.onSaveProfile(this.profile);
+      this.shopCipherInput.value = '';
+      this.shopCipherMsg.textContent =
+        '✅ 密文解碼成功！下場出擊將自動空投「🏎️ 眼鏡蛇跑車」隊友支援！';
+      this.shopCipherMsg.classList.add('ok');
+      this.renderShopUi();
+      return;
+    }
+
+    this.shopCipherMsg.textContent = '❌ 無效的電報密文，軍方無法辨識該組代碼。';
+    this.shopCipherMsg.classList.add('err');
   }
 
   buyShopItem(itemKey) {
@@ -390,20 +451,56 @@ export class GameUI {
       this.btnToggleArmorEquip.classList.toggle('active', equipArmor);
     }
 
+    const cobraActive = Boolean(this.profile.cobraReady);
+    if (this.shopCobraBadge) {
+      this.shopCobraBadge.classList.toggle('hidden', !cobraActive);
+    }
+
     if (this.launchPerksBar) {
       const armorSummary = equipArmor ? '重型護甲 200 已就緒' : `重型護甲 未啟用 (庫存 ${armorStock})`;
       const escortSummary = equipEscorts > 0 ? `戰術護衛 ${equipEscorts} 名隨行` : `戰術護衛 0 名 (庫存 ${escortStock})`;
-      this.launchPerksBar.textContent = `🏪 軍需整備：${armorSummary} ｜ ${escortSummary}（點此兌換）`;
-      this.launchPerksBar.classList.toggle('has-perks', equipArmor || equipEscorts > 0);
+      const cobraSummary = cobraActive ? ' ｜ 🏎️ 眼鏡蛇跑車待命' : '';
+      this.launchPerksBar.textContent = `🏪 軍需整備：${armorSummary} ｜ ${escortSummary}${cobraSummary}（點此兌換）`;
+      this.launchPerksBar.classList.toggle('has-perks', equipArmor || equipEscorts > 0 || cobraActive);
     }
   }
 
   renderAllMenu() {
     this.renderCampaignNav();
     this.renderMissionTabsAndDossier();
+    this.renderDifficultySelector();
     this.renderEquipmentBays();
     this.renderOptionsLeds();
     this.renderShopUi();
+  }
+
+  getMissionClearInfo(mapId) {
+    const diffId = this.profile.clearedDifficulties?.[mapId];
+    if (diffId && DIFFICULTIES[diffId]) {
+      return { cleared: true, hasMedal: true, config: DIFFICULTIES[diffId] };
+    }
+    if (this.profile.clearedMissions?.includes(mapId)) {
+      return { cleared: true, hasMedal: false, config: null };
+    }
+    return { cleared: false, hasMedal: false, config: null };
+  }
+
+  renderDifficultySelector() {
+    if (!this.difficultyBar) return;
+    const isPvp =
+      this.selectedTab === 'multiplayer' &&
+      (this.mpModeSelect.value === GAME_MODES.PVP_TDM ||
+        this.mpModeSelect.value === GAME_MODES.PVP_FFA);
+    this.difficultyBar.classList.toggle('hidden', isPvp);
+
+    const curDiff = getDifficultyConfig(this.profile.difficulty);
+    for (const pill of this.difficultyPills) {
+      const id = pill.dataset.difficulty;
+      pill.classList.toggle('active', id === curDiff.id);
+    }
+    if (this.difficultyEffectNote) {
+      this.difficultyEffectNote.textContent = `${curDiff.summary}（通關授${curDiff.medalLabel}）`;
+    }
   }
 
   renderOptionsLeds() {
@@ -421,11 +518,19 @@ export class GameUI {
       const clearedCount = camp.missions.filter((id) =>
         this.profile.clearedMissions.includes(id)
       ).length;
+      const medalDotsHtml = camp.missions
+        .map((id) => {
+          const info = this.getMissionClearInfo(id);
+          if (!info.hasMedal) return '';
+          return `<span class="camp-medal-dot ${info.config.medal}" title="${info.config.fullLabel} (${info.config.medalLabel})"></span>`;
+        })
+        .join('');
+      const dotsWrap = medalDotsHtml ? `<span class="camp-medal-dots">${medalDotsHtml}</span>` : '';
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `campaign-btn ${this.selectedTab === camp.id ? 'active' : ''}`;
       btn.innerHTML = `
-        <span class="camp-badge">${camp.badge} · ${clearedCount}/${camp.missions.length}</span>
+        <span class="camp-badge"><span>${camp.badge} · ${clearedCount}/${camp.missions.length}</span>${dotsWrap}</span>
         <span class="camp-title">${camp.title}</span>
         <span class="camp-en">${camp.enTitle}</span>
       `;
@@ -483,6 +588,14 @@ export class GameUI {
       tab.className = 'mission-tab active';
       tab.innerHTML = `<span>${isCoopCamp ? 'CO-OP' : 'MP'}</span><span class="mission-flag">${isCoopCamp ? '🤝' : '⚔️'}</span>`;
       this.missionTabs.appendChild(tab);
+      if (this.dossierClearBadge) {
+        if (isCoopCamp) {
+          this.renderDossierClearBadge(selectedMapId);
+        } else {
+          this.dossierClearBadge.classList.add('hidden');
+        }
+      }
+      this.renderDifficultySelector();
       this.checkMultiplayerHealth(true);
       this.renderShopUi();
       return;
@@ -494,12 +607,22 @@ export class GameUI {
     const chapNum = (campIdx >= 0 ? campIdx : 0) + 1;
 
     camp.missions.forEach((mId, idx) => {
-      const cleared = this.profile.clearedMissions.includes(mId);
+      const clearInfo = this.getMissionClearInfo(mId);
       const tab = document.createElement('button');
       tab.type = 'button';
       tab.className = `mission-tab ${idx === this.selectedMissionIdx ? 'active' : ''}`;
-      const badge = cleared ? '★' : camp.id === 'mutant_ops' ? '☣' : '🎯';
-      tab.innerHTML = `<span>${chapNum}-${idx + 1}</span><span class="mission-flag">${badge}</span>`;
+      let flagHtml;
+      if (clearInfo.hasMedal) {
+        flagHtml = `<span class="mission-flag medal-${clearInfo.config.medal}">★ ${clearInfo.config.name}</span>`;
+        tab.title = `已以 ${clearInfo.config.fullLabel} 難度通關（${clearInfo.config.medalLabel}）`;
+      } else if (clearInfo.cleared) {
+        flagHtml = '<span class="mission-flag">★</span>';
+        tab.title = '已通關（再通關即可登錄難度獎章）';
+      } else {
+        const icon = camp.id === 'mutant_ops' ? '☣' : '🎯';
+        flagHtml = `<span class="mission-flag">${icon}</span>`;
+      }
+      tab.innerHTML = `<span>${chapNum}-${idx + 1}</span>${flagHtml}`;
       tab.addEventListener('click', () => {
         this.selectedMissionIdx = idx;
         this.renderMissionTabsAndDossier();
@@ -514,7 +637,24 @@ export class GameUI {
       this.dossierStory.textContent = mapDef.story;
       this.dossierTip.textContent = mapDef.subNote;
     }
+    this.renderDossierClearBadge(activeMapId);
+    this.renderDifficultySelector();
     this.renderShopUi();
+  }
+
+  renderDossierClearBadge(mapId) {
+    if (!this.dossierClearBadge) return;
+    const clearInfo = this.getMissionClearInfo(mapId);
+    if (clearInfo.hasMedal) {
+      this.dossierClearBadge.className = `dossier-clear-badge medal-${clearInfo.config.medal}`;
+      this.dossierClearBadge.textContent = `★ ${clearInfo.config.medalLabel}通關：${clearInfo.config.name} (${clearInfo.config.tierLabel})`;
+    } else if (clearInfo.cleared) {
+      this.dossierClearBadge.className = 'dossier-clear-badge';
+      this.dossierClearBadge.textContent = '★ 已通關';
+    } else {
+      this.dossierClearBadge.className = 'dossier-clear-badge hidden';
+      this.dossierClearBadge.textContent = '';
+    }
   }
 
   renderEquipmentBays() {
@@ -555,6 +695,7 @@ export class GameUI {
       const cfg = {
         mapId,
         mode,
+        difficulty: normalizeDifficulty(this.profile.difficulty),
         useWebSocket: useWs,
         wsUrl: this.mpWsUrl.value.trim(),
         roomId: this.mpRoomId.value.trim() || 'room-1',
@@ -567,6 +708,7 @@ export class GameUI {
       const cfg = {
         mapId,
         mode: GAME_MODES.CAMPAIGN,
+        difficulty: normalizeDifficulty(this.profile.difficulty),
         useWebSocket: false,
       };
       this.lastMatchConfig = { ...cfg };
@@ -648,6 +790,11 @@ export class GameUI {
       this.hudArmorBar.style.width = `${Math.max(0, (me.armor / me.maxArmor) * 100)}%`;
       this.hudArmorBar.classList.toggle('heavy-armor', me.maxArmor > 100);
       this.hudKickback.textContent = Math.round(me.kickback);
+      if (this.hudDashVal) {
+        const dashReady = (me.dashCooldown || 0) <= 0.05;
+        this.hudDashVal.textContent = dashReady ? 'SPACE' : `${me.dashCooldown.toFixed(1)}s`;
+        this.hudDashVal.classList.toggle('ready', dashReady);
+      }
 
       const activeDef = WEAPONS[me.weaponId] || WEAPONS.g36;
       this.hudWepMode.textContent = me.reloading ? 'RELOADING...' : activeDef.modeLabel;
@@ -672,7 +819,8 @@ export class GameUI {
     // Objective / Score Pill
     const netBadge = isMultiplayer ? ` | 🌐 ${pingMs}ms` : '';
     const missionMeta = this.getMissionMeta(snapshot.mapId);
-    const codePrefix = missionMeta ? `${missionMeta.code} | ` : '';
+    const diffCfg = getDifficultyConfig(snapshot.difficulty || this.profile.difficulty);
+    const codePrefix = missionMeta ? `${missionMeta.code} [${diffCfg.name}] | ` : `[${diffCfg.name}] | `;
     if (snapshot.mode === GAME_MODES.CAMPAIGN) {
       if (me && !me.alive && !snapshot.missionFailed) {
         this.hudObjectivePill.textContent = `${codePrefix}隊友作戰中 | 剩餘敵軍: ${snapshot.enemiesLeft}${netBadge}`;
@@ -687,7 +835,7 @@ export class GameUI {
         if (!holdBanner) this.centerBanner.classList.add('hidden');
       }
     } else if (snapshot.mode === GAME_MODES.COOP_WAVE) {
-      this.hudObjectivePill.textContent = `波次 WAVE ${snapshot.wave} | 剩餘敵軍: ${snapshot.enemiesLeft}${netBadge}`;
+      this.hudObjectivePill.textContent = `[${diffCfg.name}] 波次 WAVE ${snapshot.wave} | 剩餘敵軍: ${snapshot.enemiesLeft}${netBadge}`;
       if (!holdBanner) this.centerBanner.classList.add('hidden');
     } else if (snapshot.mode === GAME_MODES.PVP_TDM) {
       const a = snapshot.teamScores?.[1] || 0;
@@ -719,15 +867,25 @@ export class GameUI {
     }
   }
 
-  showResultModal({ victory, me, mapId }) {
+  showResultModal({ victory, me, mapId, difficulty }) {
     const meta = this.getMissionMeta(mapId);
+    const diffCfg = getDifficultyConfig(difficulty || this.profile.difficulty);
     const stageText = meta ? `關卡 ${meta.code} ${meta.mapDef?.name || ''} — ` : '';
     this.resultTitle.textContent = victory
       ? '任務完成！MISSION ACCOMPLISHED'
       : '行動失敗！KILLED IN ACTION';
     this.resultTitle.style.color = victory ? '#facc15' : '#ef4444';
+    if (this.resultMedalBanner) {
+      if (victory) {
+        this.resultMedalBanner.className = `result-medal-banner medal-${diffCfg.medal}`;
+        this.resultMedalBanner.innerHTML = `<span class="diff-medal-dot ${diffCfg.medal}"></span><span>${diffCfg.medalLabel}通關 ｜ ${diffCfg.fullLabel} 難度達成！</span>`;
+      } else {
+        this.resultMedalBanner.className = 'result-medal-banner hidden';
+        this.resultMedalBanner.innerHTML = '';
+      }
+    }
     this.resultSub.textContent = victory
-      ? `${stageText}成功突破敵軍防線並搭上直升機撤離！戰功已計入軍階與軍需處。`
+      ? `${stageText}以【${diffCfg.fullLabel}】成功突破敵軍防線並搭上直升機撤離！戰功已計入軍階與軍需處。`
       : `${stageText}你在激戰中倒下了，回大廳將停留在本關或可隨時重整裝備再戰！`;
 
     const acc =
@@ -742,6 +900,18 @@ export class GameUI {
       <div>本場戰功: <strong style="color:#38bdf8">+${me?.score || 0}</strong></div>
       <div>可用戰功 / 階級: <strong>${this.profile.meritPoints || 0} / ${rank.title}</strong></div>
     `;
+
+    if (this.resultTip) {
+      if (victory) {
+        this.resultTip.classList.add('hidden');
+      } else {
+        const diffHint =
+          diffCfg.id !== 'recruit' ? '若覺得太硬，也可回大廳切換為「新兵 (簡單)」難度！' : '';
+        this.resultTip.textContent =
+          `💡 戰術提示：善用戰術翻滾 (Space) 可閃避敵人子彈、殭屍撲擊並大幅減輕戰車砲彈爆風傷害；對付重甲戰車別忘了切 RPG-7 或手榴彈！${diffHint}`;
+        this.resultTip.classList.remove('hidden');
+      }
+    }
 
     const hasNextCoop =
       this.selectedTab === 'multiplayer' &&

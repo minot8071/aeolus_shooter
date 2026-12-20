@@ -1,5 +1,7 @@
 // Safe Storage Wrapper (works seamlessly in regular browsers and sandboxed iframes)
 
+import { DEFAULT_DIFFICULTY, DIFFICULTIES, normalizeDifficulty } from '../shared/constants.js';
+
 const memoryStore = new Map();
 const STORAGE_KEY = 'aeolus_save_v1';
 
@@ -11,8 +13,11 @@ const DEFAULT_SAVE = {
   armorStock: 0,
   equipEscorts: 0,
   equipHeavyArmor: false,
+  cobraReady: false,
   lastMissionId: 'compound_breach',
+  difficulty: DEFAULT_DIFFICULTY,
   clearedMissions: [],
+  clearedDifficulties: {},
   allGunsUnlocked: true,
   enableAllies: false,
   goreFx: true,
@@ -43,9 +48,23 @@ function sanitizeProfile(rawObj) {
     Math.min(2, merged.escortStock, Math.floor(Number(merged.equipEscorts) || 0))
   );
   merged.equipHeavyArmor = Boolean(merged.equipHeavyArmor && merged.armorStock > 0);
+  merged.cobraReady = Boolean(merged.cobraReady);
+  merged.difficulty = normalizeDifficulty(merged.difficulty);
   merged.clearedMissions = Array.isArray(merged.clearedMissions)
     ? [...merged.clearedMissions]
     : [];
+  const cleanDiffs = {};
+  if (rawObj?.clearedDifficulties && typeof rawObj.clearedDifficulties === 'object') {
+    for (const [mId, dId] of Object.entries(rawObj.clearedDifficulties)) {
+      if (DIFFICULTIES[dId]) {
+        cleanDiffs[mId] = dId;
+        if (!merged.clearedMissions.includes(mId)) {
+          merged.clearedMissions.push(mId);
+        }
+      }
+    }
+  }
+  merged.clearedDifficulties = cleanDiffs;
   return merged;
 }
 

@@ -156,11 +156,29 @@ body {
 }
 
 .campaign-btn .camp-badge {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 900;
-  opacity: 0.85;
+  opacity: 0.92;
+}
+
+.camp-medal-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.camp-medal-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid #0b1118;
+  display: inline-block;
+  flex-shrink: 0;
 }
 
 .campaign-btn .camp-title {
@@ -289,8 +307,9 @@ body {
 }
 
 .mission-tab {
-  min-width: 78px;
+  min-width: 104px;
   height: 44px;
+  gap: 8px;
   background: #e2dac6;
   border: 2.5px solid var(--ink-dark);
   border-radius: 14px;
@@ -301,7 +320,7 @@ body {
   justify-content: space-between;
   padding: 4px 12px;
   font-family: var(--font-mono);
-  font-size: 1.08rem;
+  font-size: 1.05rem;
   font-weight: 900;
   box-shadow: 0 3px 0 var(--ink-dark);
   transition: transform 0.1s ease, background 0.1s ease;
@@ -318,10 +337,166 @@ body {
 }
 
 .mission-flag {
-  font-size: 0.85rem;
-  padding: 2px 6px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  padding: 2px 7px;
   background: rgba(22, 32, 44, 0.12);
   border-radius: 8px;
+  white-space: nowrap;
+}
+
+.mission-flag.medal-bronze,
+.mission-flag.medal-silver,
+.mission-flag.medal-gold {
+  border: 2px solid var(--ink-dark);
+  box-shadow: 0 1px 0 var(--ink-dark);
+}
+
+/* Metallic Difficulty Medals: Bronze (新兵), Silver (老鳥), Gold (精銳) */
+.medal-bronze,
+.camp-medal-dot.bronze,
+.diff-medal-dot.bronze {
+  background: linear-gradient(180deg, #e09f67 0%, #b45f1d 100%);
+  color: #fffbeb;
+}
+
+.medal-silver,
+.camp-medal-dot.silver,
+.diff-medal-dot.silver {
+  background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 52%, #94a3b8 100%);
+  color: #0f172a;
+}
+
+.medal-gold,
+.camp-medal-dot.gold,
+.diff-medal-dot.gold {
+  background: linear-gradient(180deg, #fef08a 0%, #facc15 50%, #ca8a04 100%);
+  color: #1c1917;
+}
+
+.dossier-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dossier-clear-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 900;
+  border: 2px solid var(--ink-dark);
+  border-radius: 99px;
+  padding: 3px 11px;
+  background: #e2e8f0;
+  color: var(--ink-dark);
+  box-shadow: 0 2px 0 var(--ink-dark);
+}
+
+.difficulty-bar {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 2px dashed #cbd5e1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.difficulty-label {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: var(--ink-dark);
+  white-space: nowrap;
+}
+
+.difficulty-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.diff-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #e9e2d0;
+  color: var(--ink-dark);
+  border: 2px solid #94a3b8;
+  border-radius: 99px;
+  padding: 4px 12px;
+  font-size: 0.82rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.1s ease, filter 0.1s ease;
+}
+
+.diff-pill small {
+  font-size: 0.75rem;
+  font-weight: 800;
+  opacity: 0.85;
+}
+
+.diff-pill:hover {
+  border-color: var(--ink-dark);
+  transform: translateY(-1px);
+}
+
+.diff-pill.active {
+  border: 2.5px solid var(--ink-dark);
+  box-shadow: 0 2px 0 var(--ink-dark);
+  transform: translateY(-1px);
+}
+
+.diff-pill.active.medal-bronze {
+  background: linear-gradient(180deg, #e09f67 0%, #b45f1d 100%);
+  color: #fffbeb;
+}
+
+.diff-pill.active.medal-silver {
+  background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 52%, #94a3b8 100%);
+  color: #0f172a;
+}
+
+.diff-pill.active.medal-gold {
+  background: linear-gradient(180deg, #fef08a 0%, #facc15 50%, #ca8a04 100%);
+  color: #1c1917;
+}
+
+.diff-medal-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--ink-dark);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.difficulty-effect-note {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #475569;
+  margin-left: auto;
+}
+
+.result-medal-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 9px 14px;
+  margin: 6px 0 10px;
+  border-radius: 12px;
+  border: 2.5px solid var(--ink-dark);
+  font-size: 0.96rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  box-shadow: 0 3px 0 var(--ink-dark);
 }
 
 .callsign-box {
@@ -876,6 +1051,23 @@ body {
   color: #fbbf24;
 }
 
+.dash-box {
+  padding: 6px 10px;
+  text-align: center;
+  min-width: 64px;
+}
+
+.dash-val {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: #94a3b8;
+}
+
+.dash-val.ready {
+  color: #4ade80;
+}
+
 .slot-strip {
   pointer-events: auto;
   display: flex;
@@ -1031,6 +1223,18 @@ body {
   color: #334155;
   font-size: 0.9rem;
   font-weight: 700;
+}
+
+.result-tip-box {
+  background: #fef3c7;
+  border: 2px solid #f59e0b;
+  border-radius: 12px;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #92400e;
+  line-height: 1.45;
 }
 
 .modal-stats {
@@ -1242,6 +1446,66 @@ body {
   color: #475569;
 }
 
+.shop-cipher-box {
+  background: #e9e2d0;
+  border: 2.5px solid var(--ink-dark);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shop-cipher-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.shop-cobra-badge {
+  background: #1d4ed8;
+  color: #f8fafc;
+  border: 2px solid var(--ink-dark);
+  border-radius: 99px;
+  padding: 2px 10px;
+  font-size: 0.76rem;
+  font-weight: 900;
+}
+
+.shop-cipher-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.shop-cipher-row input {
+  flex: 1;
+  background: var(--cream-50);
+  color: var(--ink-dark);
+  border: 2px solid var(--ink-dark);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 800;
+  user-select: text;
+}
+
+.shop-cipher-msg {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.shop-cipher-msg.ok {
+  color: #065f46;
+}
+
+.shop-cipher-msg.err {
+  color: #b91c1c;
+}
+
 /* Responsive */
 @media (max-width: 920px) {
   .sar-lobby-shell {
@@ -1320,10 +1584,33 @@ body {
           <article class="briefing-dossier">
             <div class="dossier-header">
               <h2 id="dossier-title" class="dossier-title">園區前哨突襲</h2>
-              <div id="dossier-rank" class="dossier-rank">階級: 新進隊員 (Recruit)</div>
+              <div class="dossier-badges">
+                <span id="dossier-clear-badge" class="dossier-clear-badge hidden"></span>
+                <div id="dossier-rank" class="dossier-rank">階級: 新進隊員 (Recruit)</div>
+              </div>
             </div>
             <p id="dossier-story" class="dossier-story"></p>
             <p id="dossier-tip" class="dossier-tip"></p>
+
+            <!-- Pre-Mission Difficulty Selector -->
+            <div id="difficulty-bar" class="difficulty-bar" role="group" aria-label="作戰難度選擇">
+              <span class="difficulty-label">作戰難度:</span>
+              <div class="difficulty-pills">
+                <button type="button" class="diff-pill medal-bronze" data-difficulty="recruit">
+                  <span class="diff-medal-dot bronze"></span>
+                  <span>新兵 <small>(簡單)</small></span>
+                </button>
+                <button type="button" class="diff-pill medal-silver active" data-difficulty="veteran">
+                  <span class="diff-medal-dot silver"></span>
+                  <span>老鳥 <small>(適中)</small></span>
+                </button>
+                <button type="button" class="diff-pill medal-gold" data-difficulty="elite">
+                  <span class="diff-medal-dot gold"></span>
+                  <span>精銳 <small>(困難)</small></span>
+                </button>
+              </div>
+              <span id="difficulty-effect-note" class="difficulty-effect-note">標準傷害 100% · 標準受傷 100%（通關授銀章）</span>
+            </div>
 
             <!-- Multiplayer / Co-op Config -->
             <div id="mp-config-panel" class="mp-config-panel hidden">
@@ -1476,6 +1763,10 @@ body {
               <div class="kickback-label">後座</div>
               <div id="hud-kickback-val" class="kickback-val">0</div>
             </div>
+            <div class="dash-box hud-float-card">
+              <div class="kickback-label">翻滾</div>
+              <div id="hud-dash-val" class="dash-val ready">SPACE</div>
+            </div>
             <div id="hud-slot-strip" class="slot-strip">
               <button id="hud-slot-1" type="button" class="hud-slot-btn active" data-slot="1">
                 <span class="hud-slot-key">[1] 主武</span>
@@ -1589,6 +1880,18 @@ body {
           </div>
         </div>
 
+        <div class="shop-cipher-box">
+          <div class="shop-cipher-head">
+            <span class="shop-item-title">📡 電報密文 (SECRET CIPHER)</span>
+            <span id="shop-cobra-badge" class="shop-cobra-badge hidden">🏎️ 眼鏡蛇跑車待命</span>
+          </div>
+          <div class="shop-cipher-row">
+            <input id="shop-cipher-input" type="text" maxlength="48" placeholder="輸入電報密文..." autocomplete="off" />
+            <button id="btn-redeem-cipher" type="button" class="shop-buy-btn">解碼電報</button>
+          </div>
+          <div id="shop-cipher-msg" class="shop-cipher-msg">輸入秘密軍方電報代碼，即可於下場戰役／合作關卡空投特別支援載具！</div>
+        </div>
+
         <div class="shop-footer-row">
           <span class="shop-footnote">※ 軍需物資於進入「戰役 / 合作關卡」時消耗生效（PvP 模式不套用）。</span>
           <button id="btn-close-shop" type="button" class="tactical-action-btn">完成整備</button>
@@ -1600,8 +1903,10 @@ body {
     <div id="result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
       <div class="modal-card">
         <h2 id="result-title">任務完成！MISSION ACCOMPLISHED</h2>
+        <div id="result-medal-banner" class="result-medal-banner hidden"></div>
         <p id="result-sub" class="result-sub-text">成功肅清園區並搭上撤離直升機！</p>
         <div id="result-stats" class="modal-stats"></div>
+        <div id="result-tip" class="result-tip-box hidden"></div>
         <div class="modal-btn-row">
           <button id="btn-result-menu" type="button" class="tactical-action-btn secondary">返回大廳</button>
           <button id="btn-result-retry" type="button" class="tactical-action-btn secondary">再次挑戰</button>
@@ -1631,6 +1936,52 @@ const GAME_MODES = {
   PVP_FFA: 'pvp_ffa',
   COOP_WAVE: 'coop_wave',
 };
+const DIFFICULTIES = {
+  recruit: {
+    id: 'recruit',
+    name: '新兵',
+    tierLabel: '簡單',
+    fullLabel: '新兵 (簡單)',
+    medal: 'bronze',
+    medalLabel: '銅章',
+    damageDealtMult: 1.2,
+    damageTakenMult: 0.9,
+    summary: '玩家傷害 +20% · 受到傷害 -10%',
+    rankOrder: 1,
+  },
+  veteran: {
+    id: 'veteran',
+    name: '老鳥',
+    tierLabel: '適中',
+    fullLabel: '老鳥 (適中)',
+    medal: 'silver',
+    medalLabel: '銀章',
+    damageDealtMult: 1.0,
+    damageTakenMult: 1.0,
+    summary: '標準傷害 100% · 標準受傷 100%',
+    rankOrder: 2,
+  },
+  elite: {
+    id: 'elite',
+    name: '精銳',
+    tierLabel: '困難',
+    fullLabel: '精銳 (困難)',
+    medal: 'gold',
+    medalLabel: '金章',
+    damageDealtMult: 0.9,
+    damageTakenMult: 1.1,
+    summary: '玩家傷害 -10% · 受到傷害 +10%',
+    rankOrder: 3,
+  },
+};
+const DIFFICULTY_ORDER = ['recruit', 'veteran', 'elite'];
+const DEFAULT_DIFFICULTY = 'veteran';
+function normalizeDifficulty(diffId) {
+  return DIFFICULTIES[diffId] ? diffId : DEFAULT_DIFFICULTY;
+}
+function getDifficultyConfig(diffId) {
+  return DIFFICULTIES[normalizeDifficulty(diffId)];
+}
 const OBSTACLE_TYPES = {
   WALL: 'wall',                 // Solid building wall: blocks movement & bullets
   CRACKED_WALL: 'cracked_wall', // Breachable wall: destroyed by high explosives
@@ -2068,7 +2419,7 @@ const WEAPONS = {
     projectileType: 'grenade_fire',
     color: '#ea580c',
     visualStyle: 'grenade_fire',
-    desc: '引爆後在地面形成持續烈焰區，封鎖走廊並重創重裝目標與變異體。',
+    desc: '引爆後在地面形成持續烈焰區，封鎖走廊並重創重裝目標與殭屍群。',
   },
   emp_stun: {
     id: 'emp_stun',
@@ -2217,6 +2568,73 @@ const WEAPONS = {
     visualStyle: 'blade',
     desc: '切換持刀時移速提升 16%，近身弧形斬擊可反彈正面子彈並節省彈藥！',
   },
+
+  // Special Hidden Vehicle Weapon (Cobra Car Easter Egg NPC)
+  cobra_cannon: {
+    id: 'cobra_cannon',
+    slot: 1,
+    hidden: true,
+    name: 'Cobra Twin Autocannon',
+    cnName: '眼鏡蛇雙聯機砲',
+    modeLabel: 'AOE2 CHEAT',
+    rangeTag: '穿甲爆裂',
+    unlockRank: 99,
+    damage: 62,
+    blastRadius: 68,
+    rpm: 380,
+    magSize: 60,
+    reserveAmmo: 999,
+    reloadTime: 0.9,
+    projectileSpeed: 1220,
+    falloffStart: 820,
+    range: 920,
+    minDamageMult: 0.85,
+    falloffPower: 1.0,
+    pellets: 1,
+    pierce: 0,
+    spread: 0.04,
+    kickbackAdd: 0,
+    kickbackMax: 5,
+    kickbackRecover: 40,
+    speedMult: 1.0,
+    projectileType: 'rocket',
+    color: '#38bdf8',
+    visualStyle: 'lmg',
+    desc: '傳說中的藍白條紋眼鏡蛇跑車專屬雙聯高爆機砲。',
+  },
+  tank_he: {
+    id: 'tank_he',
+    slot: 1,
+    hidden: true,
+    name: '120mm HE-VT Shell',
+    cnName: '120mm 近炸高爆榴彈',
+    modeLabel: 'HE-VT Airburst',
+    rangeTag: '近炸高爆',
+    unlockRank: 99,
+    damage: 78,
+    blastRadius: 104,
+    proximityRadius: 62,
+    rpm: 22,
+    magSize: 1,
+    reserveAmmo: 999,
+    reloadTime: 2.8,
+    projectileSpeed: 720,
+    falloffStart: 960,
+    range: 960,
+    minDamageMult: 1.0,
+    falloffPower: 1.0,
+    pellets: 1,
+    pierce: 0,
+    spread: 0.012,
+    kickbackAdd: 0,
+    kickbackMax: 5,
+    kickbackRecover: 20,
+    speedMult: 1.0,
+    projectileType: 'tank_he',
+    color: '#fb923c',
+    visualStyle: 'rpg',
+    desc: '戰車專屬 120mm 反步兵近炸高爆榴彈，接近目標自動空爆灑下大範圍破片！',
+  },
 };
 const WEAPONS_BY_SLOT = {
   1: ['g36', 'f2000', 'spas12', 'm249', 'svd', 'tesla'],
@@ -2338,8 +2756,8 @@ const CAMPAIGNS = [
   },
   {
     id: 'mutant_ops',
-    title: '暮光生科封鎖戰',
-    enTitle: 'Bio-Lab Containment',
+    title: '暮光生化殭屍戰',
+    enTitle: 'Bio-Zombie Outbreak',
     badge: 'CHAPTER III',
     missions: ['bio_hazard_lab', 'omega_core'],
   },
@@ -2674,12 +3092,14 @@ const MAPS = {
       name: '林地重甲伏擊',
       enName: 'Timberland Ambush',
       palette: 'jungle_green',
-      enemySpeedScale: 1.0,
-      aiReactionDelay: 0.22,
+      enemySpeedScale: 1.04,
+      enemyHpScale: 1.08,
+      enemyFireRateScale: 1.08,
+      aiReactionDelay: 0.19,
       width: 1800,
       height: 1280,
       story: '敵軍重裝坦克車隊正在穿越林地谷地！先依託前哨木屋掩體整裝，逐一伏擊分駐兩側的戰車，並抵達北側 [撤離直升機]！',
-      subNote: '戰術提示：善用前哨木屋與巨石掩護，先突破西側第一台戰車再推進東側；戰車砲塔轉向較慢，繞側用 RPG-7 或手榴彈解決牠！',
+      subNote: '戰術提示：戰車裝甲極厚，小口徑步槍僅能刮傷！請務必切換 RPG-7 或手榴彈爆破裝甲，先突破西側戰車再推進東側！',
       playerSpawn: { x: 185, y: 1080 },
       allySpawns: [
         { x: 255, y: 1060, weapon: 'm249', name: 'Sgt. Woods' },
@@ -2723,6 +3143,7 @@ const MAPS = {
         { x: 140, y: 1020, type: PICKUP_TYPES.AMMO },
         { x: 640, y: 1060, type: PICKUP_TYPES.ARMOR },
         { x: 950, y: 610, type: PICKUP_TYPES.MEDKIT },
+        { x: 990, y: 880, type: PICKUP_TYPES.AMMO },
         { x: 1130, y: 115, type: PICKUP_TYPES.MEDKIT },
         { x: 1440, y: 130, type: PICKUP_TYPES.MEDKIT },
         { x: 1515, y: 130, type: PICKUP_TYPES.ARMOR },
@@ -2735,11 +3156,15 @@ const MAPS = {
         { x: 450, y: 680, archetype: 'rifleman' },
         { x: 660, y: 860, archetype: 'smg' },
         { x: 700, y: 510, archetype: 'rifleman' },
+        { x: 910, y: 560, archetype: 'heavy' },
+        { x: 820, y: 990, archetype: 'grenadier' },
         { x: 960, y: 720, archetype: 'smg' },
         { x: 1185, y: 210, archetype: 'heavy' },
         { x: 1215, y: 335, archetype: 'grenadier' },
         { x: 1330, y: 410, archetype: 'rifleman' },
+        { x: 1380, y: 310, archetype: 'shotgun' },
         { x: 1460, y: 475, archetype: 'sniper' },
+        { x: 1580, y: 620, archetype: 'sniper' },
         { x: 1470, y: 230, archetype: 'shotgun' },
         { x: 1110, y: 1050, archetype: 'rifleman' },
       ],
@@ -2793,12 +3218,14 @@ const MAPS = {
       name: '山谷鋼鐵堡壘',
       enName: 'Fortress Ridge',
       palette: 'jungle_green',
-      enemySpeedScale: 1.02,
-      aiReactionDelay: 0.2,
+      enemySpeedScale: 1.07,
+      enemyHpScale: 1.14,
+      enemyFireRateScale: 1.12,
+      aiReactionDelay: 0.17,
       width: 1800,
       height: 1280,
-      story: '深入林地腹地的敵軍指揮要塞設有多層沙包與鋼筋暗堡。突破外圍防線，攻入核心指揮室並抵達 [撤離直升機]！',
-      subNote: '戰術提示：堡壘南側有裂縫牆面，使用爆破武器可炸開奇襲路線！',
+      story: '深入林地腹地的敵軍指揮要塞設有多層沙包與鋼筋暗堡，重兵雲集。突破外圍雙戰車防線，攻入核心指揮室並抵達 [撤離直升機]！',
+      subNote: '戰術提示：堡壘南側有裂縫牆面，使用 RPG-7 或 M67 手榴彈可炸開奇襲路線兼摧毀戰車！',
       playerSpawn: { x: 240, y: 1110 },
       allySpawns: [
         { x: 340, y: 1110, weapon: 'f2000', name: 'Lt. Price' },
@@ -2813,6 +3240,7 @@ const MAPS = {
       obstacles: [
         ...bunkerWest.obstacles,
         ...bunkerCore.obstacles,
+        { x: 320, y: 940, w: 104, h: 82, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
         { x: 430, y: 780, w: 140, h: 36, type: OBSTACLE_TYPES.SANDBAG, hp: 220, maxHp: 220 },
         { x: 760, y: 820, w: 150, h: 36, type: OBSTACLE_TYPES.SANDBAG, hp: 220, maxHp: 220 },
         { x: 1160, y: 790, w: 150, h: 36, type: OBSTACLE_TYPES.SANDBAG, hp: 220, maxHp: 220 },
@@ -2827,8 +3255,10 @@ const MAPS = {
         { x: 1660, y: 540, r: 76 },
       ],
       pickups: [
+        { x: 290, y: 1045, type: PICKUP_TYPES.AMMO },
         { x: 520, y: 920, type: PICKUP_TYPES.AMMO },
         { x: 840, y: 940, type: PICKUP_TYPES.ARMOR },
+        { x: 940, y: 680, type: PICKUP_TYPES.MEDKIT },
         { x: 520, y: 360, type: PICKUP_TYPES.MEDKIT },
         { x: 1060, y: 540, type: PICKUP_TYPES.MEDKIT },
         { x: 1480, y: 540, type: PICKUP_TYPES.ARMOR },
@@ -2838,74 +3268,123 @@ const MAPS = {
         { x: 500, y: 720, archetype: 'rifleman' },
         { x: 830, y: 750, archetype: 'heavy' },
         { x: 1230, y: 730, archetype: 'grenadier' },
-        { x: 690, y: 940, archetype: 'tank' },
+        { x: 760, y: 950, archetype: 'tank' },
         { x: 1360, y: 960, archetype: 'tank' },
+        { x: 610, y: 660, archetype: 'heavy' },
+        { x: 980, y: 760, archetype: 'grenadier' },
+        { x: 1030, y: 980, archetype: 'rifleman' },
         { x: 540, y: 460, archetype: 'shotgun' },
         { x: 710, y: 430, archetype: 'rifleman' },
+        { x: 640, y: 340, archetype: 'sniper' },
         { x: 1120, y: 420, archetype: 'heavy' },
         { x: 1290, y: 480, archetype: 'shotgun' },
         { x: 1450, y: 410, archetype: 'sniper' },
         { x: 1270, y: 310, archetype: 'heavy' },
+        { x: 1420, y: 260, archetype: 'shotgun' },
+        { x: 1580, y: 740, archetype: 'rifleman' },
       ],
     };
   })(),
 
   // =========================================================================
-  // MISSION 3-1: Bio-Hazard Lab (WW3 Mutants & Tesla Campaign!)
+  // MISSION 3-1: Bio-Hazard Lab (3-Zone Enlarged Outbreak: Crossfire / Pure Zombie / Pure Military)
   // =========================================================================
   bio_hazard_lab: (() => {
-    const labA = buildRoom({
-      x: 100,
-      y: 100,
-      w: 520,
-      h: 440,
+    const entryGate = buildRoom({
+      x: 80,
+      y: 1460,
+      w: 320,
+      h: 320,
+      floorStyle: 'concrete_bridge',
+      openings: {
+        north: [{ offset: 75, width: 95, type: 'door' }],
+        east: [{ offset: 125, width: 95, type: 'door' }],
+      },
+      props: [{ type: 'desk', x: 110, y: 1690, w: 115, h: 46 }],
+    });
+
+    // Zone B: Pure Zombie Northwest Labs
+    const zombieLabWest = buildRoom({
+      x: 120,
+      y: 120,
+      w: 660,
+      h: 500,
       floorStyle: 'blue_checker',
       openings: {
-        south: [{ offset: 200, width: 120, type: 'door' }],
-        east: [{ offset: 170, width: 110, type: 'cracked' }],
+        south: [{ offset: 240, width: 130, type: 'door' }],
+        east: [{ offset: 195, width: 115, type: 'cracked' }],
       },
       props: [
-        { type: 'puddle', x: 240, y: 250, w: 120, h: 90 },
-        { type: 'desk', x: 160, y: 150, w: 140, h: 48 },
+        { type: 'puddle', x: 310, y: 310, w: 150, h: 110 },
+        { type: 'desk', x: 180, y: 170, w: 150, h: 48 },
       ],
     });
 
-    const labB = buildRoom({
-      x: 780,
-      y: 100,
-      w: 880,
-      h: 480,
-      floorStyle: 'navy_checker',
+    const zombieHoldingBay = buildRoom({
+      x: 880,
+      y: 160,
+      w: 500,
+      h: 420,
+      floorStyle: 'red_checker',
       openings: {
-        west: [{ offset: 180, width: 115, type: 'door' }],
-        south: [
-          { offset: 180, width: 120, type: 'door' },
-          { offset: 580, width: 120, type: 'door' },
-        ],
+        west: [{ offset: 155, width: 115, type: 'door' }],
+        south: [{ offset: 185, width: 130, type: 'door' }],
       },
-      props: [
-        { type: 'puddle', x: 1020, y: 280, w: 140, h: 95 },
-        { type: 'torpedo_rack', x: 1460, y: 150, w: 140, h: 44 },
-        { type: 'torpedo_rack', x: 1460, y: 230, w: 140, h: 44 },
-      ],
+      props: [{ type: 'puddle', x: 1050, y: 310, w: 140, h: 100 }],
     });
 
-    const southWing = buildRoom({
-      x: 640,
-      y: 780,
-      w: 620,
-      h: 410,
+    // Zone A: Crossfire South-Central Outbreak Hall
+    const southOutbreakHall = buildRoom({
+      x: 780,
+      y: 1240,
+      w: 680,
+      h: 520,
       floorStyle: 'red_checker',
       openings: {
         north: [
-          { offset: 120, width: 90, type: 'window' },
-          { offset: 260, width: 115, type: 'door' },
-          { offset: 430, width: 90, type: 'window' },
+          { offset: 120, width: 95, type: 'window' },
+          { offset: 280, width: 125, type: 'door' },
+          { offset: 480, width: 95, type: 'window' },
         ],
-        west: [{ offset: 150, width: 110, type: 'door' }],
-        east: [{ offset: 150, width: 110, type: 'door' }],
+        west: [{ offset: 200, width: 120, type: 'door' }],
+        east: [{ offset: 200, width: 120, type: 'door' }],
       },
-      props: [{ type: 'rug', x: 820, y: 890, w: 250, h: 190 }],
+      props: [{ type: 'rug', x: 990, y: 1380, w: 260, h: 210 }],
+    });
+
+    // Zone C: Pure Military East & Northeast Garrison
+    const militaryHQ = buildRoom({
+      x: 1860,
+      y: 120,
+      w: 740,
+      h: 560,
+      floorStyle: 'navy_checker',
+      openings: {
+        west: [{ offset: 215, width: 125, type: 'door' }],
+        south: [{ offset: 285, width: 130, type: 'door' }],
+      },
+      props: [
+        { type: 'desk', x: 2080, y: 200, w: 160, h: 50 },
+        { type: 'torpedo_rack', x: 2380, y: 170, w: 145, h: 44 },
+        { type: 'torpedo_rack', x: 2380, y: 250, w: 145, h: 44 },
+      ],
+    });
+
+    const eastGarrison = buildRoom({
+      x: 1940,
+      y: 1120,
+      w: 620,
+      h: 580,
+      floorStyle: 'blue_checker',
+      openings: {
+        north: [{ offset: 235, width: 130, type: 'door' }],
+        west: [{ offset: 225, width: 130, type: 'door' }],
+        south: [{ offset: 195, width: 110, type: 'window' }],
+      },
+      props: [
+        { type: 'puddle', x: 2140, y: 1350, w: 135, h: 95 },
+        { type: 'desk', x: 2320, y: 1210, w: 140, h: 48 },
+      ],
     });
 
     return {
@@ -2913,82 +3392,196 @@ const MAPS = {
       name: '暮光生科封鎖區',
       enName: 'Twilight Bio-Lab',
       palette: 'mutant_wasteland',
-      enemySpeedScale: 1.04,
-      aiReactionDelay: 0.18,
-      width: 1800,
-      height: 1280,
-      story: '秘密基因實驗室發生實驗藥劑洩漏，高速變異體與重裝守衛盤踞廠區！裝備電漿脈衝槍或散彈槍進行淨化並抵達 [撤離直升機]！',
-      subNote: '戰術提示：高速變異體靠近後衝刺極快，發現警訊時趁早拉開距離點射！',
-      playerSpawn: { x: 220, y: 1060 },
+      enemySpeedScale: 1.1,
+      enemyHpScale: 1.2,
+      enemyFireRateScale: 1.18,
+      aiReactionDelay: 0.15,
+      width: 2720,
+      height: 1920,
+      story: '園區分為三大戰區：南中庭正爆發「⚔ 屍潮與保安混戰區」、西北實驗室是孤立的「☣ 純殭屍區」，東北軍區則是「🪖 純敵軍裝甲防線」！清剿全區後前往東北角 [撤離直升機]！',
+      subNote: '戰術提示：殭屍會蓄力「撲擊突襲」，看到警示線立刻按 [Space] 翻滾閃避！不同區域可採取各自擊破戰術！',
+      playerSpawn: { x: 200, y: 1620 },
       allySpawns: [
-        { x: 320, y: 1020, weapon: 'tesla', name: 'SpecOps Vega' },
-        { x: 200, y: 940, weapon: 'spas12', name: 'SpecOps Hicks' },
+        { x: 280, y: 1580, weapon: 'tesla', name: 'SpecOps Vega' },
+        { x: 190, y: 1520, weapon: 'spas12', name: 'SpecOps Hicks' },
       ],
       teamSpawns: {
-        [TEAMS.ALPHA]: [{ x: 220, y: 1060 }, { x: 320, y: 1020 }],
-        [TEAMS.BRAVO]: [{ x: 1520, y: 260 }, { x: 960, y: 960 }],
+        [TEAMS.ALPHA]: [{ x: 200, y: 1620 }, { x: 280, y: 1580 }],
+        [TEAMS.BRAVO]: [{ x: 2400, y: 360 }, { x: 2220, y: 1420 }],
       },
-      extractionZone: { x: 1540, y: 340, r: 95, label: 'THIS WAY' },
-      floors: [labA.floor, labB.floor, southWing.floor],
+      extractionZone: { x: 2420, y: 360, r: 95, label: 'THIS WAY' },
+      floors: [
+        entryGate.floor,
+        zombieLabWest.floor,
+        zombieHoldingBay.floor,
+        southOutbreakHall.floor,
+        militaryHQ.floor,
+        eastGarrison.floor,
+      ],
       obstacles: [
-        ...labA.obstacles,
-        ...labB.obstacles,
-        ...southWing.obstacles,
-        { x: 420, y: 740, w: 115, h: 34, type: OBSTACLE_TYPES.SANDBAG, hp: 200, maxHp: 200 },
-        { x: 1380, y: 740, w: 125, h: 34, type: OBSTACLE_TYPES.SANDBAG, hp: 200, maxHp: 200 },
-        { x: 470, y: 610, w: 60, h: 60, type: OBSTACLE_TYPES.CRATE, hp: 90, maxHp: 90 },
-        { x: 1380, y: 920, w: 130, h: 220, type: OBSTACLE_TYPES.VEHICLE, variant: 'camo_truck' },
+        ...entryGate.obstacles,
+        ...zombieLabWest.obstacles,
+        ...zombieHoldingBay.obstacles,
+        ...southOutbreakHall.obstacles,
+        ...militaryHQ.obstacles,
+        ...eastGarrison.obstacles,
+        { x: 520, y: 1180, w: 125, h: 36, type: OBSTACLE_TYPES.SANDBAG, hp: 220, maxHp: 220 },
+        { x: 1560, y: 900, w: 140, h: 36, type: OBSTACLE_TYPES.SANDBAG, hp: 220, maxHp: 220 },
+        { x: 1760, y: 760, w: 135, h: 220, type: OBSTACLE_TYPES.VEHICLE, variant: 'camo_truck' },
+        { x: 410, y: 920, w: 110, h: 86, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
+        { x: 1580, y: 310, w: 110, h: 90, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
+        { x: 1620, y: 1380, w: 110, h: 86, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
+        { x: 580, y: 980, w: 60, h: 60, type: OBSTACLE_TYPES.CRATE, hp: 100, maxHp: 100 },
+        { x: 1720, y: 1140, w: 60, h: 60, type: OBSTACLE_TYPES.CRATE, hp: 100, maxHp: 100 },
       ],
       foliage: [
-        { x: 150, y: 700, r: 62 },
-        { x: 1660, y: 1100, r: 68 },
+        { x: 170, y: 1020, r: 74 },
+        { x: 840, y: 760, r: 72 },
+        { x: 1640, y: 1700, r: 74 },
+        { x: 2560, y: 860, r: 78 },
       ],
       pickups: [
-        { x: 480, y: 980, type: PICKUP_TYPES.AMMO },
-        { x: 950, y: 1020, type: PICKUP_TYPES.MEDKIT },
-        { x: 340, y: 280, type: PICKUP_TYPES.ARMOR },
-        { x: 340, y: 360, type: PICKUP_TYPES.MEDKIT },
-        { x: 1180, y: 340, type: PICKUP_TYPES.AMMO },
-        { x: 1480, y: 480, type: PICKUP_TYPES.MEDKIT },
+        { x: 150, y: 1540, type: PICKUP_TYPES.AMMO },
+        { x: 640, y: 1540, type: PICKUP_TYPES.MEDKIT },
+        { x: 1140, y: 1500, type: PICKUP_TYPES.ARMOR },
+        { x: 460, y: 360, type: PICKUP_TYPES.ARMOR },
+        { x: 460, y: 440, type: PICKUP_TYPES.MEDKIT },
+        { x: 1140, y: 380, type: PICKUP_TYPES.AMMO },
+        { x: 2240, y: 460, type: PICKUP_TYPES.MEDKIT },
+        { x: 2240, y: 1480, type: PICKUP_TYPES.AMMO },
+        { x: 1780, y: 1560, type: PICKUP_TYPES.ARMOR },
       ],
       enemies: [
-        { x: 540, y: 840, archetype: 'mutant_runner' },
-        { x: 580, y: 920, archetype: 'mutant_runner' },
-        { x: 840, y: 940, archetype: 'mutant_brute' },
-        { x: 1040, y: 960, archetype: 'mutant_runner' },
-        { x: 1120, y: 880, archetype: 'heavy' },
-        { x: 280, y: 420, archetype: 'mutant_runner' },
-        { x: 440, y: 320, archetype: 'mutant_brute' },
-        { x: 360, y: 220, archetype: 'mutant_runner' },
-        { x: 920, y: 360, archetype: 'heavy' },
-        { x: 1060, y: 240, archetype: 'mutant_brute' },
-        { x: 1180, y: 440, archetype: 'mutant_runner' },
-        { x: 1260, y: 380, archetype: 'mutant_runner' },
-        { x: 1420, y: 290, archetype: 'grenadier' },
-        { x: 1540, y: 920, archetype: 'mutant_brute' },
+        // --- ZONE A: 混戰區 (South-Central Courtyard & SouthOutbreakHall) ---
+        { x: 540, y: 1340, archetype: 'mutant_runner' },
+        { x: 650, y: 1320, archetype: 'guard_pistol' },
+        { x: 920, y: 1440, archetype: 'mutant_brute' },
+        { x: 1070, y: 1450, archetype: 'guard_pistol' },
+        { x: 1040, y: 1580, archetype: 'mutant_runner' },
+        { x: 1190, y: 1380, archetype: 'guard_pistol' },
+        { x: 860, y: 1040, archetype: 'mutant_runner' },
+
+        // --- ZONE B: 純殭屍區 (Northwest & North-Central Bio-Labs) ---
+        { x: 310, y: 430, archetype: 'mutant_runner' },
+        { x: 510, y: 290, archetype: 'mutant_brute' },
+        { x: 610, y: 480, archetype: 'mutant_runner' },
+        { x: 360, y: 780, archetype: 'mutant_runner' },
+        { x: 680, y: 720, archetype: 'mutant_brute' },
+        { x: 1020, y: 340, archetype: 'mutant_runner' },
+        { x: 1180, y: 270, archetype: 'mutant_brute' },
+        { x: 1220, y: 460, archetype: 'mutant_runner' },
+        { x: 1090, y: 700, archetype: 'mutant_runner' },
+
+        // --- ZONE C: 純敵軍封鎖區 (East & Northeast Garrison) ---
+        { x: 2020, y: 880, archetype: 'tank' },
+        { x: 2020, y: 430, archetype: 'heavy' },
+        { x: 2240, y: 310, archetype: 'grenadier' },
+        { x: 2440, y: 490, archetype: 'sniper' },
+        { x: 2140, y: 610, archetype: 'rifleman' },
+        { x: 2080, y: 1250, archetype: 'heavy' },
+        { x: 2280, y: 1380, archetype: 'shotgun' },
+        { x: 2420, y: 1520, archetype: 'grenadier' },
+        { x: 2040, y: 1550, archetype: 'sniper' },
+        { x: 2360, y: 980, archetype: 'heavy' },
       ],
     };
   })(),
 
   // =========================================================================
-  // MISSION 3-2: Omega Core (Final Showdown)
+  // MISSION 3-2: Omega Core (3-Zone Enlarged Final Fortress: North Zombie / Center Crossfire / East-South Armor)
   // =========================================================================
   omega_core: (() => {
-    const centerCore = buildRoom({
-      x: 620,
-      y: 380,
-      w: 560,
-      h: 520,
-      floorStyle: 'navy_checker',
+    const westBunker = buildRoom({
+      x: 80,
+      y: 800,
+      w: 320,
+      h: 400,
+      floorStyle: 'concrete_bridge',
       openings: {
-        north: [{ offset: 215, width: 130, type: 'door' }],
-        south: [{ offset: 215, width: 130, type: 'door' }],
-        west: [{ offset: 195, width: 130, type: 'door' }],
-        east: [{ offset: 195, width: 130, type: 'door' }],
+        north: [{ offset: 95, width: 95, type: 'door' }],
+        south: [{ offset: 95, width: 95, type: 'door' }],
+        east: [
+          { offset: 50, width: 70, type: 'window' },
+          { offset: 280, width: 70, type: 'window' },
+        ],
+      },
+      props: [{ type: 'desk', x: 110, y: 960, w: 80, h: 120 }],
+    });
+
+    // Zone A: North Pure Zombie Hive
+    const northHive = buildRoom({
+      x: 640,
+      y: 120,
+      w: 820,
+      h: 420,
+      floorStyle: 'blue_checker',
+      openings: {
+        west: [{ offset: 145, width: 115, type: 'door' }],
+        east: [{ offset: 145, width: 110, type: 'cracked' }],
+        south: [{ offset: 340, width: 130, type: 'door' }],
       },
       props: [
-        { type: 'puddle', x: 830, y: 580, w: 140, h: 120 },
+        { type: 'puddle', x: 860, y: 260, w: 160, h: 110 },
+        { type: 'torpedo_rack', x: 1210, y: 175, w: 145, h: 42 },
       ],
+    });
+
+    // Zone C (South Wing): Pure Military Barracks
+    const southBarracks = buildRoom({
+      x: 640,
+      y: 1460,
+      w: 760,
+      h: 400,
+      floorStyle: 'red_checker',
+      openings: {
+        west: [{ offset: 135, width: 115, type: 'door' }],
+        east: [{ offset: 135, width: 115, type: 'door' }],
+        north: [{ offset: 310, width: 125, type: 'door' }],
+      },
+      props: [{ type: 'rug', x: 910, y: 1560, w: 220, h: 180 }],
+    });
+
+    // Zone B: Central Reactor Crossfire Core
+    const centerCore = buildRoom({
+      x: 1020,
+      y: 690,
+      w: 720,
+      h: 620,
+      floorStyle: 'navy_checker',
+      openings: {
+        north: [{ offset: 295, width: 130, type: 'door' }],
+        south: [{ offset: 295, width: 130, type: 'door' }],
+        west: [{ offset: 245, width: 130, type: 'door' }],
+        east: [{ offset: 245, width: 130, type: 'door' }],
+      },
+      props: [{ type: 'puddle', x: 1300, y: 930, w: 160, h: 140 }],
+    });
+
+    // Zone C (East Armor Forts)
+    const eastNorthFort = buildRoom({
+      x: 2220,
+      y: 180,
+      w: 520,
+      h: 420,
+      floorStyle: 'navy_checker',
+      openings: {
+        west: [{ offset: 145, width: 120, type: 'door' }],
+        south: [{ offset: 195, width: 125, type: 'door' }],
+      },
+      props: [{ type: 'desk', x: 2420, y: 240, w: 150, h: 48 }],
+    });
+
+    const eastSouthFort = buildRoom({
+      x: 2220,
+      y: 1400,
+      w: 520,
+      h: 420,
+      floorStyle: 'navy_checker',
+      openings: {
+        west: [{ offset: 145, width: 120, type: 'door' }],
+        north: [{ offset: 195, width: 125, type: 'door' }],
+      },
+      props: [{ type: 'torpedo_rack', x: 2440, y: 1660, w: 140, h: 44 }],
     });
 
     return {
@@ -2996,59 +3589,103 @@ const MAPS = {
       name: '奧米加核心決戰',
       enName: 'Omega Reactor Core',
       palette: 'mutant_wasteland',
-      enemySpeedScale: 1.06,
-      aiReactionDelay: 0.16,
-      width: 1800,
-      height: 1280,
-      story: '最終決戰！重裝戰車與重型變異體正在守護奧米加反應爐。突破包圍並搭上東側 [撤離直升機]，結束這場危機！',
-      subNote: '戰術提示：地圖四角皆有醫療瓶、藍甲與彈藥箱，善用翻滾閃避砲火！',
-      playerSpawn: { x: 200, y: 640 },
+      enemySpeedScale: 1.13,
+      enemyHpScale: 1.28,
+      enemyFireRateScale: 1.24,
+      aiReactionDelay: 0.13,
+      width: 2880,
+      height: 2000,
+      story: '最終決戰分成三大戰線：北翼是高密度「☣ 純殭屍巢穴」、中央反應爐正在爆發「⚔ 屍潮混戰」、南翼與東側則是「🪖 三輛重甲戰車純敵軍防線」！突破所有戰區並搭上東側 [撤離直升機]！',
+      subNote: '戰術提示：戰車使用近炸 HE 榴彈、殭屍會蓄力撲擊，善用 [Space] 翻滾與各區掩體逐一突破！',
+      playerSpawn: { x: 205, y: 1000 },
       allySpawns: [
-        { x: 280, y: 540, weapon: 'tesla', name: 'Capt. Sheppard' },
-        { x: 280, y: 740, weapon: 'm249', name: 'Sgt. Reyes' },
+        { x: 275, y: 900, weapon: 'tesla', name: 'Capt. Sheppard' },
+        { x: 275, y: 1100, weapon: 'm249', name: 'Sgt. Reyes' },
       ],
       teamSpawns: {
-        [TEAMS.ALPHA]: [{ x: 200, y: 640 }, { x: 280, y: 540 }, { x: 280, y: 740 }],
-        [TEAMS.BRAVO]: [{ x: 1580, y: 640 }, { x: 1500, y: 260 }, { x: 1500, y: 1020 }],
+        [TEAMS.ALPHA]: [{ x: 205, y: 1000 }, { x: 275, y: 900 }, { x: 275, y: 1100 }],
+        [TEAMS.BRAVO]: [{ x: 2560, y: 1000 }, { x: 2480, y: 380 }, { x: 2480, y: 1600 }],
       },
-      extractionZone: { x: 1620, y: 640, r: 95, label: 'THIS WAY' },
-      floors: [centerCore.floor],
+      extractionZone: { x: 2600, y: 1000, r: 100, label: 'THIS WAY' },
+      floors: [
+        westBunker.floor,
+        northHive.floor,
+        southBarracks.floor,
+        centerCore.floor,
+        eastNorthFort.floor,
+        eastSouthFort.floor,
+      ],
       obstacles: [
+        ...westBunker.obstacles,
+        ...northHive.obstacles,
+        ...southBarracks.obstacles,
         ...centerCore.obstacles,
-        { x: 430, y: 280, w: 120, h: 36, type: OBSTACLE_TYPES.SANDBAG, hp: 220, maxHp: 220 },
-        { x: 430, y: 960, w: 120, h: 36, type: OBSTACLE_TYPES.SANDBAG, hp: 220, maxHp: 220 },
-        { x: 1250, y: 280, w: 120, h: 36, type: OBSTACLE_TYPES.SANDBAG, hp: 220, maxHp: 220 },
-        { x: 1250, y: 960, w: 120, h: 36, type: OBSTACLE_TYPES.SANDBAG, hp: 220, maxHp: 220 },
-        { x: 860, y: 140, w: 88, h: 72, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
-        { x: 860, y: 1070, w: 88, h: 72, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
+        ...eastNorthFort.obstacles,
+        ...eastSouthFort.obstacles,
+        { x: 540, y: 620, w: 120, h: 36, type: OBSTACLE_TYPES.SANDBAG, hp: 230, maxHp: 230 },
+        { x: 540, y: 1340, w: 120, h: 36, type: OBSTACLE_TYPES.SANDBAG, hp: 230, maxHp: 230 },
+        { x: 1940, y: 720, w: 145, h: 36, type: OBSTACLE_TYPES.SANDBAG, hp: 230, maxHp: 230 },
+        { x: 1940, y: 1240, w: 145, h: 36, type: OBSTACLE_TYPES.SANDBAG, hp: 230, maxHp: 230 },
+        { x: 640, y: 880, w: 130, h: 220, type: OBSTACLE_TYPES.VEHICLE, variant: 'camo_truck' },
+        { x: 2260, y: 890, w: 130, h: 220, type: OBSTACLE_TYPES.VEHICLE, variant: 'camo_truck' },
+        { x: 1680, y: 280, w: 110, h: 88, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
+        { x: 1680, y: 1620, w: 110, h: 88, type: OBSTACLE_TYPES.WALL, variant: 'rock' },
+        { x: 860, y: 720, w: 60, h: 60, type: OBSTACLE_TYPES.CRATE, hp: 100, maxHp: 100 },
+        { x: 1880, y: 980, w: 60, h: 60, type: OBSTACLE_TYPES.CRATE, hp: 100, maxHp: 100 },
       ],
       foliage: [
-        { x: 180, y: 180, r: 68 },
-        { x: 180, y: 1100, r: 68 },
-        { x: 1620, y: 180, r: 68 },
-        { x: 1620, y: 1100, r: 68 },
+        { x: 210, y: 260, r: 74 },
+        { x: 210, y: 1740, r: 74 },
+        { x: 1920, y: 260, r: 76 },
+        { x: 1920, y: 1740, r: 76 },
       ],
       pickups: [
-        { x: 340, y: 220, type: PICKUP_TYPES.MEDKIT },
-        { x: 340, y: 1060, type: PICKUP_TYPES.ARMOR },
-        { x: 900, y: 640, type: PICKUP_TYPES.AMMO },
-        { x: 1420, y: 220, type: PICKUP_TYPES.MEDKIT },
-        { x: 1420, y: 1060, type: PICKUP_TYPES.ARMOR },
-        { x: 1280, y: 640, type: PICKUP_TYPES.MEDKIT },
+        { x: 150, y: 880, type: PICKUP_TYPES.AMMO },
+        { x: 470, y: 340, type: PICKUP_TYPES.MEDKIT },
+        { x: 470, y: 1660, type: PICKUP_TYPES.ARMOR },
+        { x: 1050, y: 340, type: PICKUP_TYPES.ARMOR },
+        { x: 1020, y: 1660, type: PICKUP_TYPES.MEDKIT },
+        { x: 1380, y: 800, type: PICKUP_TYPES.AMMO },
+        { x: 2440, y: 400, type: PICKUP_TYPES.MEDKIT },
+        { x: 2440, y: 1560, type: PICKUP_TYPES.ARMOR },
+        { x: 2440, y: 1000, type: PICKUP_TYPES.AMMO },
+        { x: 1840, y: 1290, type: PICKUP_TYPES.MEDKIT },
       ],
       enemies: [
-        { x: 540, y: 420, archetype: 'mutant_runner' },
-        { x: 540, y: 860, archetype: 'mutant_runner' },
-        { x: 780, y: 540, archetype: 'mutant_brute' },
-        { x: 980, y: 720, archetype: 'mutant_brute' },
-        { x: 900, y: 480, archetype: 'heavy' },
-        { x: 900, y: 800, archetype: 'grenadier' },
-        { x: 1380, y: 420, archetype: 'tank' },
-        { x: 1380, y: 860, archetype: 'tank' },
-        { x: 1520, y: 580, archetype: 'mutant_brute' },
-        { x: 1520, y: 700, archetype: 'heavy' },
-        { x: 1140, y: 200, archetype: 'mutant_runner' },
-        { x: 1140, y: 1080, archetype: 'mutant_runner' },
+        // --- ZONE A: 北側純殭屍區 (NorthHive & North Approach) ---
+        { x: 460, y: 440, archetype: 'mutant_runner' },
+        { x: 760, y: 310, archetype: 'mutant_runner' },
+        { x: 960, y: 220, archetype: 'mutant_brute' },
+        { x: 1120, y: 360, archetype: 'mutant_runner' },
+        { x: 1320, y: 300, archetype: 'mutant_brute' },
+        { x: 1390, y: 440, archetype: 'mutant_runner' },
+        { x: 790, y: 590, archetype: 'mutant_runner' },
+        { x: 1560, y: 450, archetype: 'mutant_brute' },
+
+        // --- ZONE B: 中央核心混戰區 (CenterCore & West Approach) ---
+        { x: 850, y: 920, archetype: 'mutant_runner' },
+        { x: 960, y: 940, archetype: 'guard_pistol' },
+        { x: 1160, y: 840, archetype: 'mutant_brute' },
+        { x: 1290, y: 850, archetype: 'guard_pistol' },
+        { x: 1240, y: 1140, archetype: 'mutant_runner' },
+        { x: 1380, y: 1160, archetype: 'guard_pistol' },
+        { x: 1520, y: 1000, archetype: 'mutant_brute' },
+
+        // --- ZONE C: 南側與東側純敵軍裝甲防線 ---
+        { x: 800, y: 1640, archetype: 'heavy' },
+        { x: 980, y: 1540, archetype: 'rifleman' },
+        { x: 1180, y: 1680, archetype: 'grenadier' },
+        { x: 1310, y: 1560, archetype: 'shotgun' },
+        { x: 1560, y: 1620, archetype: 'sniper' },
+        { x: 2040, y: 460, archetype: 'tank' },
+        { x: 2120, y: 1000, archetype: 'tank' },
+        { x: 2040, y: 1540, archetype: 'tank' },
+        { x: 2360, y: 360, archetype: 'heavy' },
+        { x: 2560, y: 460, archetype: 'sniper' },
+        { x: 2360, y: 1580, archetype: 'heavy' },
+        { x: 2560, y: 1660, archetype: 'grenadier' },
+        { x: 2450, y: 820, archetype: 'rifleman' },
+        { x: 2450, y: 1180, archetype: 'shotgun' },
       ],
     };
   })(),
@@ -3203,6 +3840,27 @@ function normalizeAngle(a) {
   while (a > Math.PI) a -= Math.PI * 2;
   while (a < -Math.PI) a += Math.PI * 2;
   return a;
+}
+function getTankDamageMultiplier(cause) {
+  switch (cause) {
+    case 'explosion':
+      return 1.25;
+    case 'tesla':
+      return 0.65;
+    case 'sniper':
+      return 0.22;
+    case 'fire':
+    case 'flame':
+      return 0.2;
+    case 'bullet':
+      return 0.08;
+    case 'melee':
+      return 0.06;
+    case 'pellet':
+      return 0.05;
+    default:
+      return 0.15;
+  }
 }
 
 /**
@@ -3364,19 +4022,34 @@ const ARCHETYPES = {
     armor: 180,
     speed: 60,
     radius: 44,
-    weapon: 'rpg7',
+    weapon: 'tank_he',
     isTank: true,
-    sight: 680,
+    sight: 720,
     preferDist: 380,
-    fireRateScale: 0.58,
-    spreadAdd: 0.022,
+    fireRateScale: 0.62,
+    spreadAdd: 0.016,
     score: 500,
     skin: 'tank_olive',
     team: TEAMS.BRAVO,
   },
+  guard_pistol: {
+    name: '實驗室保安',
+    hp: 52,
+    armor: 0,
+    speed: 122,
+    radius: 15,
+    weapon: 'dual_m9',
+    sight: 460,
+    preferDist: 210,
+    fireRateScale: 0.3,
+    spreadAdd: 0.085,
+    score: 85,
+    skin: 'enemy_urban',
+    team: TEAMS.BRAVO,
+  },
   mutant_runner: {
-    name: '狂暴突襲體',
-    hp: 80,
+    name: '疾行殭屍',
+    hp: 95,
     armor: 0,
     speed: 204,
     radius: 15,
@@ -3391,8 +4064,8 @@ const ARCHETYPES = {
     team: TEAMS.MUTANT,
   },
   mutant_brute: {
-    name: '重型變異體',
-    hp: 310,
+    name: '巨型暴君殭屍',
+    hp: 320,
     armor: 60,
     speed: 138,
     radius: 23,
@@ -3412,10 +4085,12 @@ class GameWorld {
   constructor({
     mapId = 'compound_breach',
     mode = GAME_MODES.CAMPAIGN,
+    difficulty = DEFAULT_DIFFICULTY,
     enableAllies = false,
     botCount = 5,
   } = {}) {
     this.mode = mode;
+    this.difficulty = normalizeDifficulty(difficulty);
     this.enableAllies = enableAllies;
     this.botCount = botCount;
     this.nextId = 1;
@@ -3634,6 +4309,7 @@ class GameWorld {
       isBotPlayer,
       isTank: false,
       isMutant: false,
+      isCobraCar: false,
       alive: true,
       respawnTimer: 0,
       hp,
@@ -3682,6 +4358,13 @@ class GameWorld {
         firePause: false,
         badgeType: null,
         badgeTimer: 0,
+        lungeWindup: 0,
+        lungeTimer: 0,
+        lungeRecover: 0,
+        lungeCooldown: 1.5 + Math.random() * 1.5,
+        lungeDirX: 0,
+        lungeDirY: 0,
+        lungeHitDone: false,
       },
     };
   }
@@ -3800,14 +4483,45 @@ class GameWorld {
     return spawned;
   }
 
+  spawnCobraCar(player) {
+    if (!player) return null;
+    const id = this.allocId('cobra');
+    const sx = clamp(player.x + 36, 48, this.width - 48);
+    const sy = clamp(player.y + 32, 48, this.height - 48);
+    const pos = this.findFreePosition(sx, sy, 25);
+    const unit = this.createSoldierEntity({
+      id,
+      name: '眼鏡蛇跑車',
+      x: pos.x,
+      y: pos.y,
+      team: TEAMS.ALPHA,
+      loadout: { 1: 'cobra_cannon', 2: 'cobra_cannon', 3: 'he_frag', 4: 'cobra_cannon' },
+      isAlly: true,
+      skin: 'cobra_car',
+      hp: 460,
+      maxHp: 460,
+      armor: 220,
+      maxArmor: 220,
+      speed: 265,
+      radius: 25,
+    });
+    unit.isCobraCar = true;
+    unit.ownerPlayerId = player.id;
+    unit.hullAngle = player.angle || 0;
+    unit.angle = player.angle || 0;
+    this.units.set(id, unit);
+    return unit;
+  }
+
   spawnAiUnit(archetypeKey, x, y) {
     const arch = ARCHETYPES[archetypeKey] || ARCHETYPES.rifleman;
     const id = this.allocId('ai');
     const pos = this.findFreePosition(x, y, arch.radius);
-    const speedScale =
-      this.mode === GAME_MODES.CAMPAIGN
-        ? this.mapDef.enemySpeedScale || 1
-        : 1;
+    const isCamp = this.mode === GAME_MODES.CAMPAIGN;
+    const speedScale = isCamp ? this.mapDef.enemySpeedScale || 1 : 1;
+    const hpScale = isCamp ? this.mapDef.enemyHpScale || 1 : 1;
+    const scaledHp = Math.round(arch.hp * hpScale);
+    const scaledArmor = arch.armor > 0 ? Math.round(arch.armor * Math.max(1, hpScale * 0.95)) : 0;
     const unit = this.createSoldierEntity({
       id,
       name: arch.name,
@@ -3822,10 +4536,10 @@ class GameWorld {
       },
       isHuman: false,
       skin: arch.skin,
-      hp: arch.hp,
-      maxHp: arch.hp,
-      armor: arch.armor,
-      maxArmor: Math.max(100, arch.armor),
+      hp: scaledHp,
+      maxHp: scaledHp,
+      armor: scaledArmor,
+      maxArmor: Math.max(100, scaledArmor),
       speed: arch.speed * speedScale,
       radius: arch.radius,
     });
@@ -4132,8 +4846,8 @@ class GameWorld {
       }
       u.dashDirX = dx;
       u.dashDirY = dy;
-      u.dashTimer = 0.18;
-      u.dashCooldown = 2.0;
+      u.dashTimer = 0.2;
+      u.dashCooldown = 1.45;
       this.emitEvent({ type: 'dash', unitId: u.id, x: u.x, y: u.y, dx, dy });
     }
     inp.dash = false;
@@ -4216,6 +4930,93 @@ class GameWorld {
     }
   }
 
+  stepZombieLunge(u, spottedTarget, spottedDist, dt) {
+    if (!u.isMutant) return false;
+    const st = u.aiState;
+    if (st.lungeCooldown > 0) st.lungeCooldown = Math.max(0, st.lungeCooldown - dt);
+
+    if (st.lungeRecover > 0) {
+      st.lungeRecover = Math.max(0, st.lungeRecover - dt);
+      this.applyAiMovement(u, 0, 0, 0, dt);
+      return true;
+    }
+
+    if (st.lungeWindup > 0) {
+      st.lungeWindup = Math.max(0, st.lungeWindup - dt);
+      if (st.lungeWindup > 0.16 && spottedTarget) {
+        u.angle = Math.atan2(spottedTarget.y - u.y, spottedTarget.x - u.x);
+      }
+      this.applyAiMovement(u, 0, 0, 0, dt);
+      if (st.lungeWindup <= 0) {
+        st.lungeTimer = 0.24;
+        st.lungeHitDone = false;
+        st.lungeDirX = Math.cos(u.angle);
+        st.lungeDirY = Math.sin(u.angle);
+        this.emitEvent({ type: 'zombieLunge', unitId: u.id, x: u.x, y: u.y, angle: u.angle });
+      }
+      return true;
+    }
+
+    if (st.lungeTimer > 0) {
+      st.lungeTimer = Math.max(0, st.lungeTimer - dt);
+      this.applyAiMovement(u, st.lungeDirX, st.lungeDirY, 2.45, dt);
+      if (!st.lungeHitDone) {
+        for (const h of this.units.values()) {
+          if (!h.alive || !this.areHostile(u, h)) continue;
+          if (dist(u.x, u.y, h.x, h.y) <= u.radius + h.radius + 16) {
+            if (h.dashTimer > 0) {
+              this.emitEvent({ type: 'dodge', unitId: h.id, x: h.x, y: h.y });
+              st.lungeHitDone = true;
+              break;
+            }
+            const dmg = u.archetype === 'mutant_brute' ? 58 : 38;
+            u.shotsHit++;
+            this.damageUnit(h, dmg, u.id, 'melee', h.x, h.y);
+            this.emitEvent({
+              type: 'slash',
+              unitId: u.id,
+              isMutant: true,
+              x: u.x,
+              y: u.y,
+              angle: u.angle,
+              range: u.radius + 42,
+            });
+            st.lungeHitDone = true;
+            st.lungeTimer = 0;
+            st.lungeRecover = 0.28;
+            break;
+          }
+        }
+      }
+      if (st.lungeTimer <= 0 && !st.lungeHitDone) {
+        st.lungeRecover = 0.34;
+      }
+      return true;
+    }
+
+    const maxLungeDist = u.archetype === 'mutant_brute' ? 200 : 235;
+    if (
+      spottedTarget &&
+      spottedTarget.alive &&
+      st.reactionTimer <= 0 &&
+      st.lungeCooldown <= 0 &&
+      spottedDist >= 105 &&
+      spottedDist <= maxLungeDist &&
+      this.hasLineOfSight(u.x, u.y, spottedTarget.x, spottedTarget.y)
+    ) {
+      u.angle = Math.atan2(spottedTarget.y - u.y, spottedTarget.x - u.x);
+      st.lungeWindup = 0.36;
+      st.lungeCooldown = (u.archetype === 'mutant_brute' ? 4.4 : 3.2) + Math.random() * 1.4;
+      st.badgeType = '⚡';
+      st.badgeTimer = 0.6;
+      this.emitEvent({ type: 'zombieTelegraph', unitId: u.id, x: u.x, y: u.y, angle: u.angle });
+      this.applyAiMovement(u, 0, 0, 0, dt);
+      return true;
+    }
+
+    return false;
+  }
+
   updateAiUnit(u, dt) {
     if (u.aiState.badgeTimer > 0) {
       u.aiState.badgeTimer = Math.max(0, u.aiState.badgeTimer - dt);
@@ -4237,7 +5038,7 @@ class GameWorld {
 
     // 1. Arena Bots & Co-op Wave Enemies (active map pursuit + LOS combat)
     if (this.mode !== GAME_MODES.CAMPAIGN || u.isBotPlayer) {
-      const sightRange = u.isBotPlayer ? 900 : u.isAlly ? 620 : 700;
+      const sightRange = u.isBotPlayer ? 900 : u.isAlly ? (u.isCobraCar ? 720 : 620) : 700;
       let bestTarget = null;
       let bestScore = Infinity;
 
@@ -4267,6 +5068,13 @@ class GameWorld {
         }
       }
 
+      if (
+        u.isMutant &&
+        this.stepZombieLunge(u, bestTarget?.los ? bestTarget.unit : null, bestTarget?.dist ?? Infinity, dt)
+      ) {
+        return;
+      }
+
       let moveX = 0;
       let moveY = 0;
       if (bestTarget) {
@@ -4279,7 +5087,11 @@ class GameWorld {
         } else {
           u.angle = angleToTgt;
         }
-        const preferDist = u.isBotPlayer ? 240 : u.isAlly ? 220 : u.archConfig?.preferDist || 250;
+        const preferDist = u.isBotPlayer
+          ? 240
+          : u.isAlly
+            ? (u.isCobraCar ? 260 : 220)
+            : u.archConfig?.preferDist || 250;
         if (bestTarget.los) {
           let forward = 0;
           if (d > preferDist + 55) forward = 1;
@@ -4342,7 +5154,7 @@ class GameWorld {
       }
 
       let bestTarget = null;
-      let bestDist = 500;
+      let bestDist = u.isCobraCar ? 680 : 500;
       for (const other of this.units.values()) {
         if (!other.alive || !this.areHostile(u, other)) continue;
         const d = dist(u.x, u.y, other.x, other.y);
@@ -4355,8 +5167,9 @@ class GameWorld {
       let moveX = 0;
       let moveY = 0;
       const dLeader = followLeader ? dist(u.x, u.y, followLeader.x, followLeader.y) : 0;
+      const maxTether = u.isCobraCar ? 430 : 380;
 
-      if (followLeader && dLeader > 380) {
+      if (followLeader && dLeader > maxTether) {
         const ang = Math.atan2(followLeader.y - u.y, followLeader.x - u.x);
         moveX = Math.cos(ang);
         moveY = Math.sin(ang);
@@ -4366,13 +5179,16 @@ class GameWorld {
         const angleToTgt = Math.atan2(bestTarget.y - u.y, bestTarget.x - u.x);
         u.angle = angleToTgt;
         let forward = 0;
-        if (bestDist > 265) forward = 0.75;
-        else if (bestDist < 175) forward = -0.65;
+        const farThresh = u.isCobraCar ? 310 : 265;
+        const nearThresh = u.isCobraCar ? 175 : 175;
+        if (bestDist > farThresh) forward = u.isCobraCar ? 0.85 : 0.75;
+        else if (bestDist < nearThresh) forward = -0.65;
         const perpAngle = angleToTgt + (Math.PI / 2) * u.aiState.strafeDir;
-        moveX = Math.cos(angleToTgt) * forward + Math.cos(perpAngle) * 0.7;
-        moveY = Math.sin(angleToTgt) * forward + Math.sin(perpAngle) * 0.7;
+        const strafeAmt = u.isCobraCar ? 0.85 : 0.7;
+        moveX = Math.cos(angleToTgt) * forward + Math.cos(perpAngle) * strafeAmt;
+        moveY = Math.sin(angleToTgt) * forward + Math.sin(perpAngle) * strafeAmt;
         this.tryFireWeapon(u, bestTarget.x, bestTarget.y, true);
-      } else if (followLeader && dLeader > 115) {
+      } else if (followLeader && dLeader > 125) {
         const ang = Math.atan2(followLeader.y - u.y, followLeader.x - u.x);
         moveX = Math.cos(ang);
         moveY = Math.sin(ang);
@@ -4439,6 +5255,10 @@ class GameWorld {
       st.reactionTimer = Math.max(0, st.reactionTimer - dt);
       st.stuckTimer = 0;
 
+      if (u.isMutant && this.stepZombieLunge(u, spottedTarget, spottedDist, dt)) {
+        return;
+      }
+
       const angleToTgt = Math.atan2(spottedTarget.y - u.y, spottedTarget.x - u.x);
       if (u.isTank) {
         const diff = normalizeAngle(angleToTgt - u.angle);
@@ -4462,10 +5282,15 @@ class GameWorld {
       }
 
       const aiWepDef = WEAPONS[u.weapons[u.activeSlot].id];
-      const wepMaxRange = u.isTank ? 950 : (aiWepDef?.range || 750);
+      const wepMaxRange = u.isTank
+        ? 950
+        : u.isMutant
+          ? u.radius + 38
+          : aiWepDef?.range || 750;
       const outOfWepRange = spottedDist > wepMaxRange * 0.95;
 
       const preferDist = u.archConfig?.preferDist || 250;
+      const closeMargin = u.isMutant ? 8 : 75;
       const isDefensive =
         u.archetype === 'sniper' ||
         u.archetype === 'heavy' ||
@@ -4474,10 +5299,10 @@ class GameWorld {
 
       let forward = 0;
       if (outOfWepRange) {
-        forward = 0.95;
-        speedFactor = 1.06;
-      } else if (spottedDist > preferDist + 75) {
-        forward = isDefensive && distFromHome > 460 ? 0 : 0.85;
+        forward = 1.0;
+        speedFactor = 1.08;
+      } else if (spottedDist > preferDist + closeMargin) {
+        forward = isDefensive && distFromHome > 460 ? 0 : u.isMutant ? 1.0 : 0.85;
       } else if (spottedDist < preferDist - 55 && !u.isMutant) {
         forward = -0.7;
       }
@@ -4509,6 +5334,9 @@ class GameWorld {
         }
       }
     } else {
+      if (u.isMutant && this.stepZombieLunge(u, null, Infinity, dt)) {
+        return;
+      }
       if (st.alertState === 'combat') {
         // Lost direct sight: freeze lastKnownX/Y and investigate rather than wallhacking
         st.alertState = 'investigate';
@@ -4592,6 +5420,12 @@ class GameWorld {
         u.hullAngle += clamp(hDiff, -1.1 * dt, 1.1 * dt);
         u.vx = Math.cos(u.hullAngle) * spd;
         u.vy = Math.sin(u.hullAngle) * spd;
+      } else if (u.isCobraCar) {
+        const targetHull = Math.atan2(moveY, moveX);
+        const hDiff = normalizeAngle(targetHull - u.hullAngle);
+        u.hullAngle += clamp(hDiff, -5.5 * dt, 5.5 * dt);
+        u.vx = moveX * spd;
+        u.vy = moveY * spd;
       } else {
         u.hullAngle = Math.atan2(moveY, moveX);
         u.vx = moveX * spd;
@@ -4725,7 +5559,11 @@ class GameWorld {
       w.mag -= 1;
     }
 
-    const rateScale = isAi && u.archConfig ? u.archConfig.fireRateScale : 1;
+    const campRateBoost =
+      isAi && !u.isAlly && !u.isBotPlayer && this.mode === GAME_MODES.CAMPAIGN
+        ? this.mapDef.enemyFireRateScale || 1
+        : 1;
+    const rateScale = (isAi && u.archConfig ? u.archConfig.fireRateScale : 1) * campRateBoost;
     w.cooldown = 60 / (def.rpm * rateScale);
     u.shotsFired++;
 
@@ -4748,11 +5586,17 @@ class GameWorld {
     const totalSpread =
       def.spread + aiExtraSpread + (u.kickback / 100) * 0.14;
 
+    const isTankHe = def.projectileType === 'tank_he';
     const pellets = def.pellets || 1;
-    const baseDmg = u.isTank ? 95 : def.damage;
-    const falloffStart = u.isTank ? 900 : (def.falloffStart ?? def.range ?? 900);
-    const maxDist = u.isTank ? 950 : (def.range || 950);
-    const minDamageMult = u.isTank ? 1.0 : (def.minDamageMult ?? 1.0);
+    const baseDmg = isTankHe ? def.damage : u.isTank ? 78 : def.damage;
+    const falloffStart = isTankHe ? 960 : u.isTank ? 900 : (def.falloffStart ?? def.range ?? 900);
+    const aimDist = dist(muzzleX, muzzleY, aimX, aimY);
+    const maxDist = isTankHe
+      ? clamp(aimDist + 26, 115, def.range || 960)
+      : u.isTank
+        ? 950
+        : (def.range || 950);
+    const minDamageMult = isTankHe || u.isTank ? 1.0 : (def.minDamageMult ?? 1.0);
     const falloffPower = def.falloffPower ?? 1.0;
 
     for (let i = 0; i < pellets; i++) {
@@ -4780,7 +5624,9 @@ class GameWorld {
         minDamageMult,
         falloffPower,
         pierceDecay: 1.0,
-        blastRadius: u.isTank ? 125 : def.blastRadius || 0,
+        blastRadius: isTankHe ? def.blastRadius || 104 : u.isTank ? 104 : def.blastRadius || 0,
+        proximityRadius: isTankHe ? def.proximityRadius || 62 : 0,
+        armDist: isTankHe ? 68 : 0,
         pierceLeft: def.pierce || 0,
         hitIds: new Set(),
         maxDist,
@@ -4832,10 +5678,14 @@ class GameWorld {
       if (d <= slashRange + target.radius) {
         const angTo = Math.atan2(target.y - u.y, target.x - u.x);
         if (Math.abs(normalizeAngle(angTo - angle)) <= 1.25) {
+          if (target.dashTimer > 0) {
+            this.emitEvent({ type: 'dodge', unitId: target.id, x: target.x, y: target.y });
+            continue;
+          }
           const dmg = u.archConfig?.isMutant
             ? u.archetype === 'mutant_brute'
-              ? 44
-              : 24
+              ? 46
+              : 28
             : def.damage;
           u.shotsHit++;
           this.damageUnit(target, dmg, u.id, 'melee', target.x, target.y);
@@ -4908,8 +5758,11 @@ class GameWorld {
         if (owner ? !this.areHostile(owner, u) : u.team === p.team && p.team !== TEAMS.FFA) {
           continue;
         }
-        // Dashing soldiers have brief bullet graze evasion against regular bullets
-        if (u.dashTimer > 0 && p.type === 'bullet') continue;
+        // Dashing soldiers evade regular bullets & pellets with a tactical roll
+        if (u.dashTimer > 0 && (p.type === 'bullet' || p.type === 'pellet')) {
+          this.emitEvent({ type: 'dodge', unitId: u.id, x: u.x, y: u.y });
+          continue;
+        }
 
         const t = segmentIntersectsCircle(
           p.prevX,
@@ -4925,6 +5778,9 @@ class GameWorld {
           hitUnit = u;
         }
       }
+
+      const isExplosiveProj = p.type === 'rocket' || p.type === 'tank_he';
+      const blastKind = p.type === 'tank_he' ? 'he_airburst' : 'he';
 
       if (hitUnit) {
         const hx = p.prevX + (p.x - p.prevX) * bestUnitT;
@@ -4944,14 +5800,15 @@ class GameWorld {
         p.hitIds.add(hitUnit.id);
         if (owner) owner.shotsHit++;
 
-        if (p.type === 'rocket') {
+        if (isExplosiveProj) {
           this.triggerExplosion({
             x: hx,
             y: hy,
             radius: p.blastRadius || 155,
             damage: effectiveDamage,
             ownerId: p.ownerId,
-            kind: 'he',
+            kind: blastKind,
+            weaponId: p.weaponId,
           });
           this.projectiles.splice(i, 1);
           continue;
@@ -4992,14 +5849,16 @@ class GameWorld {
         );
         const effectiveDamage = p.baseDamage * falloffMult * (p.pierceDecay ?? 1);
 
-        if (p.type === 'rocket') {
+        if (isExplosiveProj) {
+          const spd = Math.hypot(p.vx, p.vy) || 1;
           this.triggerExplosion({
-            x: hx,
-            y: hy,
+            x: hx - (p.vx / spd) * 5,
+            y: hy - (p.vy / spd) * 5,
             radius: p.blastRadius || 155,
             damage: effectiveDamage,
             ownerId: p.ownerId,
-            kind: 'he',
+            kind: blastKind,
+            weaponId: p.weaponId,
           });
         } else {
           this.damageObstacle(
@@ -5014,6 +5873,39 @@ class GameWorld {
         continue;
       }
 
+      // In-flight Tank HE-VT Anti-Infantry Proximity Fuse
+      if (p.type === 'tank_he' && p.traveled >= (p.armDist || 68)) {
+        const proxR = p.proximityRadius || 62;
+        let proxTriggered = false;
+        for (const u of this.units.values()) {
+          if (!u.alive || u.id === p.ownerId) continue;
+          if (owner ? !this.areHostile(owner, u) : u.team === p.team && p.team !== TEAMS.FFA) {
+            continue;
+          }
+          const d = dist(p.x, p.y, u.x, u.y);
+          if (d > proxR) continue;
+          if (!this.hasLineOfSight(p.x, p.y, u.x, u.y)) continue;
+          const dot = (u.x - p.x) * p.vx + (u.y - p.y) * p.vy;
+          if (d <= 38 || dot <= 0) {
+            proxTriggered = true;
+            break;
+          }
+        }
+        if (proxTriggered) {
+          this.triggerExplosion({
+            x: p.x,
+            y: p.y,
+            radius: p.blastRadius || 104,
+            damage: p.baseDamage,
+            ownerId: p.ownerId,
+            kind: 'he_airburst',
+            weaponId: p.weaponId,
+          });
+          this.projectiles.splice(i, 1);
+          continue;
+        }
+      }
+
       if (
         p.traveled >= p.maxDist ||
         p.x < 0 ||
@@ -5021,14 +5913,15 @@ class GameWorld {
         p.y < 0 ||
         p.y > this.height
       ) {
-        if (p.type === 'rocket') {
+        if (isExplosiveProj) {
           this.triggerExplosion({
             x: clamp(p.x, 10, this.width - 10),
             y: clamp(p.y, 10, this.height - 10),
             radius: p.blastRadius || 140,
             damage: p.baseDamage,
             ownerId: p.ownerId,
-            kind: 'he',
+            kind: blastKind,
+            weaponId: p.weaponId,
           });
         }
         this.projectiles.splice(i, 1);
@@ -5166,7 +6059,7 @@ class GameWorld {
     }
   }
 
-  triggerExplosion({ x, y, radius, damage, ownerId, kind = 'he', stunSec = 0 }) {
+  triggerExplosion({ x, y, radius, damage, ownerId, kind = 'he', stunSec = 0, weaponId = null }) {
     const owner = this.units.get(ownerId);
 
     // Damage destructible obstacles (Cracked Walls, Sandbags, Crates)
@@ -5176,16 +6069,15 @@ class GameWorld {
       const cy = clamp(y, obs.y, obs.y + obs.h);
       const d = dist(x, y, cx, cy);
       if (d <= radius) {
-        const mult = kind === 'he' ? 2.2 : 0.9;
+        const mult = kind === 'he' ? 2.2 : kind === 'he_airburst' ? 1.6 : 0.9;
         this.damageObstacle(obs, damage * mult * (1 - d / (radius * 1.25)), cx, cy);
       }
     }
 
-    // Damage units in blast radius (shielded by intact solid walls!)
+    // Damage units in blast radius (shielded by intact solid walls; explosives hurt self & allies too!)
     for (const u of this.units.values()) {
       if (!u.alive) continue;
-      // Avoid friendly fire on allies (and avoid massive self-gibbing, cap self splash at 35%)
-      if (owner && !this.areHostile(owner, u) && u.id !== ownerId) continue;
+      if (weaponId === 'cobra_cannon' && owner && !this.areHostile(owner, u)) continue;
 
       const d = dist(x, y, u.x, u.y);
       if (d <= radius + u.radius) {
@@ -5203,7 +6095,15 @@ class GameWorld {
 
         const falloff = clamp(1 - d / (radius + u.radius + 25), 0.25, 1);
         let dealt = damage * falloff;
-        if (u.id === ownerId) dealt *= 0.32;
+        if (u.id === ownerId) {
+          dealt *= 0.55;
+        } else if (owner && !this.areHostile(owner, u)) {
+          dealt *= 0.65;
+        }
+        if (u.dashTimer > 0) {
+          dealt *= 0.4;
+          this.emitEvent({ type: 'dodge', unitId: u.id, x: u.x, y: u.y });
+        }
         if (kind === 'emp') {
           u.armor = Math.max(0, u.armor - 65 * falloff);
           if (u.id !== ownerId) {
@@ -5214,7 +6114,7 @@ class GameWorld {
       }
     }
 
-    this.emitEvent({ type: 'explosion', x, y, radius, kind });
+    this.emitEvent({ type: 'explosion', x, y, radius, kind, isMiniBlast: radius <= 75 });
     this.notifySound(x, y, 460, 250, owner?.team);
   }
 
@@ -5252,7 +6152,29 @@ class GameWorld {
   damageUnit(u, rawDamage, attackerId, cause, hx, hy, falloffMult = 1) {
     if (!u.alive || rawDamage <= 0) return;
 
-    let remaining = rawDamage;
+    let adjustedRaw = rawDamage;
+    if (this.mode === GAME_MODES.CAMPAIGN || this.mode === GAME_MODES.COOP_WAVE) {
+      const diffCfg = getDifficultyConfig(this.difficulty);
+      const attacker = attackerId ? this.units.get(attackerId) : null;
+      if (attacker && attacker.isHuman && this.areHostile(attacker, u)) {
+        adjustedRaw *= diffCfg.damageDealtMult;
+      }
+      if (u.isHuman) {
+        adjustedRaw *= diffCfg.damageTakenMult;
+      }
+    }
+
+    let effectiveRaw = adjustedRaw;
+    let ricochet = false;
+    if (u.isTank) {
+      const armorMult = getTankDamageMultiplier(cause);
+      effectiveRaw = Math.max(1, adjustedRaw * armorMult);
+      ricochet = armorMult <= 0.25;
+    } else if (u.isCobraCar && (cause === 'bullet' || cause === 'pellet')) {
+      effectiveRaw = Math.max(1, adjustedRaw * 0.5);
+    }
+
+    let remaining = effectiveRaw;
     // Armor absorbs 65% of incoming kinetic/blast damage!
     if (u.armor > 0 && cause !== 'fire') {
       const absorb = Math.min(u.armor, remaining * 0.65);
@@ -5268,9 +6190,11 @@ class GameWorld {
       cause,
       isTank: u.isTank,
       isMutant: u.isMutant,
+      isCobraCar: Boolean(u.isCobraCar),
+      ricochet,
       x: hx ?? u.x,
       y: hy ?? u.y,
-      damage: Math.max(1, Math.round(rawDamage)),
+      damage: Math.max(1, Math.round(effectiveRaw)),
       falloffMult: Math.round(falloffMult * 100) / 100,
     });
 
@@ -5326,7 +6250,7 @@ class GameWorld {
       u.respawnTimer = this.mode === GAME_MODES.CAMPAIGN ? 5.5 : 3.0;
 
       const attacker = attackerId ? this.units.get(attackerId) : null;
-      if (attacker && attacker.id !== u.id) {
+      if (attacker && attacker.id !== u.id && this.areHostile(attacker, u)) {
         attacker.kills++;
         const pts = u.archConfig?.score || 150;
         attacker.score += pts;
@@ -5364,11 +6288,38 @@ class GameWorld {
         cause,
         isTank: u.isTank,
         isMutant: u.isMutant,
+        isCobraCar: Boolean(u.isCobraCar),
         skin: u.skin,
         x: u.x,
         y: u.y,
         angle: u.angle,
       });
+
+      // Zombie Infection: humans/soldiers killed by Zombies turn into fresh Zombies!
+      if (attacker && attacker.isMutant && !u.isMutant && !u.isHuman && !u.isTank && !u.isCobraCar) {
+        const infected = this.spawnAiUnit('mutant_runner', u.x, u.y);
+        infected.name = '感染殭屍';
+        infected.stunTimer = 0.35;
+        infected.aiState.alertState = 'combat';
+        infected.aiState.alertTimer = 6.0;
+        infected.aiState.badgeType = '☣';
+        infected.aiState.badgeTimer = 2.0;
+
+        this.killFeed.unshift({
+          killer: '☣ 屍毒感染',
+          victim: `${u.name} 變成了殭屍！`,
+          cause: 'infection',
+          time: this.time,
+        });
+        if (this.killFeed.length > 5) this.killFeed.pop();
+
+        this.emitEvent({
+          type: 'zombieInfect',
+          x: u.x,
+          y: u.y,
+          victimName: u.name,
+        });
+      }
     }
   }
 
@@ -5563,6 +6514,7 @@ class GameWorld {
         isBotPlayer: u.isBotPlayer,
         isTank: u.isTank,
         isMutant: u.isMutant,
+        isCobraCar: Boolean(u.isCobraCar),
         alive: u.alive,
         respawnTimer: Math.round(u.respawnTimer * 10) / 10,
         hp: Math.ceil(u.hp),
@@ -5596,6 +6548,12 @@ class GameWorld {
         shotsHit: u.shotsHit,
         alertState: u.aiState?.alertState || 'idle',
         alertBadge: u.aiState?.badgeTimer > 0 ? u.aiState.badgeType : null,
+        lungeState:
+          u.aiState?.lungeWindup > 0
+            ? 'windup'
+            : u.aiState?.lungeTimer > 0
+              ? 'lunge'
+              : null,
       });
     }
 
@@ -5604,6 +6562,7 @@ class GameWorld {
       time: Math.round(this.time * 100) / 100,
       mapId: this.mapId,
       mode: this.mode,
+      difficulty: this.difficulty,
       wave: this.wave,
       sectorCleared: this.sectorCleared,
       missionCompleted: this.missionCompleted,
@@ -5615,6 +6574,7 @@ class GameWorld {
       projectiles: this.projectiles.map((p) => ({
         id: p.id,
         type: p.type,
+        weaponId: p.weaponId,
         x: Math.round(p.x),
         y: Math.round(p.y),
         prevX: Math.round(p.prevX),
@@ -5681,8 +6641,11 @@ const DEFAULT_SAVE = {
   armorStock: 0,
   equipEscorts: 0,
   equipHeavyArmor: false,
+  cobraReady: false,
   lastMissionId: 'compound_breach',
+  difficulty: DEFAULT_DIFFICULTY,
   clearedMissions: [],
+  clearedDifficulties: {},
   allGunsUnlocked: true,
   enableAllies: false,
   goreFx: true,
@@ -5713,9 +6676,23 @@ function sanitizeProfile(rawObj) {
     Math.min(2, merged.escortStock, Math.floor(Number(merged.equipEscorts) || 0))
   );
   merged.equipHeavyArmor = Boolean(merged.equipHeavyArmor && merged.armorStock > 0);
+  merged.cobraReady = Boolean(merged.cobraReady);
+  merged.difficulty = normalizeDifficulty(merged.difficulty);
   merged.clearedMissions = Array.isArray(merged.clearedMissions)
     ? [...merged.clearedMissions]
     : [];
+  const cleanDiffs = {};
+  if (rawObj?.clearedDifficulties && typeof rawObj.clearedDifficulties === 'object') {
+    for (const [mId, dId] of Object.entries(rawObj.clearedDifficulties)) {
+      if (DIFFICULTIES[dId]) {
+        cleanDiffs[mId] = dId;
+        if (!merged.clearedMissions.includes(mId)) {
+          merged.clearedMissions.push(mId);
+        }
+      }
+    }
+  }
+  merged.clearedDifficulties = cleanDiffs;
   return merged;
 }
 function loadProfile() {
@@ -5813,6 +6790,11 @@ class SoundEngine {
       this.playNoiseBurst(0.11, 650, 'bandpass', atten * 0.12);
       return;
     }
+    if (weaponId === 'tank_he') {
+      this.playToneSweep(135, 32, 0.34, 'sawtooth', atten * 0.36);
+      this.playNoiseBurst(0.32, 720, 'lowpass', atten * 0.36);
+      return;
+    }
     if (weaponId === 'rpg7' || weaponId === 'm79') {
       this.playToneSweep(240, 68, 0.22, 'sawtooth', atten * 0.24);
       this.playNoiseBurst(0.24, 900, 'lowpass', atten * 0.22);
@@ -5846,6 +6828,14 @@ class SoundEngine {
     this.playToneSweep(620, 180, 0.09, 'sine', atten * 0.15);
   }
 
+  playZombieLunge(x, y, lx, ly) {
+    if (!this.enabled || !this.ctx || !this.noiseBuffer) return;
+    const atten = this.calcAttenuation(x, y, lx, ly);
+    if (atten <= 0.03) return;
+    this.playToneSweep(180, 440, 0.14, 'sawtooth', atten * 0.18);
+    this.playNoiseBurst(0.14, 1600, 'bandpass', atten * 0.16);
+  }
+
   playTeslaZap(vol = 0.25) {
     if (!this.enabled || !this.ctx) return;
     const now = this.ctx.currentTime;
@@ -5868,6 +6858,12 @@ class SoundEngine {
     if (kind === 'emp') {
       this.playToneSweep(880, 90, 0.38, 'sine', atten * 0.32);
       this.playNoiseBurst(0.28, 1800, 'bandpass', atten * 0.25);
+      return;
+    }
+    if (kind === 'he_airburst') {
+      this.playNoiseBurst(0.14, 2400, 'bandpass', atten * 0.38);
+      this.playToneSweep(135, 28, 0.48, 'sine', atten * 0.44);
+      this.playNoiseBurst(0.5, 760, 'lowpass', atten * 0.42);
       return;
     }
     this.playToneSweep(115, 26, 0.48, 'sine', atten * 0.42);
@@ -5978,17 +6974,20 @@ class LocalTransport {
   constructor({
     mapId = 'compound_breach',
     mode = GAME_MODES.CAMPAIGN,
+    difficulty = DEFAULT_DIFFICULTY,
     playerName = 'Aeolus_01',
     loadout,
     enableAllies = false,
     botCount = 5,
     startArmor = 100,
     escortCount = 0,
+    spawnCobra = false,
   }) {
     this.isMultiplayer = false;
     this.world = new GameWorld({
       mapId,
       mode,
+      difficulty: normalizeDifficulty(difficulty),
       enableAllies,
       botCount,
     });
@@ -6001,6 +7000,9 @@ class LocalTransport {
     });
     if (mode === GAME_MODES.CAMPAIGN || mode === GAME_MODES.COOP_WAVE) {
       this.world.spawnPlayerEscorts(player, escortCount);
+      if (spawnCobra) {
+        this.world.spawnCobraCar(player);
+      }
     }
     this.localPlayerId = player.id;
     this.accum = 0;
@@ -6049,10 +7051,12 @@ class WebSocketTransport {
     roomId = 'room-1',
     mode = GAME_MODES.CAMPAIGN,
     mapId = 'compound_breach',
+    difficulty = DEFAULT_DIFFICULTY,
     playerName = 'Aeolus_01',
     loadout,
     startArmor = 100,
     escortCount = 0,
+    spawnCobra = false,
     onReady,
     onError,
   }) {
@@ -6060,6 +7064,7 @@ class WebSocketTransport {
     this.wsUrl = normalizeWsUrl(wsUrl);
     this.localPlayerId = null;
     this.mapId = mapId;
+    this.difficulty = normalizeDifficulty(difficulty);
     this.mapDef = MAPS[mapId] || MAPS.pvp_crossfire;
     this.connected = false;
     this.welcomed = false;
@@ -6108,10 +7113,12 @@ class WebSocketTransport {
           roomId,
           mode,
           mapId,
+          difficulty: this.difficulty,
           playerName,
           loadout,
           startArmor,
           escortCount,
+          spawnCobra,
         })
       );
     });
@@ -6243,9 +7250,26 @@ class WebSocketTransport {
     }
   }
 
-  resetRoom({ mapId, mode, startArmor = 100, escortCount = 0 }) {
+  resetRoom({
+    mapId,
+    mode,
+    difficulty = DEFAULT_DIFFICULTY,
+    startArmor = 100,
+    escortCount = 0,
+    spawnCobra = false,
+  }) {
     if (this.connected && this.ws?.readyState === WebSocket.OPEN) {
-      this.ws.send(JSON.stringify({ type: 'resetRoom', mapId, mode, startArmor, escortCount }));
+      this.ws.send(
+        JSON.stringify({
+          type: 'resetRoom',
+          mapId,
+          mode,
+          difficulty: normalizeDifficulty(difficulty),
+          startArmor,
+          escortCount,
+          spawnCobra,
+        })
+      );
       return true;
     }
     return false;
@@ -6282,6 +7306,7 @@ class BattlefieldRenderer {
     this.smokePuffs = [];
     this.lightningBolts = [];
     this.slashArcs = [];
+    this.shockwaves = [];
     this.floatingTexts = [];
     this.muzzleFlashes = [];
 
@@ -6299,7 +7324,7 @@ class BattlefieldRenderer {
 
   initMap(mapDef) {
     this.mapDef = mapDef;
-    this.groundDpr = clamp(window.devicePixelRatio || 1, 1, 2);
+    this.groundDpr = clamp(window.devicePixelRatio || 1, 1, mapDef.width > 2000 ? 1.5 : 2);
     this.groundCanvas.width = Math.round(mapDef.width * this.groundDpr);
     this.groundCanvas.height = Math.round(mapDef.height * this.groundDpr);
     this.groundCtx.setTransform(this.groundDpr, 0, 0, this.groundDpr, 0, 0);
@@ -6307,6 +7332,7 @@ class BattlefieldRenderer {
     this.smokePuffs = [];
     this.lightningBolts = [];
     this.slashArcs = [];
+    this.shockwaves = [];
     this.floatingTexts = [];
     this.muzzleFlashes = [];
     this.shakeMag = 0;
@@ -6643,6 +7669,19 @@ class BattlefieldRenderer {
       return;
     }
 
+    if (evt.isCobraCar) {
+      g.rotate(evt.angle || 0);
+      g.fillStyle = '#1e3a8a';
+      g.strokeStyle = '#0f172a';
+      g.lineWidth = 2.5;
+      g.beginPath();
+      g.roundRect(-24, -13, 48, 26, 7);
+      g.fill();
+      g.stroke();
+      g.restore();
+      return;
+    }
+
     if (this.goreFx) {
       // Comic SAR feather/berry KO puff + dropped tactical backpack
       const puffs = evt.cause === 'explosion' ? 10 : 6;
@@ -6658,7 +7697,7 @@ class BattlefieldRenderer {
         g.fill();
       }
       g.rotate(evt.angle || 0);
-      g.fillStyle = evt.isMutant ? '#a21caf' : '#f59e0b';
+      g.fillStyle = evt.isMutant ? '#65a30d' : '#f59e0b';
       g.strokeStyle = '#16202c';
       g.lineWidth = 2;
       g.beginPath();
@@ -6704,7 +7743,12 @@ class BattlefieldRenderer {
     for (const evt of events) {
       if (evt.type === 'shot') {
         sound.playShot(evt.weaponId, evt.x, evt.y, listenerX, listenerY);
-        if (evt.weaponId !== 'tesla' && evt.weaponId !== 'flamer' && evt.weaponId !== 'rpg7') {
+        if (
+          evt.weaponId !== 'tesla' &&
+          evt.weaponId !== 'flamer' &&
+          evt.weaponId !== 'rpg7' &&
+          evt.weaponId !== 'tank_he'
+        ) {
           this.stampCasing(evt.x, evt.y, evt.angle);
         }
         this.muzzleFlashes.push({
@@ -6723,20 +7767,22 @@ class BattlefieldRenderer {
           y: evt.y,
           angle: evt.angle,
           range: evt.range,
-          color: evt.isMutant ? '#ef4444' : '#e2e8f0',
+          color: evt.isMutant ? '#84cc16' : '#e2e8f0',
           life: 0.14,
           maxLife: 0.14,
         });
       } else if (evt.type === 'hit') {
         const sparkColor =
-          evt.isTank
-            ? '#fbbf24'
-            : this.goreFx
-              ? '#f472b6'
-              : '#38bdf8';
-        for (let i = 0; i < 5; i++) {
+          evt.ricochet
+            ? '#f8fafc'
+            : evt.isTank
+              ? '#fbbf24'
+              : this.goreFx
+                ? '#f472b6'
+                : '#38bdf8';
+        for (let i = 0; i < (evt.ricochet ? 7 : 5); i++) {
           const a = Math.random() * Math.PI * 2;
-          const sp = 55 + Math.random() * 130;
+          const sp = 55 + Math.random() * 140;
           this.particles.push({
             x: evt.x,
             y: evt.y,
@@ -6750,15 +7796,24 @@ class BattlefieldRenderer {
         }
         if (Math.hypot(evt.x - listenerX, evt.y - listenerY) < 780) {
           const fm = evt.falloffMult ?? 1;
-          const dmgColor =
-            fm >= 0.85 ? '#fef08a' : fm >= 0.5 ? '#f8fafc' : '#94a3b8';
+          let dmgColor = fm >= 0.85 ? '#fef08a' : fm >= 0.5 ? '#f8fafc' : '#94a3b8';
+          let fontSize = fm >= 0.85 ? 14 : fm >= 0.5 ? 12 : 11;
+          let dmgText = `-${evt.damage}`;
+          if (evt.ricochet) {
+            dmgColor = '#cbd5e1';
+            fontSize = 11;
+            dmgText = `🛡 -${evt.damage}`;
+          } else if (evt.isTank) {
+            dmgColor = '#fb923c';
+            fontSize = 15;
+          }
           if (this.floatingTexts.length > 42) this.floatingTexts.shift();
           this.floatingTexts.push({
             x: evt.x + (Math.random() - 0.5) * 14,
             y: evt.y - 16,
-            text: `-${evt.damage}`,
+            text: dmgText,
             color: dmgColor,
-            fontSize: fm >= 0.85 ? 14 : fm >= 0.5 ? 12 : 11,
+            fontSize,
             life: 0.65,
             maxLife: 0.65,
           });
@@ -6783,33 +7838,48 @@ class BattlefieldRenderer {
       } else if (evt.type === 'explosion') {
         sound.playExplosion(evt.kind, evt.x, evt.y, listenerX, listenerY);
         this.stampScorch(evt.x, evt.y, evt.radius, evt.kind);
+        const mini = Boolean(evt.isMiniBlast || evt.radius <= 75);
+        const isAirburst = evt.kind === 'he_airburst';
+        if (isAirburst) {
+          this.shockwaves.push({
+            x: evt.x,
+            y: evt.y,
+            r: 18,
+            maxR: evt.radius || 185,
+            life: 0.32,
+            maxLife: 0.32,
+            color: '#fb923c',
+          });
+        }
         const distToCam = Math.hypot(evt.x - listenerX, evt.y - listenerY);
         if (distToCam < 900) {
-          this.shakeMag = Math.max(this.shakeMag, (1 - distToCam / 900) * 16);
+          this.shakeMag = Math.max(this.shakeMag, (1 - distToCam / 900) * (mini ? 4 : isAirburst ? 19 : 16));
         }
         const fireColor = evt.kind === 'emp' ? '#38bdf8' : '#fb923c';
-        for (let i = 0; i < 24; i++) {
+        const sparkCount = mini ? 10 : isAirburst ? 30 : 24;
+        for (let i = 0; i < sparkCount; i++) {
           const a = Math.random() * Math.PI * 2;
-          const sp = 80 + Math.random() * 260;
+          const sp = (mini ? 60 : 80) + Math.random() * (mini ? 150 : 260);
           this.particles.push({
             x: evt.x,
             y: evt.y,
             vx: Math.cos(a) * sp,
             vy: Math.sin(a) * sp,
-            size: 5 + Math.random() * 8,
+            size: (mini ? 3.5 : 5) + Math.random() * (mini ? 4 : 8),
             color: i % 3 === 0 ? '#fef08a' : fireColor,
-            life: 0.35 + Math.random() * 0.25,
-            maxLife: 0.6,
+            life: 0.25 + Math.random() * 0.2,
+            maxLife: 0.5,
           });
         }
-        for (let i = 0; i < 5; i++) {
+        const smokeCount = mini ? 1 : 5;
+        for (let i = 0; i < smokeCount; i++) {
           this.smokePuffs.push({
-            x: evt.x + (Math.random() - 0.5) * 40,
-            y: evt.y + (Math.random() - 0.5) * 40,
+            x: evt.x + (Math.random() - 0.5) * (mini ? 18 : 40),
+            y: evt.y + (Math.random() - 0.5) * (mini ? 18 : 40),
             vx: (Math.random() - 0.5) * 22,
             vy: -10 - Math.random() * 18,
-            r: 22 + Math.random() * 24,
-            life: 1.8 + Math.random() * 1.1,
+            r: (mini ? 12 : 22) + Math.random() * (mini ? 10 : 24),
+            life: (mini ? 0.9 : 1.8) + Math.random() * 0.8,
             maxLife: 2.9,
           });
         }
@@ -6822,6 +7892,60 @@ class BattlefieldRenderer {
         });
       } else if (evt.type === 'obstacleDestroyed') {
         this.stampRubble(evt);
+      } else if (evt.type === 'zombieInfect') {
+        for (let i = 0; i < 14; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 45 + Math.random() * 145;
+          this.particles.push({
+            x: evt.x,
+            y: evt.y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            size: 3 + Math.random() * 3.5,
+            color: i % 2 === 0 ? '#a3e635' : '#4ade80',
+            life: 0.35 + Math.random() * 0.2,
+            maxLife: 0.55,
+          });
+        }
+        if (Math.hypot(evt.x - listenerX, evt.y - listenerY) < 900) {
+          this.floatingTexts.push({
+            x: evt.x,
+            y: evt.y - 20,
+            text: '☣ 屍變！',
+            color: '#a3e635',
+            fontSize: 15,
+            life: 1.25,
+            maxLife: 1.25,
+          });
+        }
+      } else if (evt.type === 'zombieLunge') {
+        sound.playZombieLunge(evt.x, evt.y, listenerX, listenerY);
+        for (let i = 0; i < 6; i++) {
+          const backAng = evt.angle + Math.PI + (Math.random() - 0.5) * 0.9;
+          const sp = 55 + Math.random() * 95;
+          this.particles.push({
+            x: evt.x,
+            y: evt.y,
+            vx: Math.cos(backAng) * sp,
+            vy: Math.sin(backAng) * sp,
+            size: 3 + Math.random() * 2.5,
+            color: '#84cc16',
+            life: 0.22 + Math.random() * 0.12,
+            maxLife: 0.34,
+          });
+        }
+      } else if (evt.type === 'dodge') {
+        if (Math.hypot(evt.x - listenerX, evt.y - listenerY) < 820 && this.floatingTexts.length < 36) {
+          this.floatingTexts.push({
+            x: evt.x + (Math.random() - 0.5) * 16,
+            y: evt.y - 22,
+            text: '⚡ 閃避！',
+            color: '#38bdf8',
+            fontSize: 13,
+            life: 0.55,
+            maxLife: 0.55,
+          });
+        }
       } else if (evt.type === 'pickup') {
         if (Math.hypot(evt.x - listenerX, evt.y - listenerY) < 120) {
           sound.playPickup(evt.pickupType);
@@ -6917,6 +8041,12 @@ class BattlefieldRenderer {
       if (this.slashArcs[i].life <= 0) this.slashArcs.splice(i, 1);
     }
 
+    for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+      const sw = this.shockwaves[i];
+      sw.life -= dt;
+      if (sw.life <= 0) this.shockwaves.splice(i, 1);
+    }
+
     for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
       const ft = this.floatingTexts[i];
       ft.y -= 28 * dt;
@@ -6982,12 +8112,14 @@ class BattlefieldRenderer {
       this.drawObstacle(ctx, staticObs, stateObs, snapshot.time);
     }
 
-    // 6. Living Units (Soldiers, Mutants, Battle Tanks)
+    // 6. Living Units (Soldiers, Mutants, Cobra Car, Battle Tanks)
     const localUnit = snapshot.units.find((u) => u.id === localPlayerId);
     for (const u of snapshot.units) {
       if (!u.alive) continue;
       if (u.isTank) {
         this.drawBattleTank(ctx, u);
+      } else if (u.isCobraCar) {
+        this.drawCobraCar(ctx, u);
       } else {
         this.drawSoldier(ctx, u, u.id === localPlayerId);
       }
@@ -7437,6 +8569,62 @@ class BattlefieldRenderer {
       ctx.stroke();
     }
 
+    // Tactical Roll Trail (Space Dash)
+    if (u.dashTimer > 0) {
+      ctx.save();
+      ctx.rotate(u.hullAngle || u.angle);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+      ctx.beginPath();
+      ctx.arc(-14, 0, u.radius * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.72)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, u.radius + 5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Zombie Lunge Telegraph Lane (windup) or Pounce Streaks (lunge)
+    if (u.lungeState === 'windup') {
+      const pulse = 0.55 + Math.sin(performance.now() * 0.025) * 0.35;
+      ctx.save();
+      ctx.rotate(u.angle);
+      ctx.strokeStyle = `rgba(163, 230, 53, ${pulse})`;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(u.radius + 4, 0);
+      ctx.lineTo(125, 0);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = `rgba(239, 68, 68, ${pulse})`;
+      ctx.beginPath();
+      ctx.moveTo(135, 0);
+      ctx.lineTo(120, -7);
+      ctx.lineTo(120, 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = `rgba(239, 68, 68, ${pulse})`;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, u.radius + 6, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    } else if (u.lungeState === 'lunge') {
+      ctx.save();
+      ctx.rotate(u.angle);
+      ctx.strokeStyle = 'rgba(163, 230, 53, 0.78)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-u.radius - 2, -6);
+      ctx.lineTo(-u.radius - 22, -6);
+      ctx.moveTo(-u.radius - 2, 6);
+      ctx.lineTo(-u.radius - 22, 6);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // Drop Shadow
     ctx.fillStyle = 'rgba(15, 23, 42, 0.3)';
     ctx.beginPath();
@@ -7447,45 +8635,49 @@ class BattlefieldRenderer {
     ctx.rotate(u.angle);
 
     if (u.isMutant) {
-      // Cute-Feral Bio-Critter (SAR ink outline + glowing berry fur!)
+      // Undead Zombie (pale toxic-green skin, tattered dark lab/tactical suit, grabbing arms)
       const isBrute = u.skin === 'mutant_brute';
-      ctx.fillStyle = isBrute ? '#a21caf' : '#db2777';
+      const skinCol = isBrute ? '#3f6212' : '#65a30d';
+      const headCol = isBrute ? '#65a30d' : '#a3e635';
+      const suitCol = isBrute ? '#1e293b' : '#334155';
       ctx.strokeStyle = '#16202c';
-      ctx.lineWidth = 2.5;
-      // Spiky ears
+      ctx.lineWidth = 2.4;
+
+      // Outstretched grabbing zombie arms + pale claws
+      ctx.fillStyle = skinCol;
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.roundRect(2, side * (u.radius * 0.52) - 3.5, u.radius + 5, 7, 3.5);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Tattered zombie shoulders/torso
+      ctx.fillStyle = suitCol;
       ctx.beginPath();
-      ctx.moveTo(-4, -u.radius * 0.5);
-      ctx.lineTo(-11, -u.radius - 6);
-      ctx.lineTo(4, -u.radius * 0.6);
-      ctx.moveTo(-4, u.radius * 0.5);
-      ctx.lineTo(-11, u.radius + 6);
-      ctx.lineTo(4, u.radius * 0.6);
+      ctx.ellipse(-2, 0, u.radius * 0.72, u.radius * 0.96, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      // Claws
+
+      // Zombie Head
+      ctx.fillStyle = headCol;
       ctx.beginPath();
-      ctx.moveTo(4, -u.radius * 0.8);
-      ctx.lineTo(u.radius + 11, -8);
-      ctx.lineTo(4, -3);
-      ctx.moveTo(4, u.radius * 0.8);
-      ctx.lineTo(u.radius + 11, 8);
-      ctx.lineTo(4, 3);
-      ctx.stroke();
-      // Body + Head
-      ctx.beginPath();
-      ctx.ellipse(0, 0, u.radius * 0.8, u.radius * 1.02, 0, 0, Math.PI * 2);
+      ctx.arc(2, 0, u.radius * 0.62, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#f5d0fe';
+
+      // Stitched / scarred brow detail + glowing eyes
+      ctx.strokeStyle = '#365314';
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.arc(2, 0, u.radius * 0.56, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(-3, -4);
+      ctx.lineTo(1, 3);
       ctx.stroke();
-      // Glowing Eyes
-      ctx.fillStyle = '#fef08a';
+
+      ctx.fillStyle = isBrute ? '#ef4444' : '#fef08a';
       ctx.beginPath();
-      ctx.arc(7, -4, 2.3, 0, Math.PI * 2);
-      ctx.arc(7, 4, 2.3, 0, Math.PI * 2);
+      ctx.arc(6.5, -4, isBrute ? 2.6 : 2.1, 0, Math.PI * 2);
+      ctx.arc(6.5, 4, isBrute ? 2.6 : 2.1, 0, Math.PI * 2);
       ctx.fill();
     } else {
       const critters = {
@@ -7594,11 +8786,12 @@ class BattlefieldRenderer {
       ctx.stroke();
     }
 
-    // Overhead Alert Badge ('!' or '?')
+    // Overhead Alert Badge ('!', '?' or '☣')
     if (u.alertBadge) {
       const isCombat = u.alertBadge === '!';
+      const isInfect = u.alertBadge === '☣';
       const by = -u.radius - 22;
-      ctx.fillStyle = isCombat ? '#ef4444' : '#fbbf24';
+      ctx.fillStyle = isCombat ? '#ef4444' : isInfect ? '#22c55e' : '#fbbf24';
       ctx.strokeStyle = '#16202c';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -7795,6 +8988,121 @@ class BattlefieldRenderer {
     ctx.restore();
   }
 
+  drawCobraCar(ctx, u) {
+    ctx.save();
+    ctx.translate(u.x, u.y);
+
+    // Classic Blue & White Striped Shelby Cobra AC 427 Body
+    ctx.save();
+    ctx.rotate(u.hullAngle);
+
+    // Ground drop shadow
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
+    ctx.beginPath();
+    ctx.roundRect(-27, -14, 56, 30, 9);
+    ctx.fill();
+
+    // 4 Rubber Tires
+    ctx.fillStyle = '#0f172a';
+    for (const wx of [-17, 11]) {
+      ctx.fillRect(wx, -16, 10, 4);
+      ctx.fillRect(wx, 12, 10, 4);
+    }
+
+    // Chrome Side Exhaust Pipes
+    ctx.fillStyle = '#cbd5e1';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.2;
+    ctx.fillRect(-13, -15, 19, 2.5);
+    ctx.fillRect(-13, 12.5, 19, 2.5);
+
+    // Glossy Royal Blue Roadster Chassis
+    ctx.fillStyle = '#1d4ed8';
+    ctx.strokeStyle = '#16202c';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.roundRect(-26, -13, 52, 26, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Twin White Racing Stripes
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(-25, -4.5, 50, 3.2);
+    ctx.fillRect(-25, 1.3, 50, 3.2);
+
+    // Hood Air Scoop
+    ctx.fillStyle = '#1e3a8a';
+    ctx.fillRect(7, -3.5, 9, 7);
+
+    // Curved Cyan Windshield
+    ctx.fillStyle = '#38bdf8';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(1, -10, 4, 20);
+    ctx.strokeRect(1, -10, 4, 20);
+
+    // Open Roadster Cockpit + Driver
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.roundRect(-14, -9, 14, 18, 4);
+    ctx.fill();
+    ctx.fillStyle = '#f8fafc';
+    ctx.strokeStyle = '#16202c';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(-8, -3, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Headlights & Taillights
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(23, -10, 2.5, 4);
+    ctx.fillRect(23, 6, 2.5, 4);
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(-26, -10, 2, 4);
+    ctx.fillRect(-26, 6, 2, 4);
+    ctx.restore();
+
+    // Hood-Mounted Twin Autocannon Turret (aims at target)
+    ctx.save();
+    ctx.rotate(u.angle);
+    ctx.fillStyle = '#334155';
+    ctx.strokeStyle = '#16202c';
+    ctx.lineWidth = 1.6;
+    ctx.fillRect(6, -5.5, 22, 3.5);
+    ctx.strokeRect(6, -5.5, 22, 3.5);
+    ctx.fillRect(6, 2, 22, 3.5);
+    ctx.strokeRect(6, 2, 22, 3.5);
+    ctx.fillStyle = '#0ea5e9';
+    ctx.beginPath();
+    ctx.arc(4, 0, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Overhead Health + Armor Bar + Nameplate
+    const bw = 46;
+    const by = -u.radius - 11;
+    ctx.fillStyle = '#16202c';
+    ctx.fillRect(-bw / 2 - 1, by - 1, bw + 2, 6.5);
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(-bw / 2, by, bw * clamp(u.hp / u.maxHp, 0, 1), 4.5);
+    if (u.armor > 0) {
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(-bw / 2, by - 3.5, bw * clamp(u.armor / u.maxArmor, 0, 1), 2.5);
+    }
+
+    ctx.font = '900 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = '#16202c';
+    ctx.strokeText('🏎️ 眼鏡蛇跑車', 0, by - 5);
+    ctx.fillStyle = '#93c5fd';
+    ctx.fillText('🏎️ 眼鏡蛇跑車', 0, by - 5);
+
+    ctx.restore();
+  }
+
   drawProjectiles(ctx, projectiles) {
     for (const p of projectiles) {
       ctx.save();
@@ -7804,6 +9112,45 @@ class BattlefieldRenderer {
         ctx.shadowBlur = 10;
         ctx.beginPath();
         ctx.arc(p.x, p.y, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.weaponId === 'cobra_cannon') {
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.fillStyle = '#38bdf8';
+        ctx.shadowColor = '#0284c7';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.roundRect(-8, -2.8, 16, 5.6, 2.8);
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(-2, -1.5, 8, 3);
+      } else if (p.type === 'tank_he') {
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        // Subtle pulsing proximity-fuse sensor ring
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // Propellant flare + 120mm HE shell + red VT nose cone
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.arc(-10, 0, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#d97706';
+        ctx.strokeStyle = '#16202c';
+        ctx.lineWidth = 1.6;
+        ctx.fillRect(-7, -3.5, 13, 7);
+        ctx.strokeRect(-7, -3.5, 13, 7);
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(6, -3.5);
+        ctx.lineTo(13, 0);
+        ctx.lineTo(6, 3.5);
+        ctx.closePath();
         ctx.fill();
       } else if (p.type === 'rocket') {
         ctx.translate(p.x, p.y);
@@ -7916,6 +9263,20 @@ class BattlefieldRenderer {
       ctx.lineWidth = 6;
       ctx.beginPath();
       ctx.arc(sl.x, sl.y, sl.range * 0.78, sl.angle - 0.95, sl.angle + 0.95);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // HE-VT Airburst Shockwave Rings
+    for (const sw of this.shockwaves) {
+      const progress = 1 - clamp(sw.life / sw.maxLife, 0, 1);
+      const curR = sw.r + (sw.maxR - sw.r) * progress;
+      ctx.save();
+      ctx.globalAlpha = (1 - progress) * 0.85;
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = 5 * (1 - progress * 0.65);
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, curR, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
@@ -8396,9 +9757,13 @@ class GameUI {
     this.missionTabs = document.getElementById('mission-tabs');
     this.playerNameInput = document.getElementById('player-name-input');
     this.dossierTitle = document.getElementById('dossier-title');
+    this.dossierClearBadge = document.getElementById('dossier-clear-badge');
     this.dossierRank = document.getElementById('dossier-rank');
     this.dossierStory = document.getElementById('dossier-story');
     this.dossierTip = document.getElementById('dossier-tip');
+    this.difficultyBar = document.getElementById('difficulty-bar');
+    this.difficultyPills = Array.from(document.querySelectorAll('.diff-pill'));
+    this.difficultyEffectNote = document.getElementById('difficulty-effect-note');
     this.wepDescBanner = document.getElementById('wep-desc-banner');
 
     this.mpConfigPanel = document.getElementById('mp-config-panel');
@@ -8431,6 +9796,10 @@ class GameUI {
     this.btnEscortPlus = document.getElementById('btn-escort-plus');
     this.btnToggleArmorEquip = document.getElementById('btn-toggle-armor-equip');
     this.btnCloseShop = document.getElementById('btn-close-shop');
+    this.shopCipherInput = document.getElementById('shop-cipher-input');
+    this.btnRedeemCipher = document.getElementById('btn-redeem-cipher');
+    this.shopCipherMsg = document.getElementById('shop-cipher-msg');
+    this.shopCobraBadge = document.getElementById('shop-cobra-badge');
 
     if (this.mpMapSelect) {
       this.mpMapSelect.innerHTML = '';
@@ -8451,6 +9820,7 @@ class GameUI {
     this.hudArmorNum = document.getElementById('hud-armor-num');
     this.hudArmorBar = document.getElementById('hud-armor-bar');
     this.hudKickback = document.getElementById('hud-kickback-val');
+    this.hudDashVal = document.getElementById('hud-dash-val');
     this.hudWepMode = document.getElementById('hud-wep-mode');
     this.hudWepName = document.getElementById('hud-wep-name');
     this.hudMag = document.getElementById('hud-mag');
@@ -8462,8 +9832,10 @@ class GameUI {
     this.controlsModal = document.getElementById('controls-modal');
     this.resultModal = document.getElementById('result-modal');
     this.resultTitle = document.getElementById('result-title');
+    this.resultMedalBanner = document.getElementById('result-medal-banner');
     this.resultSub = document.getElementById('result-sub');
     this.resultStats = document.getElementById('result-stats');
+    this.resultTip = document.getElementById('result-tip');
     this.btnResultNext = document.getElementById('btn-result-next');
 
     // Default WebSocket URL when running over http(s)
@@ -8546,6 +9918,14 @@ class GameUI {
       });
     }
 
+    for (const pill of this.difficultyPills) {
+      pill.addEventListener('click', () => {
+        this.profile.difficulty = normalizeDifficulty(pill.dataset.difficulty);
+        this.onSaveProfile(this.profile);
+        this.renderDifficultySelector();
+      });
+    }
+
     for (const slot of [1, 2, 3, 4]) {
       document.getElementById(`prev-slot-${slot}`).addEventListener('click', () => {
         this.cycleWeapon(slot, -1);
@@ -8582,6 +9962,13 @@ class GameUI {
     this.btnEscortMinus?.addEventListener('click', () => this.adjustEquippedEscorts(-1));
     this.btnEscortPlus?.addEventListener('click', () => this.adjustEquippedEscorts(1));
     this.btnToggleArmorEquip?.addEventListener('click', () => this.toggleEquippedArmor());
+    this.btnRedeemCipher?.addEventListener('click', () => this.redeemCipher());
+    this.shopCipherInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        this.redeemCipher();
+      }
+    });
 
     document.getElementById('btn-hud-menu').addEventListener('click', () => {
       this.resultModal.classList.add('hidden');
@@ -8683,8 +10070,35 @@ class GameUI {
   }
 
   openShopModal() {
+    if (this.shopCipherMsg) {
+      this.shopCipherMsg.classList.remove('ok', 'err');
+      this.shopCipherMsg.textContent = this.profile.cobraReady
+        ? '✅ 眼鏡蛇跑車已就緒，下次進入戰役／合作關卡將隨隊登場！'
+        : '輸入秘密軍方電報代碼，即可於下場戰役／合作關卡空投特別支援載具！';
+      if (this.profile.cobraReady) this.shopCipherMsg.classList.add('ok');
+    }
     this.renderShopUi();
     this.shopModal?.classList.remove('hidden');
+  }
+
+  redeemCipher() {
+    if (!this.shopCipherInput || !this.shopCipherMsg) return;
+    const code = this.shopCipherInput.value.trim().toLowerCase().replace(/\s+/g, ' ');
+    this.shopCipherMsg.classList.remove('ok', 'err');
+
+    if (code === 'how do you turn this on') {
+      this.profile.cobraReady = true;
+      this.onSaveProfile(this.profile);
+      this.shopCipherInput.value = '';
+      this.shopCipherMsg.textContent =
+        '✅ 密文解碼成功！下場出擊將自動空投「🏎️ 眼鏡蛇跑車」隊友支援！';
+      this.shopCipherMsg.classList.add('ok');
+      this.renderShopUi();
+      return;
+    }
+
+    this.shopCipherMsg.textContent = '❌ 無效的電報密文，軍方無法辨識該組代碼。';
+    this.shopCipherMsg.classList.add('err');
   }
 
   buyShopItem(itemKey) {
@@ -8755,20 +10169,56 @@ class GameUI {
       this.btnToggleArmorEquip.classList.toggle('active', equipArmor);
     }
 
+    const cobraActive = Boolean(this.profile.cobraReady);
+    if (this.shopCobraBadge) {
+      this.shopCobraBadge.classList.toggle('hidden', !cobraActive);
+    }
+
     if (this.launchPerksBar) {
       const armorSummary = equipArmor ? '重型護甲 200 已就緒' : `重型護甲 未啟用 (庫存 ${armorStock})`;
       const escortSummary = equipEscorts > 0 ? `戰術護衛 ${equipEscorts} 名隨行` : `戰術護衛 0 名 (庫存 ${escortStock})`;
-      this.launchPerksBar.textContent = `🏪 軍需整備：${armorSummary} ｜ ${escortSummary}（點此兌換）`;
-      this.launchPerksBar.classList.toggle('has-perks', equipArmor || equipEscorts > 0);
+      const cobraSummary = cobraActive ? ' ｜ 🏎️ 眼鏡蛇跑車待命' : '';
+      this.launchPerksBar.textContent = `🏪 軍需整備：${armorSummary} ｜ ${escortSummary}${cobraSummary}（點此兌換）`;
+      this.launchPerksBar.classList.toggle('has-perks', equipArmor || equipEscorts > 0 || cobraActive);
     }
   }
 
   renderAllMenu() {
     this.renderCampaignNav();
     this.renderMissionTabsAndDossier();
+    this.renderDifficultySelector();
     this.renderEquipmentBays();
     this.renderOptionsLeds();
     this.renderShopUi();
+  }
+
+  getMissionClearInfo(mapId) {
+    const diffId = this.profile.clearedDifficulties?.[mapId];
+    if (diffId && DIFFICULTIES[diffId]) {
+      return { cleared: true, hasMedal: true, config: DIFFICULTIES[diffId] };
+    }
+    if (this.profile.clearedMissions?.includes(mapId)) {
+      return { cleared: true, hasMedal: false, config: null };
+    }
+    return { cleared: false, hasMedal: false, config: null };
+  }
+
+  renderDifficultySelector() {
+    if (!this.difficultyBar) return;
+    const isPvp =
+      this.selectedTab === 'multiplayer' &&
+      (this.mpModeSelect.value === GAME_MODES.PVP_TDM ||
+        this.mpModeSelect.value === GAME_MODES.PVP_FFA);
+    this.difficultyBar.classList.toggle('hidden', isPvp);
+
+    const curDiff = getDifficultyConfig(this.profile.difficulty);
+    for (const pill of this.difficultyPills) {
+      const id = pill.dataset.difficulty;
+      pill.classList.toggle('active', id === curDiff.id);
+    }
+    if (this.difficultyEffectNote) {
+      this.difficultyEffectNote.textContent = `${curDiff.summary}（通關授${curDiff.medalLabel}）`;
+    }
   }
 
   renderOptionsLeds() {
@@ -8786,11 +10236,19 @@ class GameUI {
       const clearedCount = camp.missions.filter((id) =>
         this.profile.clearedMissions.includes(id)
       ).length;
+      const medalDotsHtml = camp.missions
+        .map((id) => {
+          const info = this.getMissionClearInfo(id);
+          if (!info.hasMedal) return '';
+          return `<span class="camp-medal-dot ${info.config.medal}" title="${info.config.fullLabel} (${info.config.medalLabel})"></span>`;
+        })
+        .join('');
+      const dotsWrap = medalDotsHtml ? `<span class="camp-medal-dots">${medalDotsHtml}</span>` : '';
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `campaign-btn ${this.selectedTab === camp.id ? 'active' : ''}`;
       btn.innerHTML = `
-        <span class="camp-badge">${camp.badge} · ${clearedCount}/${camp.missions.length}</span>
+        <span class="camp-badge"><span>${camp.badge} · ${clearedCount}/${camp.missions.length}</span>${dotsWrap}</span>
         <span class="camp-title">${camp.title}</span>
         <span class="camp-en">${camp.enTitle}</span>
       `;
@@ -8848,6 +10306,14 @@ class GameUI {
       tab.className = 'mission-tab active';
       tab.innerHTML = `<span>${isCoopCamp ? 'CO-OP' : 'MP'}</span><span class="mission-flag">${isCoopCamp ? '🤝' : '⚔️'}</span>`;
       this.missionTabs.appendChild(tab);
+      if (this.dossierClearBadge) {
+        if (isCoopCamp) {
+          this.renderDossierClearBadge(selectedMapId);
+        } else {
+          this.dossierClearBadge.classList.add('hidden');
+        }
+      }
+      this.renderDifficultySelector();
       this.checkMultiplayerHealth(true);
       this.renderShopUi();
       return;
@@ -8859,12 +10325,22 @@ class GameUI {
     const chapNum = (campIdx >= 0 ? campIdx : 0) + 1;
 
     camp.missions.forEach((mId, idx) => {
-      const cleared = this.profile.clearedMissions.includes(mId);
+      const clearInfo = this.getMissionClearInfo(mId);
       const tab = document.createElement('button');
       tab.type = 'button';
       tab.className = `mission-tab ${idx === this.selectedMissionIdx ? 'active' : ''}`;
-      const badge = cleared ? '★' : camp.id === 'mutant_ops' ? '☣' : '🎯';
-      tab.innerHTML = `<span>${chapNum}-${idx + 1}</span><span class="mission-flag">${badge}</span>`;
+      let flagHtml;
+      if (clearInfo.hasMedal) {
+        flagHtml = `<span class="mission-flag medal-${clearInfo.config.medal}">★ ${clearInfo.config.name}</span>`;
+        tab.title = `已以 ${clearInfo.config.fullLabel} 難度通關（${clearInfo.config.medalLabel}）`;
+      } else if (clearInfo.cleared) {
+        flagHtml = '<span class="mission-flag">★</span>';
+        tab.title = '已通關（再通關即可登錄難度獎章）';
+      } else {
+        const icon = camp.id === 'mutant_ops' ? '☣' : '🎯';
+        flagHtml = `<span class="mission-flag">${icon}</span>`;
+      }
+      tab.innerHTML = `<span>${chapNum}-${idx + 1}</span>${flagHtml}`;
       tab.addEventListener('click', () => {
         this.selectedMissionIdx = idx;
         this.renderMissionTabsAndDossier();
@@ -8879,7 +10355,24 @@ class GameUI {
       this.dossierStory.textContent = mapDef.story;
       this.dossierTip.textContent = mapDef.subNote;
     }
+    this.renderDossierClearBadge(activeMapId);
+    this.renderDifficultySelector();
     this.renderShopUi();
+  }
+
+  renderDossierClearBadge(mapId) {
+    if (!this.dossierClearBadge) return;
+    const clearInfo = this.getMissionClearInfo(mapId);
+    if (clearInfo.hasMedal) {
+      this.dossierClearBadge.className = `dossier-clear-badge medal-${clearInfo.config.medal}`;
+      this.dossierClearBadge.textContent = `★ ${clearInfo.config.medalLabel}通關：${clearInfo.config.name} (${clearInfo.config.tierLabel})`;
+    } else if (clearInfo.cleared) {
+      this.dossierClearBadge.className = 'dossier-clear-badge';
+      this.dossierClearBadge.textContent = '★ 已通關';
+    } else {
+      this.dossierClearBadge.className = 'dossier-clear-badge hidden';
+      this.dossierClearBadge.textContent = '';
+    }
   }
 
   renderEquipmentBays() {
@@ -8920,6 +10413,7 @@ class GameUI {
       const cfg = {
         mapId,
         mode,
+        difficulty: normalizeDifficulty(this.profile.difficulty),
         useWebSocket: useWs,
         wsUrl: this.mpWsUrl.value.trim(),
         roomId: this.mpRoomId.value.trim() || 'room-1',
@@ -8932,6 +10426,7 @@ class GameUI {
       const cfg = {
         mapId,
         mode: GAME_MODES.CAMPAIGN,
+        difficulty: normalizeDifficulty(this.profile.difficulty),
         useWebSocket: false,
       };
       this.lastMatchConfig = { ...cfg };
@@ -9013,6 +10508,11 @@ class GameUI {
       this.hudArmorBar.style.width = `${Math.max(0, (me.armor / me.maxArmor) * 100)}%`;
       this.hudArmorBar.classList.toggle('heavy-armor', me.maxArmor > 100);
       this.hudKickback.textContent = Math.round(me.kickback);
+      if (this.hudDashVal) {
+        const dashReady = (me.dashCooldown || 0) <= 0.05;
+        this.hudDashVal.textContent = dashReady ? 'SPACE' : `${me.dashCooldown.toFixed(1)}s`;
+        this.hudDashVal.classList.toggle('ready', dashReady);
+      }
 
       const activeDef = WEAPONS[me.weaponId] || WEAPONS.g36;
       this.hudWepMode.textContent = me.reloading ? 'RELOADING...' : activeDef.modeLabel;
@@ -9037,7 +10537,8 @@ class GameUI {
     // Objective / Score Pill
     const netBadge = isMultiplayer ? ` | 🌐 ${pingMs}ms` : '';
     const missionMeta = this.getMissionMeta(snapshot.mapId);
-    const codePrefix = missionMeta ? `${missionMeta.code} | ` : '';
+    const diffCfg = getDifficultyConfig(snapshot.difficulty || this.profile.difficulty);
+    const codePrefix = missionMeta ? `${missionMeta.code} [${diffCfg.name}] | ` : `[${diffCfg.name}] | `;
     if (snapshot.mode === GAME_MODES.CAMPAIGN) {
       if (me && !me.alive && !snapshot.missionFailed) {
         this.hudObjectivePill.textContent = `${codePrefix}隊友作戰中 | 剩餘敵軍: ${snapshot.enemiesLeft}${netBadge}`;
@@ -9052,7 +10553,7 @@ class GameUI {
         if (!holdBanner) this.centerBanner.classList.add('hidden');
       }
     } else if (snapshot.mode === GAME_MODES.COOP_WAVE) {
-      this.hudObjectivePill.textContent = `波次 WAVE ${snapshot.wave} | 剩餘敵軍: ${snapshot.enemiesLeft}${netBadge}`;
+      this.hudObjectivePill.textContent = `[${diffCfg.name}] 波次 WAVE ${snapshot.wave} | 剩餘敵軍: ${snapshot.enemiesLeft}${netBadge}`;
       if (!holdBanner) this.centerBanner.classList.add('hidden');
     } else if (snapshot.mode === GAME_MODES.PVP_TDM) {
       const a = snapshot.teamScores?.[1] || 0;
@@ -9084,15 +10585,25 @@ class GameUI {
     }
   }
 
-  showResultModal({ victory, me, mapId }) {
+  showResultModal({ victory, me, mapId, difficulty }) {
     const meta = this.getMissionMeta(mapId);
+    const diffCfg = getDifficultyConfig(difficulty || this.profile.difficulty);
     const stageText = meta ? `關卡 ${meta.code} ${meta.mapDef?.name || ''} — ` : '';
     this.resultTitle.textContent = victory
       ? '任務完成！MISSION ACCOMPLISHED'
       : '行動失敗！KILLED IN ACTION';
     this.resultTitle.style.color = victory ? '#facc15' : '#ef4444';
+    if (this.resultMedalBanner) {
+      if (victory) {
+        this.resultMedalBanner.className = `result-medal-banner medal-${diffCfg.medal}`;
+        this.resultMedalBanner.innerHTML = `<span class="diff-medal-dot ${diffCfg.medal}"></span><span>${diffCfg.medalLabel}通關 ｜ ${diffCfg.fullLabel} 難度達成！</span>`;
+      } else {
+        this.resultMedalBanner.className = 'result-medal-banner hidden';
+        this.resultMedalBanner.innerHTML = '';
+      }
+    }
     this.resultSub.textContent = victory
-      ? `${stageText}成功突破敵軍防線並搭上直升機撤離！戰功已計入軍階與軍需處。`
+      ? `${stageText}以【${diffCfg.fullLabel}】成功突破敵軍防線並搭上直升機撤離！戰功已計入軍階與軍需處。`
       : `${stageText}你在激戰中倒下了，回大廳將停留在本關或可隨時重整裝備再戰！`;
 
     const acc =
@@ -9107,6 +10618,18 @@ class GameUI {
       <div>本場戰功: <strong style="color:#38bdf8">+${me?.score || 0}</strong></div>
       <div>可用戰功 / 階級: <strong>${this.profile.meritPoints || 0} / ${rank.title}</strong></div>
     `;
+
+    if (this.resultTip) {
+      if (victory) {
+        this.resultTip.classList.add('hidden');
+      } else {
+        const diffHint =
+          diffCfg.id !== 'recruit' ? '若覺得太硬，也可回大廳切換為「新兵 (簡單)」難度！' : '';
+        this.resultTip.textContent =
+          `💡 戰術提示：善用戰術翻滾 (Space) 可閃避敵人子彈、殭屍撲擊並大幅減輕戰車砲彈爆風傷害；對付重甲戰車別忘了切 RPG-7 或手榴彈！${diffHint}`;
+        this.resultTip.classList.remove('hidden');
+      }
+    }
 
     const hasNextCoop =
       this.selectedTab === 'multiplayer' &&
@@ -9169,17 +10692,24 @@ class EndlessWarClient {
         if (preferResetRoom && this.transport?.isMultiplayer) {
           const isCoopOrCamp =
             opts.mode === GAME_MODES.CAMPAIGN || opts.mode === GAME_MODES.COOP_WAVE;
+          const matchDifficulty = normalizeDifficulty(opts.difficulty || this.profile.difficulty);
           const perks = this.consumeSortiePerks(isCoopOrCamp);
           if (
             this.transport.resetRoom({
               mapId: opts.mapId,
               mode: opts.mode,
+              difficulty: matchDifficulty,
               ...perks,
             })
           ) {
             this.resultShown = false;
             this.lastMatchResult = null;
-            this.activeMatchMeta = { mapId: opts.mapId, mode: opts.mode, useWebSocket: true };
+            this.activeMatchMeta = {
+              mapId: opts.mapId,
+              mode: opts.mode,
+              difficulty: matchDifficulty,
+              useWebSocket: true,
+            };
             return;
           }
         }
@@ -9303,6 +10833,7 @@ class EndlessWarClient {
   consumeSortiePerks(applyPerks) {
     let startArmor = 100;
     let escortCount = 0;
+    let spawnCobra = false;
     if (applyPerks) {
       escortCount = Math.min(2, this.profile.escortStock || 0, this.profile.equipEscorts || 0);
       const useHeavyArmor =
@@ -9321,31 +10852,41 @@ class EndlessWarClient {
           this.profile.escortStock
         );
       }
+      if (this.profile.cobraReady) {
+        spawnCobra = true;
+        this.profile.cobraReady = false;
+      }
     }
     this.profile = saveProfile(this.profile);
     this.ui.profile = this.profile;
-    return { startArmor, escortCount };
+    return { startArmor, escortCount, spawnCobra };
   }
 
-  startMatch({ mapId, mode, useWebSocket, wsUrl, roomId }) {
+  startMatch({ mapId, mode, difficulty, useWebSocket, wsUrl, roomId }) {
     this.sound.unlock();
     if (this.transport) {
       this.transport.disconnect();
       this.transport = null;
     }
 
+    const matchDifficulty = normalizeDifficulty(difficulty || this.profile.difficulty);
     this.keys.clear();
     this.mouseDownLeft = false;
     this.resultShown = false;
     this.lastMatchResult = null;
     this.inBattle = true;
-    this.activeMatchMeta = { mapId, mode, useWebSocket: Boolean(useWebSocket && wsUrl) };
+    this.activeMatchMeta = {
+      mapId,
+      mode,
+      difficulty: matchDifficulty,
+      useWebSocket: Boolean(useWebSocket && wsUrl),
+    };
 
     if (!useWebSocket && mode === GAME_MODES.CAMPAIGN) {
       this.profile.lastMissionId = mapId;
     }
     const isCoopOrCamp = mode === GAME_MODES.CAMPAIGN || mode === GAME_MODES.COOP_WAVE;
-    const { startArmor, escortCount } = this.consumeSortiePerks(isCoopOrCamp);
+    const { startArmor, escortCount, spawnCobra } = this.consumeSortiePerks(isCoopOrCamp);
 
     this.ui.showBattleScreen();
     this.handleResize();
@@ -9357,10 +10898,12 @@ class EndlessWarClient {
         roomId,
         mode,
         mapId,
+        difficulty: matchDifficulty,
         playerName: this.profile.playerName,
         loadout: this.profile.loadout,
         startArmor,
         escortCount,
+        spawnCobra,
         onReady: () => {
           this.resultShown = false;
           this.noticeBannerTimer = 0;
@@ -9379,16 +10922,23 @@ class EndlessWarClient {
           const banner = document.getElementById('center-banner');
           banner.textContent = `${msg} — 已自動切換為本地 AI 模擬模式`;
           banner.classList.remove('hidden');
-          this.activeMatchMeta = { mapId, mode, useWebSocket: false };
+          this.activeMatchMeta = {
+            mapId,
+            mode,
+            difficulty: matchDifficulty,
+            useWebSocket: false,
+          };
           this.transport = new LocalTransport({
             mapId,
             mode,
+            difficulty: matchDifficulty,
             playerName: this.profile.playerName,
             loadout: this.profile.loadout,
             enableAllies: this.profile.enableAllies,
             botCount: 5,
             startArmor,
             escortCount,
+            spawnCobra,
           });
           this.renderer.initMap(this.transport.getMapDef());
         },
@@ -9398,12 +10948,14 @@ class EndlessWarClient {
       this.transport = new LocalTransport({
         mapId,
         mode,
+        difficulty: matchDifficulty,
         playerName: this.profile.playerName,
         loadout: this.profile.loadout,
         enableAllies: this.profile.enableAllies,
         botCount: 5,
         startArmor,
         escortCount,
+        spawnCobra,
       });
       this.renderer.initMap(this.transport.getMapDef());
 
@@ -9508,18 +11060,35 @@ class EndlessWarClient {
         // Handle Campaign Mission Victory / Defeat
         if (!this.resultShown && (snapshot.missionCompleted || snapshot.missionFailed)) {
           this.resultShown = true;
+          const matchDifficulty = normalizeDifficulty(
+            snapshot.difficulty || this.activeMatchMeta?.difficulty || this.profile.difficulty
+          );
           this.lastMatchResult = {
             victory: snapshot.missionCompleted,
             mapId: snapshot.mapId,
             mode: snapshot.mode,
+            difficulty: matchDifficulty,
             useWebSocket: this.transport.isMultiplayer,
           };
           if (me && me.score > 0) {
             this.profile.totalScore += me.score;
             this.profile.meritPoints = (this.profile.meritPoints || 0) + me.score;
           }
-          if (snapshot.missionCompleted && !this.profile.clearedMissions.includes(snapshot.mapId)) {
-            this.profile.clearedMissions.push(snapshot.mapId);
+          if (snapshot.missionCompleted) {
+            if (!this.profile.clearedMissions.includes(snapshot.mapId)) {
+              this.profile.clearedMissions.push(snapshot.mapId);
+            }
+            if (!this.profile.clearedDifficulties || typeof this.profile.clearedDifficulties !== 'object') {
+              this.profile.clearedDifficulties = {};
+            }
+            const prevDiff = this.profile.clearedDifficulties[snapshot.mapId];
+            if (
+              !prevDiff ||
+              getDifficultyConfig(matchDifficulty).rankOrder >=
+                getDifficultyConfig(prevDiff).rankOrder
+            ) {
+              this.profile.clearedDifficulties[snapshot.mapId] = matchDifficulty;
+            }
           }
           this.profile = saveProfile(this.profile);
           this.ui.profile = this.profile;
@@ -9529,6 +11098,7 @@ class EndlessWarClient {
                 victory: snapshot.missionCompleted,
                 me,
                 mapId: snapshot.mapId,
+                difficulty: matchDifficulty,
               });
             }
           }, 550);

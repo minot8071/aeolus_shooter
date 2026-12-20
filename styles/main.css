@@ -148,11 +148,29 @@ body {
 }
 
 .campaign-btn .camp-badge {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 900;
-  opacity: 0.85;
+  opacity: 0.92;
+}
+
+.camp-medal-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.camp-medal-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid #0b1118;
+  display: inline-block;
+  flex-shrink: 0;
 }
 
 .campaign-btn .camp-title {
@@ -281,8 +299,9 @@ body {
 }
 
 .mission-tab {
-  min-width: 78px;
+  min-width: 104px;
   height: 44px;
+  gap: 8px;
   background: #e2dac6;
   border: 2.5px solid var(--ink-dark);
   border-radius: 14px;
@@ -293,7 +312,7 @@ body {
   justify-content: space-between;
   padding: 4px 12px;
   font-family: var(--font-mono);
-  font-size: 1.08rem;
+  font-size: 1.05rem;
   font-weight: 900;
   box-shadow: 0 3px 0 var(--ink-dark);
   transition: transform 0.1s ease, background 0.1s ease;
@@ -310,10 +329,166 @@ body {
 }
 
 .mission-flag {
-  font-size: 0.85rem;
-  padding: 2px 6px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  padding: 2px 7px;
   background: rgba(22, 32, 44, 0.12);
   border-radius: 8px;
+  white-space: nowrap;
+}
+
+.mission-flag.medal-bronze,
+.mission-flag.medal-silver,
+.mission-flag.medal-gold {
+  border: 2px solid var(--ink-dark);
+  box-shadow: 0 1px 0 var(--ink-dark);
+}
+
+/* Metallic Difficulty Medals: Bronze (新兵), Silver (老鳥), Gold (精銳) */
+.medal-bronze,
+.camp-medal-dot.bronze,
+.diff-medal-dot.bronze {
+  background: linear-gradient(180deg, #e09f67 0%, #b45f1d 100%);
+  color: #fffbeb;
+}
+
+.medal-silver,
+.camp-medal-dot.silver,
+.diff-medal-dot.silver {
+  background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 52%, #94a3b8 100%);
+  color: #0f172a;
+}
+
+.medal-gold,
+.camp-medal-dot.gold,
+.diff-medal-dot.gold {
+  background: linear-gradient(180deg, #fef08a 0%, #facc15 50%, #ca8a04 100%);
+  color: #1c1917;
+}
+
+.dossier-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dossier-clear-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 900;
+  border: 2px solid var(--ink-dark);
+  border-radius: 99px;
+  padding: 3px 11px;
+  background: #e2e8f0;
+  color: var(--ink-dark);
+  box-shadow: 0 2px 0 var(--ink-dark);
+}
+
+.difficulty-bar {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 2px dashed #cbd5e1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.difficulty-label {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: var(--ink-dark);
+  white-space: nowrap;
+}
+
+.difficulty-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.diff-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #e9e2d0;
+  color: var(--ink-dark);
+  border: 2px solid #94a3b8;
+  border-radius: 99px;
+  padding: 4px 12px;
+  font-size: 0.82rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.1s ease, filter 0.1s ease;
+}
+
+.diff-pill small {
+  font-size: 0.75rem;
+  font-weight: 800;
+  opacity: 0.85;
+}
+
+.diff-pill:hover {
+  border-color: var(--ink-dark);
+  transform: translateY(-1px);
+}
+
+.diff-pill.active {
+  border: 2.5px solid var(--ink-dark);
+  box-shadow: 0 2px 0 var(--ink-dark);
+  transform: translateY(-1px);
+}
+
+.diff-pill.active.medal-bronze {
+  background: linear-gradient(180deg, #e09f67 0%, #b45f1d 100%);
+  color: #fffbeb;
+}
+
+.diff-pill.active.medal-silver {
+  background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 52%, #94a3b8 100%);
+  color: #0f172a;
+}
+
+.diff-pill.active.medal-gold {
+  background: linear-gradient(180deg, #fef08a 0%, #facc15 50%, #ca8a04 100%);
+  color: #1c1917;
+}
+
+.diff-medal-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--ink-dark);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.difficulty-effect-note {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #475569;
+  margin-left: auto;
+}
+
+.result-medal-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 9px 14px;
+  margin: 6px 0 10px;
+  border-radius: 12px;
+  border: 2.5px solid var(--ink-dark);
+  font-size: 0.96rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  box-shadow: 0 3px 0 var(--ink-dark);
 }
 
 .callsign-box {
@@ -868,6 +1043,23 @@ body {
   color: #fbbf24;
 }
 
+.dash-box {
+  padding: 6px 10px;
+  text-align: center;
+  min-width: 64px;
+}
+
+.dash-val {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: #94a3b8;
+}
+
+.dash-val.ready {
+  color: #4ade80;
+}
+
 .slot-strip {
   pointer-events: auto;
   display: flex;
@@ -1023,6 +1215,18 @@ body {
   color: #334155;
   font-size: 0.9rem;
   font-weight: 700;
+}
+
+.result-tip-box {
+  background: #fef3c7;
+  border: 2px solid #f59e0b;
+  border-radius: 12px;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #92400e;
+  line-height: 1.45;
 }
 
 .modal-stats {
@@ -1232,6 +1436,66 @@ body {
   font-size: 0.78rem;
   font-weight: 700;
   color: #475569;
+}
+
+.shop-cipher-box {
+  background: #e9e2d0;
+  border: 2.5px solid var(--ink-dark);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shop-cipher-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.shop-cobra-badge {
+  background: #1d4ed8;
+  color: #f8fafc;
+  border: 2px solid var(--ink-dark);
+  border-radius: 99px;
+  padding: 2px 10px;
+  font-size: 0.76rem;
+  font-weight: 900;
+}
+
+.shop-cipher-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.shop-cipher-row input {
+  flex: 1;
+  background: var(--cream-50);
+  color: var(--ink-dark);
+  border: 2px solid var(--ink-dark);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 800;
+  user-select: text;
+}
+
+.shop-cipher-msg {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.shop-cipher-msg.ok {
+  color: #065f46;
+}
+
+.shop-cipher-msg.err {
+  color: #b91c1c;
 }
 
 /* Responsive */

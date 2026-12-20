@@ -232,7 +232,365 @@ async function testQuartermasterPerksAndJungleTanks() {
   console.log('[PASS] Verified Quartermaster perks (200 armor + escorts) & jungle_tanks spawn safety.');
 }
 
+async function testTankPlatingCobraAndDifficulty() {
+  // 1. Tank Heavy Armor Plating: small-arms bullet scratches armor, explosive shell deals full blast damage
+  const world = new GameWorld({
+    mapId: 'jungle_tanks',
+    mode: GAME_MODES.CAMPAIGN,
+    enableAllies: false,
+  });
+  const player = world.addPlayer({
+    id: 'armor_tester',
+    name: 'ArmorTester',
+    loadout: { 1: 'g36', 2: 'mp7', 3: 'he_frag', 4: 'rpg7' },
+  });
+  const tank = Array.from(world.units.values()).find((u) => u.isTank);
+  assert.ok(tank, 'Should have a tank in jungle_tanks');
+
+  world.consumeEvents();
+  world.damageUnit(tank, 26, player.id, 'bullet', tank.x, tank.y, 1);
+  const bulletHit = world.consumeEvents().find((e) => e.type === 'hit' && e.targetId === tank.id);
+  assert.ok(bulletHit, 'Bullet hit event should be emitted');
+  assert.equal(bulletHit.ricochet, true, 'Small-arms bullet must trigger tank ricochet');
+  assert.ok(bulletHit.damage <= 3, `Small-arms bullet must only scratch tank (got ${bulletHit.damage})`);
+
+  world.damageUnit(tank, 235, player.id, 'explosion', tank.x, tank.y, 1);
+  const blastHit = world.consumeEvents().find((e) => e.type === 'hit' && e.targetId === tank.id);
+  assert.ok(blastHit, 'Explosion hit event should be emitted');
+  assert.equal(blastHit.ricochet, false, 'Explosion must penetrate tank plating without ricochet');
+  assert.ok(blastHit.damage >= 250, `Explosion must deal full anti-armor blast damage (got ${blastHit.damage})`);
+
+  // 2. Cobra Car NPC spawning & firing explosive autocannon
+  const cobra = world.spawnCobraCar(player);
+  assert.ok(cobra && cobra.isCobraCar && cobra.isAlly, 'spawnCobraCar should create allied Cobra Car NPC');
+  assert.equal(cobra.weapons[1].id, 'cobra_cannon');
+  const fired = world.tryFireWeapon(cobra, cobra.x + 250, cobra.y, true);
+  assert.equal(fired, true, 'Cobra Car should fire cobra_cannon');
+
+  // 3. Chapter II & III Difficulty Scaling + Enlarged Chapter III Maps + Safe Spawn Check
+  assert.ok(MAPS.jungle_tanks.enemies.length >= 16, 'jungle_tanks should have >= 16 enemies');
+  assert.ok(MAPS.fortress_ridge.enemies.length >= 17, 'fortress_ridge should have >= 17 enemies');
+  assert.ok(MAPS.bio_hazard_lab.enemies.length >= 26, 'bio_hazard_lab should have >= 26 enemies');
+  assert.ok(MAPS.omega_core.enemies.length >= 29, 'omega_core should have >= 29 enemies');
+  assert.ok(MAPS.bio_hazard_lab.width >= 2700 && MAPS.bio_hazard_lab.height >= 1900, 'bio_hazard_lab must be enlarged to 3-zone size');
+  assert.ok(MAPS.omega_core.width >= 2800 && MAPS.omega_core.height >= 1950, 'omega_core must be enlarged to 3-zone size');
+
+  for (const mapId of ['bio_hazard_lab', 'omega_core']) {
+    const w = new GameWorld({ mapId, mode: GAME_MODES.CAMPAIGN, enableAllies: false });
+    const p = w.addPlayer({ id: 'spawn_chk', name: 'SpawnChk' });
+    for (const u of w.units.values()) {
+      if (!u.isTank) continue;
+      assert.equal(
+        w.hasLineOfSight(u.x, u.y, p.x, p.y),
+        false,
+        `Tank (${u.x},${u.y}) on ${mapId} must not have frame-1 LOS to spawn (${p.x},${p.y})`
+      );
+    }
+  }
+
+  // 4. Zombie Infection Test: zombie kills guard_pistol and infects them into 感染殭屍
+  const infWorld = new GameWorld({ mapId: 'compound_breach', mode: GAME_MODES.CAMPAIGN, enableAllies: false });
+  infWorld.obstacles = [];
+  infWorld.units.clear();
+  infWorld.addPlayer({ id: 'observer', name: 'Observer' });
+  const zmb = infWorld.spawnAiUnit('mutant_runner', 600, 620);
+  const grd = infWorld.spawnAiUnit('guard_pistol', 700, 620);
+  infWorld.consumeEvents();
+  let infectedEvt = null;
+  for (let t = 0; t < 240 && !infectedEvt; t++) {
+    infWorld.step();
+    const evts = infWorld.consumeEvents();
+    infectedEvt = evts.find((e) => e.type === 'zombieInfect');
+  }
+  assert.ok(infectedEvt, 'Zombie defeating guard_pistol must trigger zombieInfect event');
+  assert.equal(grd.alive, false, 'guard_pistol should fall to the zombie');
+  const turnedZombie = Array.from(infWorld.units.values()).find(
+    (u) => u.alive && u.name === '感染殭屍' && u.isMutant
+  );
+  assert.ok(turnedZombie && zmb.alive, 'Killed soldier must turn into a living 感染殭屍');
+
+  // Verify natural zombie outbreak infection happens in Crossfire Zone on 3-1 while Pure Zombie & Pure Military Zones remain distinct
+  const labWorld = new GameWorld({ mapId: 'bio_hazard_lab', mode: GAME_MODES.CAMPAIGN, enableAllies: false });
+  labWorld.addPlayer({ id: 'lab_obs', name: 'LabObs' });
+  labWorld.consumeEvents();
+  let labInfected = 0;
+  for (let t = 0; t < 180; t++) {
+    labWorld.step();
+    for (const e of labWorld.consumeEvents()) {
+      if (e.type === 'zombieInfect') labInfected++;
+    }
+  }
+  assert.ok(labInfected >= 1, `bio_hazard_lab crossfire zone should trigger zombie infections (got ${labInfected})`);
+  const aliveZombies = Array.from(labWorld.units.values()).filter((u) => u.alive && u.isMutant).length;
+  const aliveMilitary = Array.from(labWorld.units.values()).filter((u) => u.alive && !u.isHuman && !u.isMutant).length;
+  assert.ok(aliveZombies >= 8, `Pure Zombie Zone should stay alive & distinct (got ${aliveZombies})`);
+  assert.ok(aliveMilitary >= 9, `Pure Military Zone should stay alive & distinct (got ${aliveMilitary})`);
+
+  // 5. RPG & Grenade Friendly-Fire + Self-Damage Test (no friendly kill score)
+  const ffWorld = new GameWorld({ mapId: 'compound_breach', mode: GAME_MODES.CAMPAIGN, enableAllies: false });
+  ffWorld.units.clear();
+  const ffPlayer = ffWorld.addPlayer({
+    id: 'ff_p',
+    name: 'FFPlayer',
+    loadout: { 1: 'f2000', 2: 'mp7', 3: 'he_frag', 4: 'rpg7' },
+  });
+  ffPlayer.x = 600;
+  ffPlayer.y = 600;
+  const escorts = ffWorld.spawnPlayerEscorts(ffPlayer, 1);
+  const mate = escorts[0];
+  mate.x = 640;
+  mate.y = 600;
+  // Place solid wall right ahead of player/mate (y=550) so RPG-7 hits wall at (600, 566)
+  ffWorld.obstacles = [{ id: 'ff_wall', x: 520, y: 550, w: 200, h: 16, type: 'wall', destroyed: false }];
+  ffWorld.applyInput('ff_p', { selectSlot: 4, aimX: 600, aimY: 500, shooting: true });
+  for (let t = 0; t < 15; t++) ffWorld.step();
+  assert.ok(
+    ffPlayer.armor < 100 || ffPlayer.hp < 100,
+    `RPG explosion must damage shooter too (hp=${ffPlayer.hp}, armor=${ffPlayer.armor})`
+  );
+  assert.ok(
+    mate.armor < mate.maxArmor || mate.hp < mate.maxHp,
+    `RPG explosion must damage nearby ally too (hp=${mate.hp}, armor=${mate.armor})`
+  );
+  assert.equal(ffPlayer.kills, 0, 'Friendly fire explosion must not grant kills');
+
+  // 6. WebSocket Co-op Campaign join with spawnCobra: true
+  const server = createGameServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const wsUrl = `ws://127.0.0.1:${port}/ws`;
+
+  let ready = false;
+  const transport = new WebSocketTransport({
+    wsUrl,
+    roomId: 'cobra-coop-room',
+    mode: GAME_MODES.CAMPAIGN,
+    mapId: 'bio_hazard_lab',
+    playerName: 'CobraCaller',
+    loadout: { 1: 'f2000', 2: 'mp7', 3: 'he_frag', 4: 'rpg7' },
+    spawnCobra: true,
+    onReady: () => {
+      ready = true;
+    },
+  });
+  for (let i = 0; i < 20 && !ready; i++) {
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  assert.ok(ready, 'WebSocketTransport with spawnCobra should reach ready state');
+  const snap = transport.update(0.05).snapshot;
+  const cobraSnap = snap.units.find((u) => u.isCobraCar && u.alive);
+  assert.ok(cobraSnap, 'WebSocket Co-op snapshot must include living Cobra Car ally');
+
+  transport.disconnect();
+  await new Promise((r) => server.close(r));
+  console.log('[PASS] Verified tank armor plating, Cobra Car NPC, and Ch.2/Ch.3 map & difficulty upgrades.');
+}
+
+async function testTankHeProximityFuse() {
+  // 1. Proximity-fuse mid-air detonation when passing sideways near infantry (50px offset inside 62px fuse)
+  const world = new GameWorld({ mapId: 'compound_breach', mode: GAME_MODES.CAMPAIGN, enableAllies: false });
+  world.obstacles = [];
+  world.units.clear();
+  const tank = world.spawnAiUnit('tank', 300, 600);
+  tank.angle = 0;
+  const target = world.addPlayer({ id: 'prox_p', name: 'ProxTarget' });
+  target.x = 620;
+  target.y = 650; // 50px off-axis (would miss regular rocket completely!)
+
+  world.consumeEvents();
+  const fired = world.tryFireWeapon(tank, 760, 600, true);
+  assert.equal(fired, true, 'Tank should fire 120mm tank_he shell');
+
+  let airburstEvt = null;
+  for (let t = 0; t < 55 && !airburstEvt; t++) {
+    world.step();
+    const evts = world.consumeEvents();
+    airburstEvt = evts.find((e) => e.type === 'explosion' && e.kind === 'he_airburst');
+  }
+  assert.ok(airburstEvt, 'Tank HE-VT shell must trigger he_airburst via proximity fuse');
+  assert.equal(airburstEvt.radius, 104, 'Tuned Tank HE-VT blast radius should be 104');
+  assert.ok(
+    Math.abs(airburstEvt.x - 620) <= 55,
+    `Proximity fuse should detonate near target x=620 (detonated at x=${airburstEvt.x})`
+  );
+  assert.ok(
+    (target.armor < 100 || target.hp < 100) && target.hp > 40,
+    `HE-VT airburst must deal moderate non-one-shot damage (hp=${target.hp}, armor=${target.armor})`
+  );
+
+  // 2. Programmed airburst range at aimed coordinates when no unit is close enough
+  const w2 = new GameWorld({ mapId: 'compound_breach', mode: GAME_MODES.CAMPAIGN, enableAllies: false });
+  w2.obstacles = [];
+  w2.units.clear();
+  const tank2 = w2.spawnAiUnit('tank', 300, 600);
+  tank2.angle = 0;
+  w2.consumeEvents();
+  w2.tryFireWeapon(tank2, 560, 600, true);
+  let rangeAirburst = null;
+  for (let t = 0; t < 45 && !rangeAirburst; t++) {
+    w2.step();
+    rangeAirburst = w2.consumeEvents().find((e) => e.type === 'explosion' && e.kind === 'he_airburst');
+  }
+  assert.ok(rangeAirburst, 'Tank HE shell must airburst at programmed range');
+  assert.ok(
+    rangeAirburst.x <= 615,
+    `Programmed airburst should detonate near aimed x=560 (got x=${rangeAirburst.x})`
+  );
+  console.log('[PASS] Verified tuned Tank 120mm HE-VT proximity fuse & programmed airburst.');
+}
+
+async function testZombieLungeAndRollDodge() {
+  const world = new GameWorld({ mapId: 'compound_breach', mode: GAME_MODES.CAMPAIGN, enableAllies: false });
+  world.obstacles = [];
+  world.units.clear();
+  const zmb = world.spawnAiUnit('mutant_runner', 400, 600);
+  zmb.aiState.lungeCooldown = 0;
+  const player = world.addPlayer({ id: 'roll_p', name: 'RollTester' });
+  player.x = 565;
+  player.y = 600;
+  zmb.angle = 0;
+
+  world.consumeEvents();
+  let sawTelegraph = false;
+  let sawLunge = false;
+  let sawDodge = false;
+  for (let t = 0; t < 45; t++) {
+    if (sawTelegraph && !sawLunge && zmb.aiState.lungeWindup > 0 && zmb.aiState.lungeWindup <= 0.08) {
+      world.applyInput('roll_p', { moveX: 0, moveY: 1, dash: true });
+    }
+    world.step();
+    for (const e of world.consumeEvents()) {
+      if (e.type === 'zombieTelegraph') sawTelegraph = true;
+      if (e.type === 'zombieLunge') {
+        assert.ok(sawTelegraph, 'zombieTelegraph must fire before zombieLunge');
+        sawLunge = true;
+      }
+      if (e.type === 'dodge') sawDodge = true;
+    }
+  }
+  assert.ok(sawTelegraph && sawLunge, 'Zombie must telegraph and execute lunge pounce');
+  assert.ok(
+    sawDodge || player.hp === 100,
+    `Rolling player should dodge zombie lunge cleanly (sawDodge=${sawDodge}, hp=${player.hp})`
+  );
+  console.log('[PASS] Verified Zombie lunge leap telegraph & Space roll dodge.');
+}
+
+async function testDifficultySystem() {
+  const measure = (diffId) => {
+    const w = new GameWorld({
+      mapId: 'compound_breach',
+      mode: GAME_MODES.CAMPAIGN,
+      difficulty: diffId,
+      enableAllies: false,
+    });
+    w.obstacles = [];
+    w.units.clear();
+    const player = w.addPlayer({ id: 'dp', name: 'DiffPlayer' });
+    const enemy = w.spawnAiUnit('rifleman', 500, 500);
+    const zombie = w.spawnAiUnit('mutant_runner', 700, 500);
+    const guard = w.spawnAiUnit('guard_pistol', 760, 500);
+    enemy.armor = 0;
+    enemy.hp = 500;
+    enemy.maxHp = 500;
+    player.armor = 0;
+    player.hp = 500;
+    player.maxHp = 500;
+    guard.armor = 0;
+    guard.hp = 500;
+    guard.maxHp = 500;
+
+    w.consumeEvents();
+    w.damageUnit(enemy, 100, player.id, 'bullet', enemy.x, enemy.y, 1);
+    const dealtEvt = w.consumeEvents().find((e) => e.type === 'hit' && e.targetId === enemy.id);
+
+    w.damageUnit(player, 50, enemy.id, 'bullet', player.x, player.y, 1);
+    const takenEvt = w.consumeEvents().find((e) => e.type === 'hit' && e.targetId === player.id);
+
+    w.damageUnit(player, 100, player.id, 'explosion', player.x, player.y, 1);
+    const selfEvt = w.consumeEvents().find((e) => e.type === 'hit' && e.targetId === player.id);
+
+    w.damageUnit(guard, 40, zombie.id, 'melee', guard.x, guard.y, 1);
+    const aiVsAiEvt = w.consumeEvents().find((e) => e.type === 'hit' && e.targetId === guard.id);
+
+    return {
+      difficulty: w.getSnapshot().difficulty,
+      dealt: dealtEvt?.damage,
+      taken: takenEvt?.damage,
+      selfDmg: selfEvt?.damage,
+      aiVsAi: aiVsAiEvt?.damage,
+    };
+  };
+
+  const rec = measure('recruit');
+  const vet = measure('veteran');
+  const eli = measure('elite');
+
+  assert.equal(rec.difficulty, 'recruit');
+  assert.equal(rec.dealt, 120, `Recruit player damage dealt should be +20% (120, got ${rec.dealt})`);
+  assert.equal(rec.taken, 45, `Recruit player damage taken should be -10% (45, got ${rec.taken})`);
+  assert.equal(rec.selfDmg, 90, `Recruit self-damage must NOT get +20% bonus, only 0.9x taken (90, got ${rec.selfDmg})`);
+  assert.equal(rec.aiVsAi, 40, `Recruit AI-vs-AI damage must stay 1.0x (40, got ${rec.aiVsAi})`);
+
+  assert.equal(vet.difficulty, 'veteran');
+  assert.equal(vet.dealt, 100, `Veteran player damage dealt should be 100% (100, got ${vet.dealt})`);
+  assert.equal(vet.taken, 50, `Veteran player damage taken should be 100% (50, got ${vet.taken})`);
+  assert.equal(vet.selfDmg, 100, `Veteran self-damage should be 100 (got ${vet.selfDmg})`);
+  assert.equal(vet.aiVsAi, 40, `Veteran AI-vs-AI damage must stay 1.0x (40, got ${vet.aiVsAi})`);
+
+  assert.equal(eli.difficulty, 'elite');
+  assert.equal(eli.dealt, 90, `Elite player damage dealt should be -10% (90, got ${eli.dealt})`);
+  assert.equal(eli.taken, 55, `Elite player damage taken should be +10% (55, got ${eli.taken})`);
+  assert.equal(eli.selfDmg, 110, `Elite self-damage should scale by 1.1x taken (110, got ${eli.selfDmg})`);
+  assert.equal(eli.aiVsAi, 40, `Elite AI-vs-AI damage must stay 1.0x (40, got ${eli.aiVsAi})`);
+
+  // Verify WebSocket Co-op Campaign join & resetRoom sync snapshot.difficulty
+  const server = createGameServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const wsUrl = `ws://127.0.0.1:${port}/ws`;
+
+  let readyCount = 0;
+  const transport = new WebSocketTransport({
+    wsUrl,
+    roomId: 'diff-coop-room',
+    mode: GAME_MODES.CAMPAIGN,
+    mapId: 'compound_breach',
+    difficulty: 'elite',
+    playerName: 'DiffTester',
+    loadout: { 1: 'f2000', 2: 'mp7', 3: 'he_frag', 4: 'rpg7' },
+    onReady: () => {
+      readyCount++;
+    },
+  });
+  for (let i = 0; i < 20 && readyCount < 1; i++) {
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  assert.equal(readyCount, 1, 'WebSocketTransport with difficulty=elite should reach ready state');
+  assert.equal(transport.update(0.05).snapshot?.difficulty, 'elite', 'Initial room snapshot must have difficulty=elite');
+
+  const resetOk = transport.resetRoom({
+    mapId: 'compound_breach',
+    mode: GAME_MODES.CAMPAIGN,
+    difficulty: 'recruit',
+  });
+  assert.equal(resetOk, true, 'resetRoom with difficulty=recruit should send');
+  for (let i = 0; i < 20 && readyCount < 2; i++) {
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  assert.equal(readyCount, 2, 'resetRoom should trigger welcome/onReady again');
+  assert.equal(transport.update(0.05).snapshot?.difficulty, 'recruit', 'Reset room snapshot must have difficulty=recruit');
+
+  transport.disconnect();
+  await new Promise((r) => server.close(r));
+  console.log('[PASS] Verified 3-tier difficulty system (recruit/veteran/elite) & WebSocket sync.');
+}
+
 await testSimulationAndMaps();
 await testLiveWebSocketMultiplayer();
 await testWebSocketTransportClientUpdate();
 await testQuartermasterPerksAndJungleTanks();
+await testTankPlatingCobraAndDifficulty();
+await testTankHeProximityFuse();
+await testZombieLungeAndRollDodge();
+await testDifficultySystem();

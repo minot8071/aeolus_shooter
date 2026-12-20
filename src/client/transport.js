@@ -2,7 +2,7 @@
 // - LocalTransport: Zero-latency in-browser simulation for Campaign / Bot PvP / Co-op
 // - WebSocketTransport: Live multiplayer client connecting to Node.js Authoritative Server
 
-import { DT, GAME_MODES, TEAMS } from '../shared/constants.js';
+import { DEFAULT_DIFFICULTY, DT, GAME_MODES, TEAMS, normalizeDifficulty } from '../shared/constants.js';
 import { GameWorld } from '../shared/simulation.js';
 import { MAPS } from '../shared/maps.js';
 
@@ -45,17 +45,20 @@ export class LocalTransport {
   constructor({
     mapId = 'compound_breach',
     mode = GAME_MODES.CAMPAIGN,
+    difficulty = DEFAULT_DIFFICULTY,
     playerName = 'Aeolus_01',
     loadout,
     enableAllies = false,
     botCount = 5,
     startArmor = 100,
     escortCount = 0,
+    spawnCobra = false,
   }) {
     this.isMultiplayer = false;
     this.world = new GameWorld({
       mapId,
       mode,
+      difficulty: normalizeDifficulty(difficulty),
       enableAllies,
       botCount,
     });
@@ -68,6 +71,9 @@ export class LocalTransport {
     });
     if (mode === GAME_MODES.CAMPAIGN || mode === GAME_MODES.COOP_WAVE) {
       this.world.spawnPlayerEscorts(player, escortCount);
+      if (spawnCobra) {
+        this.world.spawnCobraCar(player);
+      }
     }
     this.localPlayerId = player.id;
     this.accum = 0;
@@ -117,10 +123,12 @@ export class WebSocketTransport {
     roomId = 'room-1',
     mode = GAME_MODES.CAMPAIGN,
     mapId = 'compound_breach',
+    difficulty = DEFAULT_DIFFICULTY,
     playerName = 'Aeolus_01',
     loadout,
     startArmor = 100,
     escortCount = 0,
+    spawnCobra = false,
     onReady,
     onError,
   }) {
@@ -128,6 +136,7 @@ export class WebSocketTransport {
     this.wsUrl = normalizeWsUrl(wsUrl);
     this.localPlayerId = null;
     this.mapId = mapId;
+    this.difficulty = normalizeDifficulty(difficulty);
     this.mapDef = MAPS[mapId] || MAPS.pvp_crossfire;
     this.connected = false;
     this.welcomed = false;
@@ -176,10 +185,12 @@ export class WebSocketTransport {
           roomId,
           mode,
           mapId,
+          difficulty: this.difficulty,
           playerName,
           loadout,
           startArmor,
           escortCount,
+          spawnCobra,
         })
       );
     });
@@ -311,9 +322,26 @@ export class WebSocketTransport {
     }
   }
 
-  resetRoom({ mapId, mode, startArmor = 100, escortCount = 0 }) {
+  resetRoom({
+    mapId,
+    mode,
+    difficulty = DEFAULT_DIFFICULTY,
+    startArmor = 100,
+    escortCount = 0,
+    spawnCobra = false,
+  }) {
     if (this.connected && this.ws?.readyState === WebSocket.OPEN) {
-      this.ws.send(JSON.stringify({ type: 'resetRoom', mapId, mode, startArmor, escortCount }));
+      this.ws.send(
+        JSON.stringify({
+          type: 'resetRoom',
+          mapId,
+          mode,
+          difficulty: normalizeDifficulty(difficulty),
+          startArmor,
+          escortCount,
+          spawnCobra,
+        })
+      );
       return true;
     }
     return false;

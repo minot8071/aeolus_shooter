@@ -18,6 +18,57 @@ export const GAME_MODES = {
   COOP_WAVE: 'coop_wave',
 };
 
+export const DIFFICULTIES = {
+  recruit: {
+    id: 'recruit',
+    name: '新兵',
+    tierLabel: '簡單',
+    fullLabel: '新兵 (簡單)',
+    medal: 'bronze',
+    medalLabel: '銅章',
+    damageDealtMult: 1.2,
+    damageTakenMult: 0.9,
+    summary: '玩家傷害 +20% · 受到傷害 -10%',
+    rankOrder: 1,
+  },
+  veteran: {
+    id: 'veteran',
+    name: '老鳥',
+    tierLabel: '適中',
+    fullLabel: '老鳥 (適中)',
+    medal: 'silver',
+    medalLabel: '銀章',
+    damageDealtMult: 1.0,
+    damageTakenMult: 1.0,
+    summary: '標準傷害 100% · 標準受傷 100%',
+    rankOrder: 2,
+  },
+  elite: {
+    id: 'elite',
+    name: '精銳',
+    tierLabel: '困難',
+    fullLabel: '精銳 (困難)',
+    medal: 'gold',
+    medalLabel: '金章',
+    damageDealtMult: 0.9,
+    damageTakenMult: 1.1,
+    summary: '玩家傷害 -10% · 受到傷害 +10%',
+    rankOrder: 3,
+  },
+};
+
+export const DIFFICULTY_ORDER = ['recruit', 'veteran', 'elite'];
+
+export const DEFAULT_DIFFICULTY = 'veteran';
+
+export function normalizeDifficulty(diffId) {
+  return DIFFICULTIES[diffId] ? diffId : DEFAULT_DIFFICULTY;
+}
+
+export function getDifficultyConfig(diffId) {
+  return DIFFICULTIES[normalizeDifficulty(diffId)];
+}
+
 export const OBSTACLE_TYPES = {
   WALL: 'wall',                 // Solid building wall: blocks movement & bullets
   CRACKED_WALL: 'cracked_wall', // Breachable wall: destroyed by high explosives

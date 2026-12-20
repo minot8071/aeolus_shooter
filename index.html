@@ -62,10 +62,33 @@
           <article class="briefing-dossier">
             <div class="dossier-header">
               <h2 id="dossier-title" class="dossier-title">園區前哨突襲</h2>
-              <div id="dossier-rank" class="dossier-rank">階級: 新進隊員 (Recruit)</div>
+              <div class="dossier-badges">
+                <span id="dossier-clear-badge" class="dossier-clear-badge hidden"></span>
+                <div id="dossier-rank" class="dossier-rank">階級: 新進隊員 (Recruit)</div>
+              </div>
             </div>
             <p id="dossier-story" class="dossier-story"></p>
             <p id="dossier-tip" class="dossier-tip"></p>
+
+            <!-- Pre-Mission Difficulty Selector -->
+            <div id="difficulty-bar" class="difficulty-bar" role="group" aria-label="作戰難度選擇">
+              <span class="difficulty-label">作戰難度:</span>
+              <div class="difficulty-pills">
+                <button type="button" class="diff-pill medal-bronze" data-difficulty="recruit">
+                  <span class="diff-medal-dot bronze"></span>
+                  <span>新兵 <small>(簡單)</small></span>
+                </button>
+                <button type="button" class="diff-pill medal-silver active" data-difficulty="veteran">
+                  <span class="diff-medal-dot silver"></span>
+                  <span>老鳥 <small>(適中)</small></span>
+                </button>
+                <button type="button" class="diff-pill medal-gold" data-difficulty="elite">
+                  <span class="diff-medal-dot gold"></span>
+                  <span>精銳 <small>(困難)</small></span>
+                </button>
+              </div>
+              <span id="difficulty-effect-note" class="difficulty-effect-note">標準傷害 100% · 標準受傷 100%（通關授銀章）</span>
+            </div>
 
             <!-- Multiplayer / Co-op Config -->
             <div id="mp-config-panel" class="mp-config-panel hidden">
@@ -218,6 +241,10 @@
               <div class="kickback-label">後座</div>
               <div id="hud-kickback-val" class="kickback-val">0</div>
             </div>
+            <div class="dash-box hud-float-card">
+              <div class="kickback-label">翻滾</div>
+              <div id="hud-dash-val" class="dash-val ready">SPACE</div>
+            </div>
             <div id="hud-slot-strip" class="slot-strip">
               <button id="hud-slot-1" type="button" class="hud-slot-btn active" data-slot="1">
                 <span class="hud-slot-key">[1] 主武</span>
@@ -331,6 +358,18 @@
           </div>
         </div>
 
+        <div class="shop-cipher-box">
+          <div class="shop-cipher-head">
+            <span class="shop-item-title">📡 電報密文 (SECRET CIPHER)</span>
+            <span id="shop-cobra-badge" class="shop-cobra-badge hidden">🏎️ 眼鏡蛇跑車待命</span>
+          </div>
+          <div class="shop-cipher-row">
+            <input id="shop-cipher-input" type="text" maxlength="48" placeholder="輸入電報密文..." autocomplete="off" />
+            <button id="btn-redeem-cipher" type="button" class="shop-buy-btn">解碼電報</button>
+          </div>
+          <div id="shop-cipher-msg" class="shop-cipher-msg">輸入秘密軍方電報代碼，即可於下場戰役／合作關卡空投特別支援載具！</div>
+        </div>
+
         <div class="shop-footer-row">
           <span class="shop-footnote">※ 軍需物資於進入「戰役 / 合作關卡」時消耗生效（PvP 模式不套用）。</span>
           <button id="btn-close-shop" type="button" class="tactical-action-btn">完成整備</button>
@@ -342,8 +381,10 @@
     <div id="result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
       <div class="modal-card">
         <h2 id="result-title">任務完成！MISSION ACCOMPLISHED</h2>
+        <div id="result-medal-banner" class="result-medal-banner hidden"></div>
         <p id="result-sub" class="result-sub-text">成功肅清園區並搭上撤離直升機！</p>
         <div id="result-stats" class="modal-stats"></div>
+        <div id="result-tip" class="result-tip-box hidden"></div>
         <div class="modal-btn-row">
           <button id="btn-result-menu" type="button" class="tactical-action-btn secondary">返回大廳</button>
           <button id="btn-result-retry" type="button" class="tactical-action-btn secondary">再次挑戰</button>

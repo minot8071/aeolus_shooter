@@ -109,6 +109,17 @@ export class GameUI {
     this.hudReserve = document.getElementById('hud-reserve');
     this.hudObjectivePill = document.getElementById('hud-objective-pill');
     this.killFeedEl = document.getElementById('kill-feed');
+    this.lastKillFeedSig = '';
+    this.hudSlotEls = {};
+    for (const s of [1, 2, 3, 4]) {
+      const btn = document.getElementById(`hud-slot-${s}`);
+      if (btn) {
+        this.hudSlotEls[s] = {
+          btn,
+          nameEl: btn.querySelector('.hud-slot-name'),
+        };
+      }
+    }
     this.centerBanner = document.getElementById('center-banner');
 
     this.controlsModal = document.getElementById('controls-modal');
@@ -805,13 +816,16 @@ export class GameUI {
         : me.reserve;
 
       for (const s of [1, 2, 3, 4]) {
-        const btn = document.getElementById(`hud-slot-${s}`);
-        btn.classList.toggle('active', me.activeSlot === s);
+        const cached = this.hudSlotEls[s];
+        if (!cached) continue;
+        cached.btn.classList.toggle('active', me.activeSlot === s);
         const sw = me.slotWeapons?.[s];
-        if (sw) {
+        if (sw && cached.nameEl) {
           const sDef = WEAPONS[sw.id];
           const label = s === 3 ? `${sDef.name} (${sw.mag})` : sDef.name;
-          btn.querySelector('.hud-slot-name').textContent = label;
+          if (cached.nameEl.textContent !== label) {
+            cached.nameEl.textContent = label;
+          }
         }
       }
     }
@@ -857,13 +871,18 @@ export class GameUI {
       }
     }
 
-    // Kill Feed
-    this.killFeedEl.innerHTML = '';
-    for (const item of (snapshot.killFeed || []).slice(0, 4)) {
-      const div = document.createElement('div');
-      div.className = 'kill-item';
-      div.textContent = `${item.killer} ➔ ${item.victim}`;
-      this.killFeedEl.appendChild(div);
+    // Kill Feed (only rebuild DOM when contents actually change)
+    const topKills = (snapshot.killFeed || []).slice(0, 4);
+    const killSig = topKills.map((item) => `${item.killer}>${item.victim}:${item.time ?? ''}`).join('|');
+    if (killSig !== this.lastKillFeedSig) {
+      this.lastKillFeedSig = killSig;
+      this.killFeedEl.innerHTML = '';
+      for (const item of topKills) {
+        const div = document.createElement('div');
+        div.className = 'kill-item';
+        div.textContent = `${item.killer} ➔ ${item.victim}`;
+        this.killFeedEl.appendChild(div);
+      }
     }
   }
 

@@ -65,6 +65,10 @@ function createWsConnection(socket) {
       const data = typeof obj === 'string' ? obj : JSON.stringify(obj);
       socket.write(encodeWsFrame(data));
     },
+    sendFrame(frameBuf) {
+      if (!conn.open || socket.destroyed) return;
+      socket.write(frameBuf);
+    },
     on(evt, fn) {
       listeners[evt]?.push(fn);
     },
@@ -178,20 +182,36 @@ function getOrCreateRoom(
   return room;
 }
 
-// 60Hz Simulation Loop across active rooms
+// 60Hz Wall-Clock Real-Time Simulation Loop across active rooms
+let lastSimMs = performance.now();
+let simAccum = 0;
 setInterval(() => {
-  for (const [roomId, room] of rooms.entries()) {
-    if (room.clients.size === 0) {
-      rooms.delete(roomId);
-      continue;
-    }
-    room.world.step(DT);
-    const evts = room.world.consumeEvents();
-    if (evts.length) room.pendingEvents.push(...evts);
+  const nowMs = performance.now();
+  if (rooms.size === 0) {
+    lastSimMs = nowMs;
+    simAccum = 0;
+    return;
   }
-}, 1000 / 60).unref();
+  const elapsed = Math.min(0.12, Math.max(0, (nowMs - lastSimMs) / 1000));
+  lastSimMs = nowMs;
+  simAccum += elapsed;
+  let steps = 0;
+  while (simAccum >= DT && steps < 8) {
+    for (const [roomId, room] of rooms.entries()) {
+      if (room.clients.size === 0) {
+        rooms.delete(roomId);
+        continue;
+      }
+      room.world.step(DT);
+      const evts = room.world.consumeEvents();
+      if (evts.length) room.pendingEvents.push(...evts);
+    }
+    simAccum -= DT;
+    steps++;
+  }
+}, 16).unref();
 
-// 20Hz Network Snapshot Broadcast Loop
+// 30Hz Network Snapshot Broadcast Loop (encode once per room)
 setInterval(() => {
   for (const room of rooms.values()) {
     if (room.clients.size === 0) continue;
@@ -201,8 +221,9 @@ setInterval(() => {
       events: room.pendingEvents,
     });
     room.pendingEvents = [];
+    const frameBuf = encodeWsFrame(packet);
     for (const ws of room.clients.values()) {
-      ws.send(packet);
+      ws.sendFrame(frameBuf);
     }
   }
 }, SNAPSHOT_INTERVAL_MS).unref();

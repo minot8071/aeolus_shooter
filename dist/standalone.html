@@ -1923,7 +1923,7 @@ body {
 // Shared constants between Client and Authoritative Multiplayer Server
 const TICK_RATE = 60;
 const DT = 1 / TICK_RATE;
-const SNAPSHOT_INTERVAL_MS = 50; // 20Hz network state sync
+const SNAPSHOT_INTERVAL_MS = 33; // 30Hz network state sync
 const TEAMS = {
   FFA: 0,
   ALPHA: 1,   // Player & Allied Squad (US / Coalition Olive & Tan)
@@ -4333,12 +4333,15 @@ class GameWorld {
       score: 0,
       shotsFired: 0,
       shotsHit: 0,
+      lastAckTime: 0,
       aiState: {
         strafeDir: Math.random() < 0.5 ? 1 : -1,
         strafeTimer: 1 + Math.random() * 1.5,
         nadeCooldown: 4 + Math.random() * 4,
         burstTimer: 0,
         targetId: null,
+        cachedSpotId: null,
+        scanTicks: 0,
         homeX: x,
         homeY: y,
         patrolX: x,
@@ -4417,6 +4420,8 @@ class GameWorld {
       reload: false,
       dash: false,
       selectSlot: 0,
+      clientTime: 0,
+      elapsedMs: 0,
     });
     return player;
   }
@@ -4571,6 +4576,10 @@ class GameWorld {
     if (cmd.dash) prev.dash = true;
     if (cmd.selectSlot >= 1 && cmd.selectSlot <= 4) {
       prev.selectSlot = cmd.selectSlot;
+    }
+    if (Number.isFinite(cmd.clientTime) && cmd.clientTime > 0) {
+      prev.clientTime = cmd.clientTime;
+      prev.elapsedMs = 0;
     }
   }
 
@@ -4822,6 +4831,11 @@ class GameWorld {
     }
 
     u.angle = Math.atan2(inp.aimY - u.y, inp.aimX - u.x);
+
+    if (inp.clientTime > 0) {
+      inp.elapsedMs = Math.min(250, (inp.elapsedMs || 0) + dt * 1000);
+      u.lastAckTime = Math.round(inp.clientTime + inp.elapsedMs);
+    }
 
     if (u.stunTimer > 0) {
       u.vx = 0;
@@ -5221,19 +5235,35 @@ class GameWorld {
     let spottedTarget = null;
     let spottedDist = Infinity;
 
-    for (const other of this.units.values()) {
-      if (!other.alive || !this.areHostile(u, other)) continue;
-      const d = dist(u.x, u.y, other.x, other.y);
-      if (d > effectiveSight) continue;
-      if (!this.hasLineOfSight(u.x, u.y, other.x, other.y)) continue;
+    if ((st.scanTicks || 0) <= 0) {
+      st.scanTicks = 2;
+      for (const other of this.units.values()) {
+        if (!other.alive || !this.areHostile(u, other)) continue;
+        const d = dist(u.x, u.y, other.x, other.y);
+        if (d > effectiveSight) continue;
+        if (!this.hasLineOfSight(u.x, u.y, other.x, other.y)) continue;
 
-      const angTo = Math.atan2(other.y - u.y, other.x - u.x);
-      const inCone = Math.abs(normalizeAngle(angTo - u.angle)) <= 1.4; // ~160 deg front vision cone
-      const closeAwareness = d <= 195;
-      if (st.alertState !== 'idle' || closeAwareness || inCone) {
-        if (d < spottedDist) {
-          spottedDist = d;
-          spottedTarget = other;
+        const angTo = Math.atan2(other.y - u.y, other.x - u.x);
+        const inCone = Math.abs(normalizeAngle(angTo - u.angle)) <= 1.4; // ~160 deg front vision cone
+        const closeAwareness = d <= 195;
+        if (st.alertState !== 'idle' || closeAwareness || inCone) {
+          if (d < spottedDist) {
+            spottedDist = d;
+            spottedTarget = other;
+          }
+        }
+      }
+      st.cachedSpotId = spottedTarget ? spottedTarget.id : null;
+    } else {
+      st.scanTicks--;
+      if (st.cachedSpotId) {
+        const cached = this.units.get(st.cachedSpotId);
+        if (cached && cached.alive && this.areHostile(u, cached)) {
+          const d = dist(u.x, u.y, cached.x, cached.y);
+          if (d <= effectiveSight) {
+            spottedTarget = cached;
+            spottedDist = d;
+          }
         }
       }
     }
@@ -6490,14 +6520,15 @@ class GameWorld {
   }
 
   /**
-   * Compact JSON-serializable state snapshot for 20Hz multiplayer WebSocket broadcast
+   * Compact JSON-serializable state snapshot for 30Hz multiplayer WebSocket broadcast
    */
   getSnapshot() {
     const units = [];
     for (const u of this.units.values()) {
+      if (!u.alive && !u.isHuman && !u.isBotPlayer && !u.isAlly) continue;
       const activeWep = u.weapons[u.activeSlot];
       const def = WEAPONS[activeWep.id];
-      units.push({
+      const unitSnap = {
         id: u.id,
         name: u.name,
         x: Math.round(u.x * 10) / 10,
@@ -6516,36 +6547,15 @@ class GameWorld {
         isMutant: u.isMutant,
         isCobraCar: Boolean(u.isCobraCar),
         alive: u.alive,
-        respawnTimer: Math.round(u.respawnTimer * 10) / 10,
         hp: Math.ceil(u.hp),
         maxHp: u.maxHp,
         armor: Math.ceil(u.armor),
         maxArmor: u.maxArmor,
         activeSlot: u.activeSlot,
         weaponId: activeWep.id,
-        mag: activeWep.mag,
-        reserve: activeWep.reserve,
-        reloading: activeWep.reloading,
-        reloadProgress: activeWep.reloading
-          ? clamp(1 - activeWep.reloadTimer / (def?.reloadTime || 1), 0, 1)
-          : 0,
-        grenadesLeft: u.weapons[3].mag,
-        slotWeapons: {
-          1: { id: u.weapons[1].id, mag: u.weapons[1].mag, reserve: u.weapons[1].reserve },
-          2: { id: u.weapons[2].id, mag: u.weapons[2].mag, reserve: u.weapons[2].reserve },
-          3: { id: u.weapons[3].id, mag: u.weapons[3].mag, reserve: u.weapons[3].reserve },
-          4: { id: u.weapons[4].id, mag: u.weapons[4].mag, reserve: u.weapons[4].reserve },
-        },
-        kickback: Math.round(u.kickback * 10) / 10,
-        dashTimer: u.dashTimer,
-        dashCooldown: Math.round(u.dashCooldown * 10) / 10,
-        stunTimer: u.stunTimer,
-        burnTimer: u.burnTimer,
-        kills: u.kills,
-        deaths: u.deaths,
-        score: u.score,
-        shotsFired: u.shotsFired,
-        shotsHit: u.shotsHit,
+        dashTimer: Math.round(u.dashTimer * 100) / 100,
+        stunTimer: Math.round(u.stunTimer * 100) / 100,
+        burnTimer: Math.round(u.burnTimer * 100) / 100,
         alertState: u.aiState?.alertState || 'idle',
         alertBadge: u.aiState?.badgeTimer > 0 ? u.aiState.badgeType : null,
         lungeState:
@@ -6554,7 +6564,48 @@ class GameWorld {
             : u.aiState?.lungeTimer > 0
               ? 'lunge'
               : null,
-      });
+      };
+      if (u.isHuman) {
+        unitSnap.ackTime = u.lastAckTime || 0;
+        unitSnap.respawnTimer = Math.round(u.respawnTimer * 10) / 10;
+        unitSnap.mag = activeWep.mag;
+        unitSnap.reserve = activeWep.reserve;
+        unitSnap.reloading = activeWep.reloading;
+        unitSnap.reloadProgress = activeWep.reloading
+          ? clamp(1 - activeWep.reloadTimer / (def?.reloadTime || 1), 0, 1)
+          : 0;
+        unitSnap.grenadesLeft = u.weapons[3].mag;
+        unitSnap.slotWeapons = {
+          1: { id: u.weapons[1].id, mag: u.weapons[1].mag, reserve: u.weapons[1].reserve },
+          2: { id: u.weapons[2].id, mag: u.weapons[2].mag, reserve: u.weapons[2].reserve },
+          3: { id: u.weapons[3].id, mag: u.weapons[3].mag, reserve: u.weapons[3].reserve },
+          4: { id: u.weapons[4].id, mag: u.weapons[4].mag, reserve: u.weapons[4].reserve },
+        };
+        unitSnap.kickback = Math.round(u.kickback * 10) / 10;
+        unitSnap.dashCooldown = Math.round(u.dashCooldown * 10) / 10;
+        unitSnap.kills = u.kills;
+        unitSnap.deaths = u.deaths;
+        unitSnap.score = u.score;
+        unitSnap.shotsFired = u.shotsFired;
+        unitSnap.shotsHit = u.shotsHit;
+      } else if (u.isBotPlayer) {
+        unitSnap.kills = u.kills;
+        unitSnap.deaths = u.deaths;
+        unitSnap.score = u.score;
+      }
+      units.push(unitSnap);
+    }
+
+    const modifiedObstacles = [];
+    for (const o of this.obstacles) {
+      if (o.destroyed || (o.maxHp && o.hp < o.maxHp)) {
+        modifiedObstacles.push({
+          id: o.id,
+          destroyed: o.destroyed,
+          hp: o.hp ? Math.ceil(o.hp) : undefined,
+          maxHp: o.maxHp,
+        });
+      }
     }
 
     return {
@@ -6577,6 +6628,8 @@ class GameWorld {
         weaponId: p.weaponId,
         x: Math.round(p.x),
         y: Math.round(p.y),
+        vx: Math.round(p.vx),
+        vy: Math.round(p.vy),
         prevX: Math.round(p.prevX),
         prevY: Math.round(p.prevY),
         angle: Math.round(p.angle * 100) / 100,
@@ -6599,6 +6652,8 @@ class GameWorld {
         weaponId: g.weaponId,
         x: Math.round(g.x),
         y: Math.round(g.y),
+        vx: Math.round(g.vx || 0),
+        vy: Math.round(g.vy || 0),
         heightZ: Math.round(g.heightZ),
         fuse: Math.round(g.fuse * 100) / 100,
       })),
@@ -6609,12 +6664,7 @@ class GameWorld {
         r: hz.r,
         life: Math.round(hz.life * 10) / 10,
       })),
-      obstacles: this.obstacles.map((o) => ({
-        id: o.id,
-        destroyed: o.destroyed,
-        hp: o.hp ? Math.ceil(o.hp) : undefined,
-        maxHp: o.maxHp,
-      })),
+      obstacles: modifiedObstacles,
       pickups: this.pickups.map((pk) => ({
         id: pk.id,
         x: pk.x,
@@ -6936,6 +6986,120 @@ class SoundEngine {
 // Unified Network Transport Layer
 // - LocalTransport: Zero-latency in-browser simulation for Campaign / Bot PvP / Co-op
 // - WebSocketTransport: Live multiplayer client connecting to Node.js Authoritative Server
+
+
+
+
+function clamp(v, min, max) {
+  return v < min ? min : v > max ? max : v;
+}
+
+function lerpAngle(from, to, t) {
+  let diff = to - from;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  while (diff < -Math.PI) diff += Math.PI * 2;
+  return from + diff * t;
+}
+
+function resolvePredictedCollisions(pos, radius, mapDef, destroyedIds) {
+  if (!mapDef) return;
+  const obstacles = mapDef.obstacles || [];
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i < obstacles.length; i++) {
+      if (destroyedIds && destroyedIds.has(`obs_${i}`)) continue;
+      const obs = obstacles[i];
+      const cx = clamp(pos.x, obs.x, obs.x + obs.w);
+      const cy = clamp(pos.y, obs.y, obs.y + obs.h);
+      const dx = pos.x - cx;
+      const dy = pos.y - cy;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < radius * radius) {
+        if (d2 > 1e-6) {
+          const d = Math.sqrt(d2);
+          const push = radius - d;
+          pos.x += (dx / d) * push;
+          pos.y += (dy / d) * push;
+        } else {
+          const left = pos.x - obs.x;
+          const right = obs.x + obs.w - pos.x;
+          const top = pos.y - obs.y;
+          const bottom = obs.y + obs.h - pos.y;
+          const m = Math.min(left, right, top, bottom);
+          if (m === left) pos.x = obs.x - radius;
+          else if (m === right) pos.x = obs.x + obs.w + radius;
+          else if (m === top) pos.y = obs.y - radius;
+          else pos.y = obs.y + obs.h + radius;
+        }
+      }
+    }
+  }
+  pos.x = clamp(pos.x, radius + 8, mapDef.width - radius - 8);
+  pos.y = clamp(pos.y, radius + 8, mapDef.height - radius - 8);
+}
+
+function hitsSolidObstacle(x, y, mapDef, destroyedIds) {
+  if (!mapDef) return false;
+  const obstacles = mapDef.obstacles || [];
+  for (let i = 0; i < obstacles.length; i++) {
+    if (destroyedIds && destroyedIds.has(`obs_${i}`)) continue;
+    const obs = obstacles[i];
+    if (obs.type === OBSTACLE_TYPES.WINDOW || obs.type === OBSTACLE_TYPES.WATER) continue;
+    if (x >= obs.x && x <= obs.x + obs.w && y >= obs.y && y <= obs.y + obs.h) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function stepPredictedUnit(state, entry, mapDef, destroyedIds) {
+  const stepDt = entry.dt;
+  if (state.dashCooldown > 0) state.dashCooldown = Math.max(0, state.dashCooldown - stepDt);
+  if (state.dashTimer > 0) state.dashTimer = Math.max(0, state.dashTimer - stepDt);
+
+  if (entry.stunned) return;
+
+  if (entry.dashTriggered && state.dashCooldown <= 0) {
+    let dx = entry.moveX;
+    let dy = entry.moveY;
+    const len = Math.hypot(dx, dy);
+    if (len > 0.05) {
+      dx /= len;
+      dy /= len;
+    } else {
+      dx = Math.cos(entry.aimAngle || state.hullAngle || 0);
+      dy = Math.sin(entry.aimAngle || state.hullAngle || 0);
+    }
+    state.dashDirX = dx;
+    state.dashDirY = dy;
+    state.dashTimer = 0.2;
+    state.dashCooldown = 1.45;
+  }
+
+  const baseSpeed = 224;
+  let vx = 0;
+  let vy = 0;
+  if (state.dashTimer > 0) {
+    vx = state.dashDirX * baseSpeed * 2.55;
+    vy = state.dashDirY * baseSpeed * 2.55;
+  } else {
+    let mx = entry.moveX;
+    let my = entry.moveY;
+    const mlen = Math.hypot(mx, my);
+    if (mlen > 1) {
+      mx /= mlen;
+      my /= mlen;
+    }
+    vx = mx * baseSpeed * (entry.speedMult || 1);
+    vy = my * baseSpeed * (entry.speedMult || 1);
+    if (mlen > 0.1) {
+      state.hullAngle = Math.atan2(my, mx);
+    }
+  }
+
+  state.x += vx * stepDt;
+  state.y += vy * stepDt;
+  resolvePredictedCollisions(state, 16, mapDef, destroyedIds);
+}
 function normalizeWsUrl(rawUrl) {
   const s = String(rawUrl || '').trim();
   if (!s) {
@@ -7076,6 +7240,16 @@ class WebSocketTransport {
     this.pingMs = 0;
     this.lastPingSent = 0;
     this.queuedEdges = {};
+    this.localDashEdge = false;
+    this.lastSentMoveX = 0;
+    this.lastSentMoveY = 0;
+    this.lastSentShooting = false;
+    this.snapshotAge = 0;
+    this.destroyedObsIds = new Set();
+    this.predLocal = null;
+    this.corrX = 0;
+    this.corrY = 0;
+    this.inputHistory = [];
     this.onReady = onReady;
 
     const failOnce = (msg) => {
@@ -7133,9 +7307,36 @@ class WebSocketTransport {
           this.mapId = packet.mapId;
           this.mapDef = MAPS[packet.mapId] || MAPS.pvp_crossfire;
           this.latestSnapshot = packet.snapshot;
+          this.snapshotAge = 0;
+          this.inputHistory = [];
+          this.corrX = 0;
+          this.corrY = 0;
+          this.displayUnits.clear();
+          this.destroyedObsIds = new Set();
+          for (const o of packet.snapshot?.obstacles || []) {
+            if (o.destroyed) this.destroyedObsIds.add(o.id);
+          }
+          const me = packet.snapshot?.units?.find((u) => u.id === this.localPlayerId);
+          this.predLocal = me
+            ? {
+                x: me.x,
+                y: me.y,
+                hullAngle: me.hullAngle || 0,
+                dashTimer: me.dashTimer || 0,
+                dashCooldown: me.dashCooldown || 0,
+                dashDirX: 0,
+                dashDirY: 0,
+              }
+            : null;
           if (this.onReady) this.onReady(packet);
         } else if (packet.type === 'state') {
           this.latestSnapshot = packet.snapshot;
+          this.snapshotAge = 0;
+          this.destroyedObsIds = new Set();
+          for (const o of packet.snapshot?.obstacles || []) {
+            if (o.destroyed) this.destroyedObsIds.add(o.id);
+          }
+          this.reconcileLocalPrediction(packet.snapshot);
           if (packet.events?.length) {
             this.pendingEvents.push(...packet.events);
           }
@@ -7164,43 +7365,131 @@ class WebSocketTransport {
     return this.mapDef;
   }
 
+  reconcileLocalPrediction(snapshot) {
+    const me = snapshot?.units?.find((u) => u.id === this.localPlayerId);
+    if (!me || !me.alive) {
+      this.predLocal = me
+        ? {
+            x: me.x,
+            y: me.y,
+            hullAngle: me.hullAngle || 0,
+            dashTimer: 0,
+            dashCooldown: me.dashCooldown || 0,
+            dashDirX: 0,
+            dashDirY: 0,
+          }
+        : null;
+      this.corrX = 0;
+      this.corrY = 0;
+      this.inputHistory = [];
+      return;
+    }
+
+    if (!this.predLocal) {
+      this.predLocal = {
+        x: me.x,
+        y: me.y,
+        hullAngle: me.hullAngle || 0,
+        dashTimer: me.dashTimer || 0,
+        dashCooldown: me.dashCooldown || 0,
+        dashDirX: 0,
+        dashDirY: 0,
+      };
+      this.corrX = 0;
+      this.corrY = 0;
+      return;
+    }
+
+    const oldVisX = this.predLocal.x + this.corrX;
+    const oldVisY = this.predLocal.y + this.corrY;
+    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const ackTime = me.ackTime || 0;
+    const cutoff = nowMs - 1200;
+
+    if (ackTime > 0) {
+      this.inputHistory = this.inputHistory.filter(
+        (entry) => entry.tEnd > ackTime && entry.tEnd >= cutoff
+      );
+    } else {
+      this.inputHistory = [];
+    }
+
+    const reconciled = {
+      x: me.x,
+      y: me.y,
+      hullAngle: me.hullAngle || 0,
+      dashTimer: me.dashTimer || 0,
+      dashCooldown: me.dashCooldown || 0,
+      dashDirX: this.predLocal.dashDirX || 0,
+      dashDirY: this.predLocal.dashDirY || 0,
+    };
+
+    for (const entry of this.inputHistory) {
+      stepPredictedUnit(reconciled, entry, this.mapDef, this.destroyedObsIds);
+    }
+
+    this.predLocal = reconciled;
+    const dx = oldVisX - reconciled.x;
+    const dy = oldVisY - reconciled.y;
+    if (Math.hypot(dx, dy) > 110) {
+      this.corrX = 0;
+      this.corrY = 0;
+    } else {
+      this.corrX = dx;
+      this.corrY = dy;
+    }
+  }
+
   sendInput(inputCmd) {
     // Preserve edge-triggered commands until next network packet send
     if (inputCmd.reload) this.queuedEdges.reload = true;
     if (inputCmd.quickGrenade) this.queuedEdges.quickGrenade = true;
-    if (inputCmd.dash) this.queuedEdges.dash = true;
+    if (inputCmd.dash) {
+      this.queuedEdges.dash = true;
+      this.localDashEdge = true;
+    }
     if (inputCmd.selectSlot) this.queuedEdges.selectSlot = inputCmd.selectSlot;
     this.latestInput = inputCmd;
   }
 
   update(frameDt) {
-    this.sendAccum += frameDt;
+    const dt = Math.min(0.1, Math.max(0.001, frameDt));
+    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    this.sendAccum += dt;
     const hasEdge =
       this.queuedEdges.reload ||
       this.queuedEdges.quickGrenade ||
       this.queuedEdges.dash ||
       this.queuedEdges.selectSlot;
+    const stateChanged =
+      this.latestInput &&
+      (this.latestInput.moveX !== this.lastSentMoveX ||
+        this.latestInput.moveY !== this.lastSentMoveY ||
+        Boolean(this.latestInput.shooting) !== this.lastSentShooting);
 
     if (
       this.connected &&
       this.ws?.readyState === WebSocket.OPEN &&
       this.latestInput &&
-      (this.sendAccum >= 1 / 30 || hasEdge)
+      (hasEdge || stateChanged || this.sendAccum >= 1 / 40)
     ) {
       this.sendAccum = 0;
+      this.lastSentMoveX = this.latestInput.moveX || 0;
+      this.lastSentMoveY = this.latestInput.moveY || 0;
+      this.lastSentShooting = Boolean(this.latestInput.shooting);
       this.ws.send(
         JSON.stringify({
           type: 'input',
           cmd: {
             ...this.latestInput,
             ...this.queuedEdges,
+            clientTime: Math.round(nowMs),
           },
         })
       );
       this.queuedEdges = {};
     }
 
-    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
     if (
       this.connected &&
       this.ws?.readyState === WebSocket.OPEN &&
@@ -7210,21 +7499,116 @@ class WebSocketTransport {
       this.ws.send(JSON.stringify({ type: 'ping', clientTime: this.lastPingSent }));
     }
 
-    // Smooth entity interpolation between 20Hz snapshots
+    // Step local player prediction immediately so movement & aiming feel zero-latency
+    const meServer = this.latestSnapshot?.units?.find((u) => u.id === this.localPlayerId);
+    const dashTriggered = this.localDashEdge;
+    this.localDashEdge = false;
+    if (meServer && meServer.alive && this.predLocal && this.latestInput) {
+      const wepDef = WEAPONS[meServer.weaponId];
+      const aimAngle = Math.atan2(
+        this.latestInput.aimY - (this.predLocal.y + this.corrY),
+        this.latestInput.aimX - (this.predLocal.x + this.corrX)
+      );
+      const entry = {
+        tEnd: nowMs,
+        dt,
+        moveX: clamp(Number(this.latestInput.moveX) || 0, -1, 1),
+        moveY: clamp(Number(this.latestInput.moveY) || 0, -1, 1),
+        speedMult: wepDef?.speedMult || 1,
+        stunned: (meServer.stunTimer || 0) > 0,
+        dashTriggered,
+        aimAngle,
+      };
+      stepPredictedUnit(this.predLocal, entry, this.mapDef, this.destroyedObsIds);
+      this.inputHistory.push(entry);
+      if (this.inputHistory.length > 180) {
+        this.inputHistory.splice(0, this.inputHistory.length - 180);
+      }
+      const decay = Math.exp(-16 * dt);
+      this.corrX *= decay;
+      this.corrY *= decay;
+    }
+
+    // Smooth remote entity interpolation + projectile/grenade extrapolation between 30Hz snapshots
+    this.snapshotAge = Math.min(0.1, this.snapshotAge + dt);
+    const extrapDt = Math.min(0.055, this.snapshotAge);
     let interpolated = this.latestSnapshot;
     if (this.latestSnapshot) {
-      const lerpFactor = Math.min(1, frameDt * 18);
+      const lerpFactor = Math.min(1, dt * 22);
+      const seenIds = new Set();
       const units = this.latestSnapshot.units.map((u) => {
-        const prev = this.displayUnits.get(u.id);
-        if (!prev || Math.hypot(u.x - prev.x, u.y - prev.y) > 160) {
-          this.displayUnits.set(u.id, { x: u.x, y: u.y });
-          return u;
+        seenIds.add(u.id);
+        if (u.id === this.localPlayerId && u.alive && this.predLocal) {
+          const visX = this.predLocal.x + this.corrX;
+          const visY = this.predLocal.y + this.corrY;
+          const instantAngle = this.latestInput
+            ? Math.atan2(this.latestInput.aimY - visY, this.latestInput.aimX - visX)
+            : u.angle;
+          return {
+            ...u,
+            x: visX,
+            y: visY,
+            angle: instantAngle,
+            hullAngle: this.predLocal.hullAngle,
+            dashTimer: Math.max(u.dashTimer || 0, this.predLocal.dashTimer || 0),
+          };
         }
-        prev.x += (u.x - prev.x) * lerpFactor;
-        prev.y += (u.y - prev.y) * lerpFactor;
-        return { ...u, x: prev.x, y: prev.y };
+
+        const targetX = u.x + (u.vx || 0) * extrapDt;
+        const targetY = u.y + (u.vy || 0) * extrapDt;
+        const prev = this.displayUnits.get(u.id);
+        if (!prev || Math.hypot(targetX - prev.x, targetY - prev.y) > 160) {
+          this.displayUnits.set(u.id, {
+            x: targetX,
+            y: targetY,
+            angle: u.angle || 0,
+            hullAngle: u.hullAngle || 0,
+          });
+          return { ...u, x: targetX, y: targetY };
+        }
+        prev.x += (targetX - prev.x) * lerpFactor;
+        prev.y += (targetY - prev.y) * lerpFactor;
+        prev.angle = lerpAngle(prev.angle, u.angle || 0, lerpFactor);
+        prev.hullAngle = lerpAngle(prev.hullAngle, u.hullAngle || 0, lerpFactor);
+        return {
+          ...u,
+          x: prev.x,
+          y: prev.y,
+          angle: prev.angle,
+          hullAngle: prev.hullAngle,
+        };
       });
-      interpolated = { ...this.latestSnapshot, units };
+      for (const id of this.displayUnits.keys()) {
+        if (!seenIds.has(id)) this.displayUnits.delete(id);
+      }
+
+      const projExtrapDt = this.snapshotAge;
+      const projectiles = (this.latestSnapshot.projectiles || []).map((p) => {
+        if (!p.vx && !p.vy) return p;
+        const dx = (p.vx || 0) * projExtrapDt;
+        const dy = (p.vy || 0) * projExtrapDt;
+        const nx = p.x + dx;
+        const ny = p.y + dy;
+        if (hitsSolidObstacle(nx, ny, this.mapDef, this.destroyedObsIds)) {
+          return p;
+        }
+        return {
+          ...p,
+          x: nx,
+          y: ny,
+          prevX: p.prevX + dx,
+          prevY: p.prevY + dy,
+        };
+      });
+
+      const grenades = (this.latestSnapshot.grenades || []).map((g) => ({
+        ...g,
+        x: g.x + (g.vx || 0) * extrapDt,
+        y: g.y + (g.vy || 0) * extrapDt,
+        fuse: Math.max(0, (g.fuse || 0) - this.snapshotAge),
+      }));
+
+      interpolated = { ...this.latestSnapshot, units, projectiles, grenades };
     }
 
     const events = this.pendingEvents;
@@ -9827,6 +10211,17 @@ class GameUI {
     this.hudReserve = document.getElementById('hud-reserve');
     this.hudObjectivePill = document.getElementById('hud-objective-pill');
     this.killFeedEl = document.getElementById('kill-feed');
+    this.lastKillFeedSig = '';
+    this.hudSlotEls = {};
+    for (const s of [1, 2, 3, 4]) {
+      const btn = document.getElementById(`hud-slot-${s}`);
+      if (btn) {
+        this.hudSlotEls[s] = {
+          btn,
+          nameEl: btn.querySelector('.hud-slot-name'),
+        };
+      }
+    }
     this.centerBanner = document.getElementById('center-banner');
 
     this.controlsModal = document.getElementById('controls-modal');
@@ -10523,13 +10918,16 @@ class GameUI {
         : me.reserve;
 
       for (const s of [1, 2, 3, 4]) {
-        const btn = document.getElementById(`hud-slot-${s}`);
-        btn.classList.toggle('active', me.activeSlot === s);
+        const cached = this.hudSlotEls[s];
+        if (!cached) continue;
+        cached.btn.classList.toggle('active', me.activeSlot === s);
         const sw = me.slotWeapons?.[s];
-        if (sw) {
+        if (sw && cached.nameEl) {
           const sDef = WEAPONS[sw.id];
           const label = s === 3 ? `${sDef.name} (${sw.mag})` : sDef.name;
-          btn.querySelector('.hud-slot-name').textContent = label;
+          if (cached.nameEl.textContent !== label) {
+            cached.nameEl.textContent = label;
+          }
         }
       }
     }
@@ -10575,13 +10973,18 @@ class GameUI {
       }
     }
 
-    // Kill Feed
-    this.killFeedEl.innerHTML = '';
-    for (const item of (snapshot.killFeed || []).slice(0, 4)) {
-      const div = document.createElement('div');
-      div.className = 'kill-item';
-      div.textContent = `${item.killer} ➔ ${item.victim}`;
-      this.killFeedEl.appendChild(div);
+    // Kill Feed (only rebuild DOM when contents actually change)
+    const topKills = (snapshot.killFeed || []).slice(0, 4);
+    const killSig = topKills.map((item) => `${item.killer}>${item.victim}:${item.time ?? ''}`).join('|');
+    if (killSig !== this.lastKillFeedSig) {
+      this.lastKillFeedSig = killSig;
+      this.killFeedEl.innerHTML = '';
+      for (const item of topKills) {
+        const div = document.createElement('div');
+        div.className = 'kill-item';
+        div.textContent = `${item.killer} ➔ ${item.victim}`;
+        this.killFeedEl.appendChild(div);
+      }
     }
   }
 

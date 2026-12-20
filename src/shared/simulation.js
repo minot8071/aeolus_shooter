@@ -532,12 +532,15 @@ export class GameWorld {
       score: 0,
       shotsFired: 0,
       shotsHit: 0,
+      lastAckTime: 0,
       aiState: {
         strafeDir: Math.random() < 0.5 ? 1 : -1,
         strafeTimer: 1 + Math.random() * 1.5,
         nadeCooldown: 4 + Math.random() * 4,
         burstTimer: 0,
         targetId: null,
+        cachedSpotId: null,
+        scanTicks: 0,
         homeX: x,
         homeY: y,
         patrolX: x,
@@ -616,6 +619,8 @@ export class GameWorld {
       reload: false,
       dash: false,
       selectSlot: 0,
+      clientTime: 0,
+      elapsedMs: 0,
     });
     return player;
   }
@@ -770,6 +775,10 @@ export class GameWorld {
     if (cmd.dash) prev.dash = true;
     if (cmd.selectSlot >= 1 && cmd.selectSlot <= 4) {
       prev.selectSlot = cmd.selectSlot;
+    }
+    if (Number.isFinite(cmd.clientTime) && cmd.clientTime > 0) {
+      prev.clientTime = cmd.clientTime;
+      prev.elapsedMs = 0;
     }
   }
 
@@ -1021,6 +1030,11 @@ export class GameWorld {
     }
 
     u.angle = Math.atan2(inp.aimY - u.y, inp.aimX - u.x);
+
+    if (inp.clientTime > 0) {
+      inp.elapsedMs = Math.min(250, (inp.elapsedMs || 0) + dt * 1000);
+      u.lastAckTime = Math.round(inp.clientTime + inp.elapsedMs);
+    }
 
     if (u.stunTimer > 0) {
       u.vx = 0;
@@ -1420,19 +1434,35 @@ export class GameWorld {
     let spottedTarget = null;
     let spottedDist = Infinity;
 
-    for (const other of this.units.values()) {
-      if (!other.alive || !this.areHostile(u, other)) continue;
-      const d = dist(u.x, u.y, other.x, other.y);
-      if (d > effectiveSight) continue;
-      if (!this.hasLineOfSight(u.x, u.y, other.x, other.y)) continue;
+    if ((st.scanTicks || 0) <= 0) {
+      st.scanTicks = 2;
+      for (const other of this.units.values()) {
+        if (!other.alive || !this.areHostile(u, other)) continue;
+        const d = dist(u.x, u.y, other.x, other.y);
+        if (d > effectiveSight) continue;
+        if (!this.hasLineOfSight(u.x, u.y, other.x, other.y)) continue;
 
-      const angTo = Math.atan2(other.y - u.y, other.x - u.x);
-      const inCone = Math.abs(normalizeAngle(angTo - u.angle)) <= 1.4; // ~160 deg front vision cone
-      const closeAwareness = d <= 195;
-      if (st.alertState !== 'idle' || closeAwareness || inCone) {
-        if (d < spottedDist) {
-          spottedDist = d;
-          spottedTarget = other;
+        const angTo = Math.atan2(other.y - u.y, other.x - u.x);
+        const inCone = Math.abs(normalizeAngle(angTo - u.angle)) <= 1.4; // ~160 deg front vision cone
+        const closeAwareness = d <= 195;
+        if (st.alertState !== 'idle' || closeAwareness || inCone) {
+          if (d < spottedDist) {
+            spottedDist = d;
+            spottedTarget = other;
+          }
+        }
+      }
+      st.cachedSpotId = spottedTarget ? spottedTarget.id : null;
+    } else {
+      st.scanTicks--;
+      if (st.cachedSpotId) {
+        const cached = this.units.get(st.cachedSpotId);
+        if (cached && cached.alive && this.areHostile(u, cached)) {
+          const d = dist(u.x, u.y, cached.x, cached.y);
+          if (d <= effectiveSight) {
+            spottedTarget = cached;
+            spottedDist = d;
+          }
         }
       }
     }
@@ -2689,14 +2719,15 @@ export class GameWorld {
   }
 
   /**
-   * Compact JSON-serializable state snapshot for 20Hz multiplayer WebSocket broadcast
+   * Compact JSON-serializable state snapshot for 30Hz multiplayer WebSocket broadcast
    */
   getSnapshot() {
     const units = [];
     for (const u of this.units.values()) {
+      if (!u.alive && !u.isHuman && !u.isBotPlayer && !u.isAlly) continue;
       const activeWep = u.weapons[u.activeSlot];
       const def = WEAPONS[activeWep.id];
-      units.push({
+      const unitSnap = {
         id: u.id,
         name: u.name,
         x: Math.round(u.x * 10) / 10,
@@ -2715,36 +2746,15 @@ export class GameWorld {
         isMutant: u.isMutant,
         isCobraCar: Boolean(u.isCobraCar),
         alive: u.alive,
-        respawnTimer: Math.round(u.respawnTimer * 10) / 10,
         hp: Math.ceil(u.hp),
         maxHp: u.maxHp,
         armor: Math.ceil(u.armor),
         maxArmor: u.maxArmor,
         activeSlot: u.activeSlot,
         weaponId: activeWep.id,
-        mag: activeWep.mag,
-        reserve: activeWep.reserve,
-        reloading: activeWep.reloading,
-        reloadProgress: activeWep.reloading
-          ? clamp(1 - activeWep.reloadTimer / (def?.reloadTime || 1), 0, 1)
-          : 0,
-        grenadesLeft: u.weapons[3].mag,
-        slotWeapons: {
-          1: { id: u.weapons[1].id, mag: u.weapons[1].mag, reserve: u.weapons[1].reserve },
-          2: { id: u.weapons[2].id, mag: u.weapons[2].mag, reserve: u.weapons[2].reserve },
-          3: { id: u.weapons[3].id, mag: u.weapons[3].mag, reserve: u.weapons[3].reserve },
-          4: { id: u.weapons[4].id, mag: u.weapons[4].mag, reserve: u.weapons[4].reserve },
-        },
-        kickback: Math.round(u.kickback * 10) / 10,
-        dashTimer: u.dashTimer,
-        dashCooldown: Math.round(u.dashCooldown * 10) / 10,
-        stunTimer: u.stunTimer,
-        burnTimer: u.burnTimer,
-        kills: u.kills,
-        deaths: u.deaths,
-        score: u.score,
-        shotsFired: u.shotsFired,
-        shotsHit: u.shotsHit,
+        dashTimer: Math.round(u.dashTimer * 100) / 100,
+        stunTimer: Math.round(u.stunTimer * 100) / 100,
+        burnTimer: Math.round(u.burnTimer * 100) / 100,
         alertState: u.aiState?.alertState || 'idle',
         alertBadge: u.aiState?.badgeTimer > 0 ? u.aiState.badgeType : null,
         lungeState:
@@ -2753,7 +2763,48 @@ export class GameWorld {
             : u.aiState?.lungeTimer > 0
               ? 'lunge'
               : null,
-      });
+      };
+      if (u.isHuman) {
+        unitSnap.ackTime = u.lastAckTime || 0;
+        unitSnap.respawnTimer = Math.round(u.respawnTimer * 10) / 10;
+        unitSnap.mag = activeWep.mag;
+        unitSnap.reserve = activeWep.reserve;
+        unitSnap.reloading = activeWep.reloading;
+        unitSnap.reloadProgress = activeWep.reloading
+          ? clamp(1 - activeWep.reloadTimer / (def?.reloadTime || 1), 0, 1)
+          : 0;
+        unitSnap.grenadesLeft = u.weapons[3].mag;
+        unitSnap.slotWeapons = {
+          1: { id: u.weapons[1].id, mag: u.weapons[1].mag, reserve: u.weapons[1].reserve },
+          2: { id: u.weapons[2].id, mag: u.weapons[2].mag, reserve: u.weapons[2].reserve },
+          3: { id: u.weapons[3].id, mag: u.weapons[3].mag, reserve: u.weapons[3].reserve },
+          4: { id: u.weapons[4].id, mag: u.weapons[4].mag, reserve: u.weapons[4].reserve },
+        };
+        unitSnap.kickback = Math.round(u.kickback * 10) / 10;
+        unitSnap.dashCooldown = Math.round(u.dashCooldown * 10) / 10;
+        unitSnap.kills = u.kills;
+        unitSnap.deaths = u.deaths;
+        unitSnap.score = u.score;
+        unitSnap.shotsFired = u.shotsFired;
+        unitSnap.shotsHit = u.shotsHit;
+      } else if (u.isBotPlayer) {
+        unitSnap.kills = u.kills;
+        unitSnap.deaths = u.deaths;
+        unitSnap.score = u.score;
+      }
+      units.push(unitSnap);
+    }
+
+    const modifiedObstacles = [];
+    for (const o of this.obstacles) {
+      if (o.destroyed || (o.maxHp && o.hp < o.maxHp)) {
+        modifiedObstacles.push({
+          id: o.id,
+          destroyed: o.destroyed,
+          hp: o.hp ? Math.ceil(o.hp) : undefined,
+          maxHp: o.maxHp,
+        });
+      }
     }
 
     return {
@@ -2776,6 +2827,8 @@ export class GameWorld {
         weaponId: p.weaponId,
         x: Math.round(p.x),
         y: Math.round(p.y),
+        vx: Math.round(p.vx),
+        vy: Math.round(p.vy),
         prevX: Math.round(p.prevX),
         prevY: Math.round(p.prevY),
         angle: Math.round(p.angle * 100) / 100,
@@ -2798,6 +2851,8 @@ export class GameWorld {
         weaponId: g.weaponId,
         x: Math.round(g.x),
         y: Math.round(g.y),
+        vx: Math.round(g.vx || 0),
+        vy: Math.round(g.vy || 0),
         heightZ: Math.round(g.heightZ),
         fuse: Math.round(g.fuse * 100) / 100,
       })),
@@ -2808,12 +2863,7 @@ export class GameWorld {
         r: hz.r,
         life: Math.round(hz.life * 10) / 10,
       })),
-      obstacles: this.obstacles.map((o) => ({
-        id: o.id,
-        destroyed: o.destroyed,
-        hp: o.hp ? Math.ceil(o.hp) : undefined,
-        maxHp: o.maxHp,
-      })),
+      obstacles: modifiedObstacles,
       pickups: this.pickups.map((pk) => ({
         id: pk.id,
         x: pk.x,

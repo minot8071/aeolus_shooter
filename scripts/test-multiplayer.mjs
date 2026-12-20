@@ -586,6 +586,93 @@ async function testDifficultySystem() {
   console.log('[PASS] Verified 3-tier difficulty system (recruit/veteran/elite) & WebSocket sync.');
 }
 
+async function testRealtimeSpeedAndClientPrediction() {
+  // 1. Sparse obstacle serialization: intact map sends 0 obstacles; damaged/destroyed obstacle is included
+  const w = new GameWorld({
+    mapId: 'compound_breach',
+    mode: GAME_MODES.CAMPAIGN,
+    enableAllies: false,
+  });
+  const intactSnap = w.getSnapshot();
+  assert.equal(
+    intactSnap.obstacles.length,
+    0,
+    `Intact map snapshot should omit unmodified obstacles (got ${intactSnap.obstacles.length})`
+  );
+  const destructible = w.obstacles.find((o) => o.maxHp && o.hp > 0);
+  if (destructible) {
+    destructible.hp = Math.max(1, Math.floor(destructible.maxHp / 2));
+    const dmgSnap = w.getSnapshot();
+    assert.ok(
+      dmgSnap.obstacles.some((o) => o.id === destructible.id && o.hp === destructible.hp),
+      'Damaged obstacle must appear in sparse snapshot.obstacles'
+    );
+  }
+
+  // 2. Wall-clock real-time simulation speed + client-side prediction & ackTime reconciliation
+  const server = createGameServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const wsUrl = `ws://127.0.0.1:${port}/ws`;
+
+  let ready = false;
+  const transport = new WebSocketTransport({
+    wsUrl,
+    roomId: 'perf-netcode-room',
+    mode: GAME_MODES.PVP_TDM,
+    mapId: 'pvp_crossfire',
+    playerName: 'SpeedTester',
+    loadout: { 1: 'f2000', 2: 'mp7', 3: 'he_frag', 4: 'rpg7' },
+    onReady: () => {
+      ready = true;
+    },
+  });
+  for (let i = 0; i < 20 && !ready; i++) {
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  assert.ok(ready, 'WebSocketTransport should connect for realtime speed test');
+
+  const initialSnap = transport.update(0.016).snapshot;
+  const startTime = initialSnap.time;
+  const meStart = initialSnap.units.find((u) => u.id === transport.localPlayerId);
+  assert.ok(meStart, 'Local player must exist in initial snapshot');
+
+  // Client-side prediction: local player moves immediately on the very first update(0.016)
+  transport.sendInput({
+    moveX: 1,
+    moveY: 0,
+    aimX: meStart.x + 200,
+    aimY: meStart.y,
+    shooting: false,
+  });
+  const predOut = transport.update(0.016);
+  const mePred = predOut.snapshot.units.find((u) => u.id === transport.localPlayerId);
+  assert.ok(
+    mePred.x > meStart.x + 1.5,
+    `Local player should predict movement immediately on first frame (start=${meStart.x}, pred=${mePred.x})`
+  );
+
+  // Measure wall-clock simulation advancement over ~260ms
+  for (let i = 0; i < 10; i++) {
+    await new Promise((r) => setTimeout(r, 26));
+    transport.update(0.026);
+  }
+  const afterSnap = transport.latestSnapshot;
+  const advanced = afterSnap.time - startTime;
+  assert.ok(
+    advanced >= 0.18,
+    `Server simulation should track real-time speed (~0.26s, got ${advanced.toFixed(3)}s)`
+  );
+  const meAfter = afterSnap.units.find((u) => u.id === transport.localPlayerId);
+  assert.ok(meAfter.ackTime > 0, `Server must echo ackTime for local player (got ${meAfter.ackTime})`);
+
+  transport.disconnect();
+  await new Promise((r) => server.close(r));
+  console.log(
+    `[PASS] Verified real-time server tick (${advanced.toFixed(2)}s/~0.26s), client prediction & sparse snapshots.`
+  );
+}
+
 await testSimulationAndMaps();
 await testLiveWebSocketMultiplayer();
 await testWebSocketTransportClientUpdate();
@@ -594,3 +681,4 @@ await testTankPlatingCobraAndDifficulty();
 await testTankHeProximityFuse();
 await testZombieLungeAndRollDodge();
 await testDifficultySystem();
+await testRealtimeSpeedAndClientPrediction();

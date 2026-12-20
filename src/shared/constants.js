@@ -2,7 +2,7 @@
 
 export const TICK_RATE = 60;
 export const DT = 1 / TICK_RATE;
-export const SNAPSHOT_INTERVAL_MS = 50; // 20Hz network state sync
+export const SNAPSHOT_INTERVAL_MS = 33; // 30Hz network state sync
 
 export const TEAMS = {
   FFA: 0,

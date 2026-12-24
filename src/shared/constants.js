@@ -61,6 +61,35 @@ export const DIFFICULTY_ORDER = ['recruit', 'veteran', 'elite'];
 
 export const DEFAULT_DIFFICULTY = 'veteran';
 
+export const PLAYER_SKINS = [
+  'player_specops',
+  'player_p2',
+  'player_p3',
+  'player_p4',
+  'player_p5',
+  'player_p6',
+];
+
+export const PLAYER_CALLSIGN_PREFIXES = [
+  '狂風',
+  '蒼鷹',
+  '銀狼',
+  '烈豹',
+  '飛狐',
+  '戰隼',
+  '夜梟',
+  '雷獅',
+];
+
+export function generateRandomPlayerName() {
+  const prefix =
+    PLAYER_CALLSIGN_PREFIXES[
+      Math.floor(Math.random() * PLAYER_CALLSIGN_PREFIXES.length)
+    ];
+  const num = 10 + Math.floor(Math.random() * 90);
+  return `${prefix}_${num}`;
+}
+
 export function normalizeDifficulty(diffId) {
   return DIFFICULTIES[diffId] ? diffId : DEFAULT_DIFFICULTY;
 }

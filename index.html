@@ -54,7 +54,7 @@
               </button>
               <label class="callsign-box" for="player-name-input">
                 <span>特勤代號</span>
-                <input id="player-name-input" type="text" maxlength="16" value="Aeolus_01" />
+                <input id="player-name-input" type="text" maxlength="16" placeholder="輸入玩家名稱" />
               </label>
             </div>
           </div>
@@ -92,6 +92,10 @@
 
             <!-- Multiplayer / Co-op Config -->
             <div id="mp-config-panel" class="mp-config-panel hidden">
+              <div class="mp-field">
+                <label for="mp-player-name">玩家名稱:</label>
+                <input id="mp-player-name" type="text" maxlength="16" placeholder="輸入玩家名稱" style="width:118px;" />
+              </div>
               <div class="mp-field">
                 <label for="mp-mode-select">模式:</label>
                 <select id="mp-mode-select">
@@ -385,6 +389,7 @@
         <p id="result-sub" class="result-sub-text">成功肅清園區並搭上撤離直升機！</p>
         <div id="result-stats" class="modal-stats"></div>
         <div id="result-tip" class="result-tip-box hidden"></div>
+        <div id="result-host-note" class="result-host-note hidden"></div>
         <div class="modal-btn-row">
           <button id="btn-result-menu" type="button" class="tactical-action-btn secondary">返回大廳</button>
           <button id="btn-result-retry" type="button" class="tactical-action-btn secondary">再次挑戰</button>

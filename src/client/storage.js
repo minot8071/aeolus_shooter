@@ -1,12 +1,17 @@
 // Safe Storage Wrapper (works seamlessly in regular browsers and sandboxed iframes)
 
-import { DEFAULT_DIFFICULTY, DIFFICULTIES, normalizeDifficulty } from '../shared/constants.js';
+import {
+  DEFAULT_DIFFICULTY,
+  DIFFICULTIES,
+  generateRandomPlayerName,
+  normalizeDifficulty,
+} from '../shared/constants.js';
 
 const memoryStore = new Map();
 const STORAGE_KEY = 'aeolus_save_v1';
 
 const DEFAULT_SAVE = {
-  playerName: 'Aeolus_01',
+  playerName: '',
   totalScore: 0,
   meritPoints: 0,
   escortStock: 0,
@@ -49,6 +54,14 @@ function sanitizeProfile(rawObj) {
   );
   merged.equipHeavyArmor = Boolean(merged.equipHeavyArmor && merged.armorStock > 0);
   merged.cobraReady = Boolean(merged.cobraReady);
+  const cleanName = String(merged.playerName ?? '')
+    .replace(/[\r\n\t]/g, ' ')
+    .trim()
+    .slice(0, 16);
+  merged.playerName =
+    !cleanName || cleanName === 'Aeolus_01'
+      ? generateRandomPlayerName()
+      : cleanName;
   merged.difficulty = normalizeDifficulty(merged.difficulty);
   merged.clearedMissions = Array.isArray(merged.clearedMissions)
     ? [...merged.clearedMissions]
@@ -79,7 +92,7 @@ export function loadProfile() {
       return sanitizeProfile(memoryStore.get(STORAGE_KEY));
     }
   }
-  return sanitizeProfile({});
+  return saveProfile({});
 }
 
 export function saveProfile(profile) {

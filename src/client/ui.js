@@ -5,6 +5,7 @@ import {
   GAME_MODES,
   RANKS,
   SHOP_ITEMS,
+  generateRandomPlayerName,
   getDifficultyConfig,
   getRankForScore,
   normalizeDifficulty,
@@ -49,6 +50,7 @@ export class GameUI {
     this.wepDescBanner = document.getElementById('wep-desc-banner');
 
     this.mpConfigPanel = document.getElementById('mp-config-panel');
+    this.mpPlayerNameInput = document.getElementById('mp-player-name');
     this.mpModeSelect = document.getElementById('mp-mode-select');
     this.mpMapField = document.getElementById('mp-map-field');
     this.mpMapSelect = document.getElementById('mp-map-select');
@@ -129,6 +131,8 @@ export class GameUI {
     this.resultSub = document.getElementById('result-sub');
     this.resultStats = document.getElementById('result-stats');
     this.resultTip = document.getElementById('result-tip');
+    this.resultHostNote = document.getElementById('result-host-note');
+    this.btnResultRetry = document.getElementById('btn-result-retry');
     this.btnResultNext = document.getElementById('btn-result-next');
 
     // Default WebSocket URL when running over http(s)
@@ -153,11 +157,27 @@ export class GameUI {
   }
 
   bindEvents() {
-    this.playerNameInput.value = this.profile.playerName;
-    this.playerNameInput.addEventListener('change', () => {
-      this.profile.playerName = this.playerNameInput.value.trim() || 'Aeolus_01';
+    this.syncPlayerNameInputs(this.profile.playerName);
+    const onNameInput = (el) => {
+      const val = el.value;
+      if (this.playerNameInput && this.playerNameInput !== el) this.playerNameInput.value = val;
+      if (this.mpPlayerNameInput && this.mpPlayerNameInput !== el) this.mpPlayerNameInput.value = val;
+      this.profile.playerName = val;
+    };
+    const onNameCommit = (el) => {
+      const cleaned = el.value.replace(/[\r\n\t]/g, ' ').trim().slice(0, 16) || generateRandomPlayerName();
+      this.profile.playerName = cleaned;
+      this.syncPlayerNameInputs(cleaned);
       this.onSaveProfile(this.profile);
-    });
+    };
+    if (this.playerNameInput) {
+      this.playerNameInput.addEventListener('input', () => onNameInput(this.playerNameInput));
+      this.playerNameInput.addEventListener('change', () => onNameCommit(this.playerNameInput));
+    }
+    if (this.mpPlayerNameInput) {
+      this.mpPlayerNameInput.addEventListener('input', () => onNameInput(this.mpPlayerNameInput));
+      this.mpPlayerNameInput.addEventListener('change', () => onNameCommit(this.mpPlayerNameInput));
+    }
 
     this.optAllGuns.addEventListener('click', () => {
       this.profile.allGunsUnlocked = !this.profile.allGunsUnlocked;
@@ -284,9 +304,56 @@ export class GameUI {
 
     this.btnResultNext.addEventListener('click', () => {
       this.resultModal.classList.add('hidden');
-      this.advanceToNextMission();
+      if (this.selectedTab === 'multiplayer' && this.mpModeSelect.value === GAME_MODES.CAMPAIGN) {
+        const currentMapId = this.lastMatchConfig?.mapId || this.mpMapSelect?.value;
+        const nextMapId = this.getNextCampaignMapId(currentMapId);
+        if (nextMapId && this.mpMapSelect) {
+          this.mpMapSelect.value = nextMapId;
+          this.renderMissionTabsAndDossier();
+        }
+      } else {
+        this.advanceToNextMission();
+      }
       this.launchSelectedMatch(true);
     });
+  }
+
+  syncPlayerNameInputs(value) {
+    if (this.playerNameInput) this.playerNameInput.value = value;
+    if (this.mpPlayerNameInput) this.mpPlayerNameInput.value = value;
+  }
+
+  getNextCampaignMapId(mapId) {
+    const ordered = CAMPAIGNS.flatMap((c) => c.missions);
+    const idx = ordered.indexOf(mapId);
+    if (idx >= 0 && idx + 1 < ordered.length) {
+      return ordered[idx + 1];
+    }
+    return null;
+  }
+
+  syncMultiplayerRoomMeta({ mapId, mode, difficulty }) {
+    if (this.selectedTab === 'multiplayer' && mode === GAME_MODES.CAMPAIGN && this.mpMapSelect && mapId) {
+      const hasOption = Array.from(this.mpMapSelect.options).some((o) => o.value === mapId);
+      if (hasOption) this.mpMapSelect.value = mapId;
+    }
+    if (this.lastMatchConfig) {
+      this.lastMatchConfig = {
+        ...this.lastMatchConfig,
+        mapId: mapId || this.lastMatchConfig.mapId,
+        mode: mode || this.lastMatchConfig.mode,
+        difficulty: difficulty || this.lastMatchConfig.difficulty,
+      };
+    } else if (mapId) {
+      this.lastMatchConfig = {
+        mapId,
+        mode: mode || GAME_MODES.CAMPAIGN,
+        difficulty: difficulty || normalizeDifficulty(this.profile.difficulty),
+        useWebSocket: true,
+        wsUrl: this.mpWsUrl.value.trim(),
+        roomId: this.mpRoomId.value.trim() || 'room-1',
+      };
+    }
   }
 
   getUnlockedRankIndex() {
@@ -693,7 +760,13 @@ export class GameUI {
   }
 
   launchSelectedMatch(preferResetRoom = false) {
-    this.profile.playerName = this.playerNameInput.value.trim() || 'Aeolus_01';
+    const rawName = (this.mpPlayerNameInput?.value || this.playerNameInput?.value || '')
+      .replace(/[\r\n\t]/g, ' ')
+      .trim()
+      .slice(0, 16);
+    const finalName = rawName || generateRandomPlayerName();
+    this.profile.playerName = finalName;
+    this.syncPlayerNameInputs(finalName);
     this.onSaveProfile(this.profile);
 
     if (this.selectedTab === 'multiplayer') {
@@ -886,7 +959,29 @@ export class GameUI {
     }
   }
 
-  showResultModal({ victory, me, mapId, difficulty }) {
+  updateResultModalHostControls({ victory, isMultiplayer, isHost, mapId, mode }) {
+    const hasNext =
+      (mode || GAME_MODES.CAMPAIGN) === GAME_MODES.CAMPAIGN &&
+      Boolean(this.getNextCampaignMapId(mapId));
+    if (!isMultiplayer || isHost) {
+      this.btnResultRetry?.classList.remove('hidden');
+      this.btnResultNext?.classList.toggle('hidden', !(victory && hasNext));
+      if (this.resultHostNote) {
+        this.resultHostNote.classList.add('hidden');
+        this.resultHostNote.textContent = '';
+      }
+    } else {
+      this.btnResultRetry?.classList.add('hidden');
+      this.btnResultNext?.classList.add('hidden');
+      if (this.resultHostNote) {
+        this.resultHostNote.textContent =
+          '⏳ 等待房長選擇再次挑戰或下一關…（可自行返回大廳，不會影響其他隊友）';
+        this.resultHostNote.classList.remove('hidden');
+      }
+    }
+  }
+
+  showResultModal({ victory, me, mapId, difficulty, mode = GAME_MODES.CAMPAIGN, isMultiplayer = false, isHost = true }) {
     const meta = this.getMissionMeta(mapId);
     const diffCfg = getDifficultyConfig(difficulty || this.profile.difficulty);
     const stageText = meta ? `關卡 ${meta.code} ${meta.mapDef?.name || ''} — ` : '';
@@ -932,15 +1027,13 @@ export class GameUI {
       }
     }
 
-    const hasNextCoop =
-      this.selectedTab === 'multiplayer' &&
-      this.mpModeSelect.value === GAME_MODES.CAMPAIGN &&
-      this.mpMapSelect &&
-      this.mpMapSelect.selectedIndex + 1 < this.mpMapSelect.options.length;
-    this.btnResultNext.classList.toggle(
-      'hidden',
-      !victory || (this.selectedTab === 'multiplayer' && !hasNextCoop)
-    );
+    this.updateResultModalHostControls({
+      victory,
+      isMultiplayer,
+      isHost,
+      mapId,
+      mode,
+    });
     this.resultModal.classList.remove('hidden');
   }
 }

@@ -50,19 +50,19 @@ body {
   width: 100%;
   height: 100%;
   display: flex;
-  align-items: center;
+  align-items: safe center;
   justify-content: center;
   background:
     radial-gradient(circle at 18% 15%, rgba(52, 211, 153, 0.28), transparent 48%),
     radial-gradient(circle at 86% 84%, rgba(251, 191, 36, 0.22), transparent 52%),
     linear-gradient(155deg, #102a27 0%, #163b31 52%, #0f2027 100%);
-  padding: 14px;
+  padding: 10px 14px;
   overflow-y: auto;
 }
 
 .sar-lobby-shell {
   width: min(1140px, 100%);
-  min-height: min(680px, 95vh);
+  min-height: min(640px, 94vh);
   background: var(--cream-100);
   color: var(--ink-dark);
   border: 3px solid var(--ink-dark);
@@ -240,8 +240,8 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 14px 18px 16px;
-  gap: 11px;
+  padding: 11px 16px 12px;
+  gap: 8px;
   background:
     radial-gradient(circle at top right, rgba(251, 191, 36, 0.12), transparent 45%),
     var(--cream-100);
@@ -389,12 +389,12 @@ body {
 }
 
 .difficulty-bar {
-  margin-top: 9px;
-  padding-top: 9px;
+  margin-top: 6px;
+  padding-top: 6px;
   border-top: 2px dashed #cbd5e1;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -524,7 +524,7 @@ body {
   color: var(--ink-dark);
   border: 2.5px solid var(--ink-dark);
   border-radius: 16px;
-  padding: 13px 16px;
+  padding: 10px 14px;
   box-shadow: 0 4px 0 #cbd5e1;
 }
 
@@ -532,15 +532,15 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   border-bottom: 2px dashed #cbd5e1;
-  padding-bottom: 7px;
-  margin-bottom: 8px;
+  padding-bottom: 5px;
+  margin-bottom: 6px;
   flex-wrap: wrap;
 }
 
 .dossier-title {
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   font-weight: 900;
   color: var(--ink-dark);
 }
@@ -557,35 +557,35 @@ body {
 }
 
 .dossier-story {
-  font-size: 0.92rem;
-  line-height: 1.5;
+  font-size: 0.86rem;
+  line-height: 1.4;
   font-weight: 600;
   color: #334155;
 }
 
 .dossier-tip {
-  margin-top: 6px;
-  font-size: 0.82rem;
+  margin-top: 4px;
+  font-size: 0.8rem;
   color: #b45309;
   font-weight: 800;
 }
 
 /* Multiplayer Panel */
 .mp-config-panel {
-  margin-top: 10px;
-  padding-top: 10px;
+  margin-top: 6px;
+  padding-top: 6px;
   border-top: 2px dashed #cbd5e1;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 6px 10px;
   align-items: center;
 }
 
 .mp-field {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.82rem;
+  gap: 5px;
+  font-size: 0.8rem;
   font-weight: 800;
 }
 
@@ -595,9 +595,9 @@ body {
   color: var(--ink-dark);
   border: 2px solid var(--ink-dark);
   border-radius: 10px;
-  padding: 4px 9px;
+  padding: 3px 7px;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   user-select: text;
 }
@@ -624,10 +624,10 @@ body {
   background: #e9e2d0;
   border: 2.5px solid var(--ink-dark);
   border-radius: 18px;
-  padding: 12px 14px;
+  padding: 9px 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7);
 }
 
@@ -667,17 +667,17 @@ body {
 .weapon-bays-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  gap: 8px;
 }
 
 .weapon-bay {
   background: var(--cream-50);
   border: 2.5px solid var(--ink-dark);
   border-radius: 14px;
-  padding: 8px 10px;
+  padding: 6px 10px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   box-shadow: 0 3px 0 #cbd5e1;
 }
 
@@ -705,7 +705,7 @@ body {
   border: 2px solid #64748b;
   border-radius: 10px;
   background: #eef6f9;
-  height: 76px;
+  height: 62px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -808,7 +808,7 @@ body {
 
 .play-sar-btn {
   min-width: 228px;
-  height: 50px;
+  height: 44px;
   cursor: pointer;
   border: 3px solid var(--ink-dark);
   border-radius: 16px;
@@ -1226,6 +1226,19 @@ body {
   font-size: 0.84rem;
   font-weight: 800;
   color: #92400e;
+  line-height: 1.45;
+}
+
+.result-host-note {
+  background: #e0f2fe;
+  border: 2px solid #0284c7;
+  border-radius: 12px;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #0c4a6e;
+  text-align: center;
   line-height: 1.45;
 }
 

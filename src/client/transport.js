@@ -195,6 +195,7 @@ export class LocalTransport {
       }
     }
     this.localPlayerId = player.id;
+    this.hostId = player.id;
     this.accum = 0;
     this.pendingEvents = [];
     this.latestSnapshot = this.world.getSnapshot();
@@ -228,6 +229,7 @@ export class LocalTransport {
       snapshot: this.latestSnapshot,
       events,
       localPlayerId: this.localPlayerId,
+      hostId: this.hostId,
       connected: true,
       pingMs: 0,
     };
@@ -254,6 +256,7 @@ export class WebSocketTransport {
     this.isMultiplayer = true;
     this.wsUrl = normalizeWsUrl(wsUrl);
     this.localPlayerId = null;
+    this.hostId = null;
     this.mapId = mapId;
     this.difficulty = normalizeDifficulty(difficulty);
     this.mapDef = MAPS[mapId] || MAPS.pvp_crossfire;
@@ -331,6 +334,7 @@ export class WebSocketTransport {
           this.welcomed = true;
           clearTimeout(this.connectTimer);
           this.localPlayerId = packet.playerId;
+          this.hostId = packet.hostId || packet.snapshot?.hostId || null;
           this.mapId = packet.mapId;
           this.mapDef = MAPS[packet.mapId] || MAPS.pvp_crossfire;
           this.latestSnapshot = packet.snapshot;
@@ -358,6 +362,9 @@ export class WebSocketTransport {
           if (this.onReady) this.onReady(packet);
         } else if (packet.type === 'state') {
           this.latestSnapshot = packet.snapshot;
+          if (packet.snapshot && 'hostId' in packet.snapshot) {
+            this.hostId = packet.snapshot.hostId;
+          }
           this.snapshotAge = 0;
           this.destroyedObsIds = new Set();
           for (const o of packet.snapshot?.obstacles || []) {
@@ -644,6 +651,7 @@ export class WebSocketTransport {
       snapshot: interpolated,
       events,
       localPlayerId: this.localPlayerId,
+      hostId: this.hostId,
       connected: this.connected,
       pingMs: this.pingMs,
     };

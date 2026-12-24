@@ -58,19 +58,19 @@ body {
   width: 100%;
   height: 100%;
   display: flex;
-  align-items: center;
+  align-items: safe center;
   justify-content: center;
   background:
     radial-gradient(circle at 18% 15%, rgba(52, 211, 153, 0.28), transparent 48%),
     radial-gradient(circle at 86% 84%, rgba(251, 191, 36, 0.22), transparent 52%),
     linear-gradient(155deg, #102a27 0%, #163b31 52%, #0f2027 100%);
-  padding: 14px;
+  padding: 10px 14px;
   overflow-y: auto;
 }
 
 .sar-lobby-shell {
   width: min(1140px, 100%);
-  min-height: min(680px, 95vh);
+  min-height: min(640px, 94vh);
   background: var(--cream-100);
   color: var(--ink-dark);
   border: 3px solid var(--ink-dark);
@@ -248,8 +248,8 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 14px 18px 16px;
-  gap: 11px;
+  padding: 11px 16px 12px;
+  gap: 8px;
   background:
     radial-gradient(circle at top right, rgba(251, 191, 36, 0.12), transparent 45%),
     var(--cream-100);
@@ -397,12 +397,12 @@ body {
 }
 
 .difficulty-bar {
-  margin-top: 9px;
-  padding-top: 9px;
+  margin-top: 6px;
+  padding-top: 6px;
   border-top: 2px dashed #cbd5e1;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -532,7 +532,7 @@ body {
   color: var(--ink-dark);
   border: 2.5px solid var(--ink-dark);
   border-radius: 16px;
-  padding: 13px 16px;
+  padding: 10px 14px;
   box-shadow: 0 4px 0 #cbd5e1;
 }
 
@@ -540,15 +540,15 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   border-bottom: 2px dashed #cbd5e1;
-  padding-bottom: 7px;
-  margin-bottom: 8px;
+  padding-bottom: 5px;
+  margin-bottom: 6px;
   flex-wrap: wrap;
 }
 
 .dossier-title {
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   font-weight: 900;
   color: var(--ink-dark);
 }
@@ -565,35 +565,35 @@ body {
 }
 
 .dossier-story {
-  font-size: 0.92rem;
-  line-height: 1.5;
+  font-size: 0.86rem;
+  line-height: 1.4;
   font-weight: 600;
   color: #334155;
 }
 
 .dossier-tip {
-  margin-top: 6px;
-  font-size: 0.82rem;
+  margin-top: 4px;
+  font-size: 0.8rem;
   color: #b45309;
   font-weight: 800;
 }
 
 /* Multiplayer Panel */
 .mp-config-panel {
-  margin-top: 10px;
-  padding-top: 10px;
+  margin-top: 6px;
+  padding-top: 6px;
   border-top: 2px dashed #cbd5e1;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 6px 10px;
   align-items: center;
 }
 
 .mp-field {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.82rem;
+  gap: 5px;
+  font-size: 0.8rem;
   font-weight: 800;
 }
 
@@ -603,9 +603,9 @@ body {
   color: var(--ink-dark);
   border: 2px solid var(--ink-dark);
   border-radius: 10px;
-  padding: 4px 9px;
+  padding: 3px 7px;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   user-select: text;
 }
@@ -632,10 +632,10 @@ body {
   background: #e9e2d0;
   border: 2.5px solid var(--ink-dark);
   border-radius: 18px;
-  padding: 12px 14px;
+  padding: 9px 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7);
 }
 
@@ -675,17 +675,17 @@ body {
 .weapon-bays-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  gap: 8px;
 }
 
 .weapon-bay {
   background: var(--cream-50);
   border: 2.5px solid var(--ink-dark);
   border-radius: 14px;
-  padding: 8px 10px;
+  padding: 6px 10px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   box-shadow: 0 3px 0 #cbd5e1;
 }
 
@@ -713,7 +713,7 @@ body {
   border: 2px solid #64748b;
   border-radius: 10px;
   background: #eef6f9;
-  height: 76px;
+  height: 62px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -816,7 +816,7 @@ body {
 
 .play-sar-btn {
   min-width: 228px;
-  height: 50px;
+  height: 44px;
   cursor: pointer;
   border: 3px solid var(--ink-dark);
   border-radius: 16px;
@@ -1237,6 +1237,19 @@ body {
   line-height: 1.45;
 }
 
+.result-host-note {
+  background: #e0f2fe;
+  border: 2px solid #0284c7;
+  border-radius: 12px;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #0c4a6e;
+  text-align: center;
+  line-height: 1.45;
+}
+
 .modal-stats {
   margin: 14px 0;
   background: #1e293b;
@@ -1576,7 +1589,7 @@ body {
               </button>
               <label class="callsign-box" for="player-name-input">
                 <span>特勤代號</span>
-                <input id="player-name-input" type="text" maxlength="16" value="Aeolus_01" />
+                <input id="player-name-input" type="text" maxlength="16" placeholder="輸入玩家名稱" />
               </label>
             </div>
           </div>
@@ -1614,6 +1627,10 @@ body {
 
             <!-- Multiplayer / Co-op Config -->
             <div id="mp-config-panel" class="mp-config-panel hidden">
+              <div class="mp-field">
+                <label for="mp-player-name">玩家名稱:</label>
+                <input id="mp-player-name" type="text" maxlength="16" placeholder="輸入玩家名稱" style="width:118px;" />
+              </div>
               <div class="mp-field">
                 <label for="mp-mode-select">模式:</label>
                 <select id="mp-mode-select">
@@ -1907,6 +1924,7 @@ body {
         <p id="result-sub" class="result-sub-text">成功肅清園區並搭上撤離直升機！</p>
         <div id="result-stats" class="modal-stats"></div>
         <div id="result-tip" class="result-tip-box hidden"></div>
+        <div id="result-host-note" class="result-host-note hidden"></div>
         <div class="modal-btn-row">
           <button id="btn-result-menu" type="button" class="tactical-action-btn secondary">返回大廳</button>
           <button id="btn-result-retry" type="button" class="tactical-action-btn secondary">再次挑戰</button>
@@ -1976,6 +1994,32 @@ const DIFFICULTIES = {
 };
 const DIFFICULTY_ORDER = ['recruit', 'veteran', 'elite'];
 const DEFAULT_DIFFICULTY = 'veteran';
+const PLAYER_SKINS = [
+  'player_specops',
+  'player_p2',
+  'player_p3',
+  'player_p4',
+  'player_p5',
+  'player_p6',
+];
+const PLAYER_CALLSIGN_PREFIXES = [
+  '狂風',
+  '蒼鷹',
+  '銀狼',
+  '烈豹',
+  '飛狐',
+  '戰隼',
+  '夜梟',
+  '雷獅',
+];
+function generateRandomPlayerName() {
+  const prefix =
+    PLAYER_CALLSIGN_PREFIXES[
+      Math.floor(Math.random() * PLAYER_CALLSIGN_PREFIXES.length)
+    ];
+  const num = 10 + Math.floor(Math.random() * 90);
+  return `${prefix}_${num}`;
+}
 function normalizeDifficulty(diffId) {
   return DIFFICULTIES[diffId] ? diffId : DEFAULT_DIFFICULTY;
 }
@@ -4378,6 +4422,7 @@ class GameWorld {
     team = TEAMS.ALPHA,
     loadout = DEFAULT_LOADOUT,
     startArmor = 100,
+    skin = null,
   } = {}) {
     const spawn =
       this.mode === GAME_MODES.CAMPAIGN
@@ -4390,6 +4435,10 @@ class GameWorld {
 
     const initArmor = clamp(Math.round(Number(startArmor) || 100), 100, 200);
     const actualTeam = this.mode === GAME_MODES.PVP_FFA ? TEAMS.FFA : team;
+    const resolvedSkin =
+      actualTeam === TEAMS.BRAVO && this.mode === GAME_MODES.PVP_TDM
+        ? 'enemy_urban'
+        : skin || PLAYER_SKINS[this.getHumanCount() % PLAYER_SKINS.length];
     const player = this.createSoldierEntity({
       id,
       name,
@@ -4398,10 +4447,7 @@ class GameWorld {
       team: actualTeam,
       loadout,
       isHuman: true,
-      skin:
-        actualTeam === TEAMS.BRAVO
-          ? 'enemy_urban'
-          : 'player_specops',
+      skin: resolvedSkin,
       hp: 100,
       maxHp: 100,
       armor: initArmor,
@@ -6684,7 +6730,7 @@ const memoryStore = new Map();
 const STORAGE_KEY = 'aeolus_save_v1';
 
 const DEFAULT_SAVE = {
-  playerName: 'Aeolus_01',
+  playerName: '',
   totalScore: 0,
   meritPoints: 0,
   escortStock: 0,
@@ -6727,6 +6773,14 @@ function sanitizeProfile(rawObj) {
   );
   merged.equipHeavyArmor = Boolean(merged.equipHeavyArmor && merged.armorStock > 0);
   merged.cobraReady = Boolean(merged.cobraReady);
+  const cleanName = String(merged.playerName ?? '')
+    .replace(/[\r\n\t]/g, ' ')
+    .trim()
+    .slice(0, 16);
+  merged.playerName =
+    !cleanName || cleanName === 'Aeolus_01'
+      ? generateRandomPlayerName()
+      : cleanName;
   merged.difficulty = normalizeDifficulty(merged.difficulty);
   merged.clearedMissions = Array.isArray(merged.clearedMissions)
     ? [...merged.clearedMissions]
@@ -6756,7 +6810,7 @@ function loadProfile() {
       return sanitizeProfile(memoryStore.get(STORAGE_KEY));
     }
   }
-  return sanitizeProfile({});
+  return saveProfile({});
 }
 function saveProfile(profile) {
   const copy = sanitizeProfile(profile);
@@ -7169,6 +7223,7 @@ class LocalTransport {
       }
     }
     this.localPlayerId = player.id;
+    this.hostId = player.id;
     this.accum = 0;
     this.pendingEvents = [];
     this.latestSnapshot = this.world.getSnapshot();
@@ -7202,6 +7257,7 @@ class LocalTransport {
       snapshot: this.latestSnapshot,
       events,
       localPlayerId: this.localPlayerId,
+      hostId: this.hostId,
       connected: true,
       pingMs: 0,
     };
@@ -7227,6 +7283,7 @@ class WebSocketTransport {
     this.isMultiplayer = true;
     this.wsUrl = normalizeWsUrl(wsUrl);
     this.localPlayerId = null;
+    this.hostId = null;
     this.mapId = mapId;
     this.difficulty = normalizeDifficulty(difficulty);
     this.mapDef = MAPS[mapId] || MAPS.pvp_crossfire;
@@ -7304,6 +7361,7 @@ class WebSocketTransport {
           this.welcomed = true;
           clearTimeout(this.connectTimer);
           this.localPlayerId = packet.playerId;
+          this.hostId = packet.hostId || packet.snapshot?.hostId || null;
           this.mapId = packet.mapId;
           this.mapDef = MAPS[packet.mapId] || MAPS.pvp_crossfire;
           this.latestSnapshot = packet.snapshot;
@@ -7331,6 +7389,9 @@ class WebSocketTransport {
           if (this.onReady) this.onReady(packet);
         } else if (packet.type === 'state') {
           this.latestSnapshot = packet.snapshot;
+          if (packet.snapshot && 'hostId' in packet.snapshot) {
+            this.hostId = packet.snapshot.hostId;
+          }
           this.snapshotAge = 0;
           this.destroyedObsIds = new Set();
           for (const o of packet.snapshot?.obstacles || []) {
@@ -7617,6 +7678,7 @@ class WebSocketTransport {
       snapshot: interpolated,
       events,
       localPlayerId: this.localPlayerId,
+      hostId: this.hostId,
       connected: this.connected,
       pingMs: this.pingMs,
     };
@@ -8938,12 +9000,27 @@ class BattlefieldRenderer {
     ctx.save();
     ctx.translate(u.x, u.y);
 
-    // Local player / Ally tactical ring
+    const playerPalette = {
+      player_specops: { fur: '#f59e0b', inner: '#fef3c7', vest: '#0ea5e9', ear: 'pointed', ring: 'rgba(14, 165, 233, 0.88)' },
+      player_p2: { fur: '#f472b6', inner: '#fce7f3', vest: '#8b5cf6', ear: 'round', ring: 'rgba(167, 139, 250, 0.9)' },
+      player_p3: { fur: '#34d399', inner: '#d1fae5', vest: '#0d9488', ear: 'floppy', ring: 'rgba(45, 212, 191, 0.9)' },
+      player_p4: { fur: '#fb923c', inner: '#ffedd5', vest: '#ec4899', ear: 'pointed', ring: 'rgba(244, 114, 182, 0.9)' },
+      player_p5: { fur: '#93c5fd', inner: '#eff6ff', vest: '#2563eb', ear: 'pointed', ring: 'rgba(96, 165, 250, 0.9)' },
+      player_p6: { fur: '#fde047', inner: '#fefce8', vest: '#65a30d', ear: 'round', ring: 'rgba(163, 230, 53, 0.9)' },
+    };
+
+    // Local player / Remote human / Ally tactical ring
     if (isLocal) {
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = playerPalette[u.skin]?.ring || 'rgba(251, 191, 36, 0.82)';
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
       ctx.arc(0, 0, u.radius + 6, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (u.isHuman) {
+      ctx.strokeStyle = playerPalette[u.skin]?.ring || 'rgba(56, 189, 248, 0.78)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, u.radius + 5, 0, Math.PI * 2);
       ctx.stroke();
     } else if (u.isAlly) {
       ctx.strokeStyle = 'rgba(52, 211, 153, 0.62)';
@@ -9065,7 +9142,7 @@ class BattlefieldRenderer {
       ctx.fill();
     } else {
       const critters = {
-        player_specops: { fur: '#f59e0b', inner: '#fef3c7', vest: '#0ea5e9', ear: 'pointed' },
+        ...playerPalette,
         ally_green: { fur: '#eab308', inner: '#fde68a', vest: '#10b981', ear: 'floppy' },
         enemy_olive: { fur: '#64748b', inner: '#cbd5e1', vest: '#ef4444', ear: 'pointed' },
         enemy_urban: { fur: '#475569', inner: '#94a3b8', vest: '#dc2626', ear: 'round', mask: true },
@@ -9188,7 +9265,7 @@ class BattlefieldRenderer {
       ctx.fillText(u.alertBadge, 0, by + 3);
     }
 
-    // Overhead Nameplate & Health Bar
+    // Overhead Health Bar (human players show distinct color themes instead of overhead names)
     if (u.hp < u.maxHp || u.isAlly || (u.isHuman && !isLocal) || u.isBotPlayer) {
       const bw = 34;
       const by = -u.radius - 11;
@@ -9197,7 +9274,7 @@ class BattlefieldRenderer {
       ctx.fillStyle = u.team === TEAMS.ALPHA ? '#4ade80' : '#ef4444';
       ctx.fillRect(-bw / 2, by, bw * clamp(u.hp / u.maxHp, 0, 1), 4.5);
 
-      if (u.isAlly || u.isBotPlayer || (u.isHuman && !isLocal)) {
+      if (u.isAlly || u.isBotPlayer) {
         ctx.font = '900 11px sans-serif';
         ctx.textAlign = 'center';
         ctx.lineWidth = 2.5;
@@ -9777,13 +9854,23 @@ class BattlefieldRenderer {
         if (!spotted) continue;
       }
 
+      const minimapSkinDots = {
+        player_specops: '#38bdf8',
+        player_p2: '#c084fc',
+        player_p3: '#2dd4bf',
+        player_p4: '#f472b6',
+        player_p5: '#60a5fa',
+        player_p6: '#a3e635',
+      };
       ctx.fillStyle =
         u.id === localPlayerId
           ? '#fbbf24'
-          : u.team === TEAMS.ALPHA
-            ? '#4ade80'
-            : '#ef4444';
-      const r = u.id === localPlayerId ? 3.5 : u.isTank ? 4 : 2.5;
+          : u.isHuman && u.team === TEAMS.ALPHA
+            ? (minimapSkinDots[u.skin] || '#38bdf8')
+            : u.team === TEAMS.ALPHA
+              ? '#4ade80'
+              : '#ef4444';
+      const r = u.id === localPlayerId ? 3.5 : u.isHuman ? 3.2 : u.isTank ? 4 : 2.5;
       ctx.beginPath();
       ctx.arc(mx + u.x * sx, my + u.y * sy, r, 0, Math.PI * 2);
       ctx.fill();
@@ -10151,6 +10238,7 @@ class GameUI {
     this.wepDescBanner = document.getElementById('wep-desc-banner');
 
     this.mpConfigPanel = document.getElementById('mp-config-panel');
+    this.mpPlayerNameInput = document.getElementById('mp-player-name');
     this.mpModeSelect = document.getElementById('mp-mode-select');
     this.mpMapField = document.getElementById('mp-map-field');
     this.mpMapSelect = document.getElementById('mp-map-select');
@@ -10231,6 +10319,8 @@ class GameUI {
     this.resultSub = document.getElementById('result-sub');
     this.resultStats = document.getElementById('result-stats');
     this.resultTip = document.getElementById('result-tip');
+    this.resultHostNote = document.getElementById('result-host-note');
+    this.btnResultRetry = document.getElementById('btn-result-retry');
     this.btnResultNext = document.getElementById('btn-result-next');
 
     // Default WebSocket URL when running over http(s)
@@ -10255,11 +10345,27 @@ class GameUI {
   }
 
   bindEvents() {
-    this.playerNameInput.value = this.profile.playerName;
-    this.playerNameInput.addEventListener('change', () => {
-      this.profile.playerName = this.playerNameInput.value.trim() || 'Aeolus_01';
+    this.syncPlayerNameInputs(this.profile.playerName);
+    const onNameInput = (el) => {
+      const val = el.value;
+      if (this.playerNameInput && this.playerNameInput !== el) this.playerNameInput.value = val;
+      if (this.mpPlayerNameInput && this.mpPlayerNameInput !== el) this.mpPlayerNameInput.value = val;
+      this.profile.playerName = val;
+    };
+    const onNameCommit = (el) => {
+      const cleaned = el.value.replace(/[\r\n\t]/g, ' ').trim().slice(0, 16) || generateRandomPlayerName();
+      this.profile.playerName = cleaned;
+      this.syncPlayerNameInputs(cleaned);
       this.onSaveProfile(this.profile);
-    });
+    };
+    if (this.playerNameInput) {
+      this.playerNameInput.addEventListener('input', () => onNameInput(this.playerNameInput));
+      this.playerNameInput.addEventListener('change', () => onNameCommit(this.playerNameInput));
+    }
+    if (this.mpPlayerNameInput) {
+      this.mpPlayerNameInput.addEventListener('input', () => onNameInput(this.mpPlayerNameInput));
+      this.mpPlayerNameInput.addEventListener('change', () => onNameCommit(this.mpPlayerNameInput));
+    }
 
     this.optAllGuns.addEventListener('click', () => {
       this.profile.allGunsUnlocked = !this.profile.allGunsUnlocked;
@@ -10386,9 +10492,56 @@ class GameUI {
 
     this.btnResultNext.addEventListener('click', () => {
       this.resultModal.classList.add('hidden');
-      this.advanceToNextMission();
+      if (this.selectedTab === 'multiplayer' && this.mpModeSelect.value === GAME_MODES.CAMPAIGN) {
+        const currentMapId = this.lastMatchConfig?.mapId || this.mpMapSelect?.value;
+        const nextMapId = this.getNextCampaignMapId(currentMapId);
+        if (nextMapId && this.mpMapSelect) {
+          this.mpMapSelect.value = nextMapId;
+          this.renderMissionTabsAndDossier();
+        }
+      } else {
+        this.advanceToNextMission();
+      }
       this.launchSelectedMatch(true);
     });
+  }
+
+  syncPlayerNameInputs(value) {
+    if (this.playerNameInput) this.playerNameInput.value = value;
+    if (this.mpPlayerNameInput) this.mpPlayerNameInput.value = value;
+  }
+
+  getNextCampaignMapId(mapId) {
+    const ordered = CAMPAIGNS.flatMap((c) => c.missions);
+    const idx = ordered.indexOf(mapId);
+    if (idx >= 0 && idx + 1 < ordered.length) {
+      return ordered[idx + 1];
+    }
+    return null;
+  }
+
+  syncMultiplayerRoomMeta({ mapId, mode, difficulty }) {
+    if (this.selectedTab === 'multiplayer' && mode === GAME_MODES.CAMPAIGN && this.mpMapSelect && mapId) {
+      const hasOption = Array.from(this.mpMapSelect.options).some((o) => o.value === mapId);
+      if (hasOption) this.mpMapSelect.value = mapId;
+    }
+    if (this.lastMatchConfig) {
+      this.lastMatchConfig = {
+        ...this.lastMatchConfig,
+        mapId: mapId || this.lastMatchConfig.mapId,
+        mode: mode || this.lastMatchConfig.mode,
+        difficulty: difficulty || this.lastMatchConfig.difficulty,
+      };
+    } else if (mapId) {
+      this.lastMatchConfig = {
+        mapId,
+        mode: mode || GAME_MODES.CAMPAIGN,
+        difficulty: difficulty || normalizeDifficulty(this.profile.difficulty),
+        useWebSocket: true,
+        wsUrl: this.mpWsUrl.value.trim(),
+        roomId: this.mpRoomId.value.trim() || 'room-1',
+      };
+    }
   }
 
   getUnlockedRankIndex() {
@@ -10795,7 +10948,13 @@ class GameUI {
   }
 
   launchSelectedMatch(preferResetRoom = false) {
-    this.profile.playerName = this.playerNameInput.value.trim() || 'Aeolus_01';
+    const rawName = (this.mpPlayerNameInput?.value || this.playerNameInput?.value || '')
+      .replace(/[\r\n\t]/g, ' ')
+      .trim()
+      .slice(0, 16);
+    const finalName = rawName || generateRandomPlayerName();
+    this.profile.playerName = finalName;
+    this.syncPlayerNameInputs(finalName);
     this.onSaveProfile(this.profile);
 
     if (this.selectedTab === 'multiplayer') {
@@ -10988,7 +11147,29 @@ class GameUI {
     }
   }
 
-  showResultModal({ victory, me, mapId, difficulty }) {
+  updateResultModalHostControls({ victory, isMultiplayer, isHost, mapId, mode }) {
+    const hasNext =
+      (mode || GAME_MODES.CAMPAIGN) === GAME_MODES.CAMPAIGN &&
+      Boolean(this.getNextCampaignMapId(mapId));
+    if (!isMultiplayer || isHost) {
+      this.btnResultRetry?.classList.remove('hidden');
+      this.btnResultNext?.classList.toggle('hidden', !(victory && hasNext));
+      if (this.resultHostNote) {
+        this.resultHostNote.classList.add('hidden');
+        this.resultHostNote.textContent = '';
+      }
+    } else {
+      this.btnResultRetry?.classList.add('hidden');
+      this.btnResultNext?.classList.add('hidden');
+      if (this.resultHostNote) {
+        this.resultHostNote.textContent =
+          '⏳ 等待房長選擇再次挑戰或下一關…（可自行返回大廳，不會影響其他隊友）';
+        this.resultHostNote.classList.remove('hidden');
+      }
+    }
+  }
+
+  showResultModal({ victory, me, mapId, difficulty, mode = GAME_MODES.CAMPAIGN, isMultiplayer = false, isHost = true }) {
     const meta = this.getMissionMeta(mapId);
     const diffCfg = getDifficultyConfig(difficulty || this.profile.difficulty);
     const stageText = meta ? `關卡 ${meta.code} ${meta.mapDef?.name || ''} — ` : '';
@@ -11034,15 +11215,13 @@ class GameUI {
       }
     }
 
-    const hasNextCoop =
-      this.selectedTab === 'multiplayer' &&
-      this.mpModeSelect.value === GAME_MODES.CAMPAIGN &&
-      this.mpMapSelect &&
-      this.mpMapSelect.selectedIndex + 1 < this.mpMapSelect.options.length;
-    this.btnResultNext.classList.toggle(
-      'hidden',
-      !victory || (this.selectedTab === 'multiplayer' && !hasNextCoop)
-    );
+    this.updateResultModalHostControls({
+      victory,
+      isMultiplayer,
+      isHost,
+      mapId,
+      mode,
+    });
     this.resultModal.classList.remove('hidden');
   }
 }
@@ -11069,6 +11248,8 @@ class EndlessWarClient {
     this.transport = null;
     this.inBattle = false;
     this.resultShown = false;
+    this.resultModalState = null;
+    this.currentHostId = null;
     this.noticeBannerTimer = 0;
     this.activeMatchMeta = null;
     this.lastMatchResult = null;
@@ -11093,6 +11274,9 @@ class EndlessWarClient {
       },
       onLaunchMatch: (opts, preferResetRoom = false) => {
         if (preferResetRoom && this.transport?.isMultiplayer) {
+          if (this.currentHostId !== this.transport.localPlayerId) {
+            return;
+          }
           const isCoopOrCamp =
             opts.mode === GAME_MODES.CAMPAIGN || opts.mode === GAME_MODES.COOP_WAVE;
           const matchDifficulty = normalizeDifficulty(opts.difficulty || this.profile.difficulty);
@@ -11106,6 +11290,7 @@ class EndlessWarClient {
             })
           ) {
             this.resultShown = false;
+            this.resultModalState = null;
             this.lastMatchResult = null;
             this.activeMatchMeta = {
               mapId: opts.mapId,
@@ -11307,8 +11492,26 @@ class EndlessWarClient {
         startArmor,
         escortCount,
         spawnCobra,
-        onReady: () => {
+        onReady: (packet) => {
           this.resultShown = false;
+          this.resultModalState = null;
+          this.currentHostId = packet?.hostId || packet?.snapshot?.hostId || null;
+          const syncedDiff = normalizeDifficulty(
+            packet?.difficulty || packet?.snapshot?.difficulty || matchDifficulty
+          );
+          if (packet?.mapId) {
+            this.activeMatchMeta = {
+              mapId: packet.mapId,
+              mode: packet.mode || mode,
+              difficulty: syncedDiff,
+              useWebSocket: true,
+            };
+            this.ui.syncMultiplayerRoomMeta({
+              mapId: packet.mapId,
+              mode: packet.mode || mode,
+              difficulty: syncedDiff,
+            });
+          }
           this.noticeBannerTimer = 0;
           document.getElementById('result-modal')?.classList.add('hidden');
           const mapDef = this.transport.getMapDef();
@@ -11375,6 +11578,8 @@ class EndlessWarClient {
       this.transport = null;
     }
     this.inBattle = false;
+    this.currentHostId = null;
+    this.resultModalState = null;
     this.keys.clear();
     this.mouseDownLeft = false;
     this.ui.showMenuScreen();
@@ -11440,9 +11645,28 @@ class EndlessWarClient {
       const cmd = this.gatherInputCommand();
       this.transport.sendInput(cmd);
 
-      const { snapshot, events, localPlayerId, pingMs } = this.transport.update(dt);
+      const { snapshot, events, localPlayerId, pingMs, hostId } = this.transport.update(dt);
 
       if (snapshot) {
+        const activeHostId = hostId || snapshot.hostId || null;
+        if (this.transport.isMultiplayer && activeHostId && activeHostId !== this.currentHostId) {
+          const prevHost = this.currentHostId;
+          this.currentHostId = activeHostId;
+          if (this.resultShown && this.resultModalState) {
+            this.ui.updateResultModalHostControls({
+              ...this.resultModalState,
+              isHost: this.currentHostId === localPlayerId,
+            });
+          } else if (prevHost && this.currentHostId === localPlayerId) {
+            this.noticeBannerTimer = 3.0;
+            const banner = document.getElementById('center-banner');
+            if (banner) {
+              banner.textContent = '房長已離開，你已自動接任新房長！';
+              banner.classList.remove('hidden');
+            }
+          }
+        }
+
         const me = snapshot.units.find((u) => u.id === localPlayerId);
         if (me) this.currentActiveSlot = me.activeSlot;
 
@@ -11495,6 +11719,15 @@ class EndlessWarClient {
           }
           this.profile = saveProfile(this.profile);
           this.ui.profile = this.profile;
+          const isHost =
+            !this.transport.isMultiplayer ||
+            (activeHostId || this.currentHostId) === localPlayerId;
+          this.resultModalState = {
+            victory: snapshot.missionCompleted,
+            isMultiplayer: this.transport.isMultiplayer,
+            mapId: snapshot.mapId,
+            mode: snapshot.mode,
+          };
           setTimeout(() => {
             if (this.inBattle) {
               this.ui.showResultModal({
@@ -11502,6 +11735,9 @@ class EndlessWarClient {
                 me,
                 mapId: snapshot.mapId,
                 difficulty: matchDifficulty,
+                mode: snapshot.mode,
+                isMultiplayer: this.transport.isMultiplayer,
+                isHost,
               });
             }
           }, 550);

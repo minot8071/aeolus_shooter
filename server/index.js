@@ -11,8 +11,10 @@ import {
   DEFAULT_DIFFICULTY,
   DT,
   GAME_MODES,
+  PLAYER_SKINS,
   SNAPSHOT_INTERVAL_MS,
   TEAMS,
+  generateRandomPlayerName,
   normalizeDifficulty,
 } from '../src/shared/constants.js';
 import { GameWorld } from '../src/shared/simulation.js';
@@ -153,6 +155,35 @@ function createWsConnection(socket) {
 // ==================== Multi-Room Authoritative Match Manager ====================
 const rooms = new Map();
 
+function allocateUniquePlayerName(room, rawName) {
+  const cleaned = String(rawName || '')
+    .replace(/[\r\n\t]/g, ' ')
+    .trim();
+  const base = (cleaned || generateRandomPlayerName()).slice(0, 16);
+  const used = new Set();
+  for (const meta of room.playerMeta.values()) {
+    if (meta?.name) used.add(meta.name);
+  }
+  if (!used.has(base)) return base;
+  for (let n = 2; n < 1000; n++) {
+    const suffix = `(${n})`;
+    const cand = `${base.slice(0, Math.max(1, 16 - suffix.length))}${suffix}`;
+    if (!used.has(cand)) return cand;
+  }
+  return `${base.slice(0, 12)}_${room.nextPlayerSeq}`;
+}
+
+function allocatePlayerSkin(room) {
+  const usedSkins = new Set();
+  for (const meta of room.playerMeta.values()) {
+    if (meta?.skin) usedSkins.add(meta.skin);
+  }
+  for (const skin of PLAYER_SKINS) {
+    if (!usedSkins.has(skin)) return skin;
+  }
+  return PLAYER_SKINS[(room.nextColorSeq++) % PLAYER_SKINS.length];
+}
+
 function getOrCreateRoom(
   roomId,
   mode = GAME_MODES.CAMPAIGN,
@@ -173,9 +204,11 @@ function getOrCreateRoom(
       id: roomId,
       world,
       clients: new Map(), // playerId -> wsConn
-      playerMeta: new Map(), // playerId -> { name, team, loadout }
+      playerMeta: new Map(), // playerId -> { name, team, loadout, skin }
       pendingEvents: [],
       nextPlayerSeq: 1,
+      nextColorSeq: 0,
+      hostId: null,
     };
     rooms.set(roomId, room);
   }
@@ -215,9 +248,11 @@ setInterval(() => {
 setInterval(() => {
   for (const room of rooms.values()) {
     if (room.clients.size === 0) continue;
+    const snapshot = room.world.getSnapshot();
+    snapshot.hostId = room.hostId;
     const packet = JSON.stringify({
       type: 'state',
-      snapshot: room.world.getSnapshot(),
+      snapshot,
       events: room.pendingEvents,
     });
     room.pendingEvents = [];
@@ -244,6 +279,7 @@ export function createGameServer() {
             mode: r.world.mode,
             mapId: r.world.mapId,
             difficulty: r.world.difficulty,
+            hostId: r.hostId,
           })),
         })
       );
@@ -356,13 +392,15 @@ export function createGameServer() {
             : 0;
           const safeCobra = isCoopRoom && Boolean(msg.spawnCobra);
 
-          const pName = String(msg.playerName || 'Soldier').slice(0, 16);
+          const pName = allocateUniquePlayerName(room, msg.playerName);
+          const assignedSkin = allocatePlayerSkin(room);
           const p = room.world.addPlayer({
             id: `net_${room.nextPlayerSeq++}`,
             name: pName,
             team,
             loadout: msg.loadout,
             startArmor: safeArmor,
+            skin: assignedSkin,
           });
           if (isCoopRoom && safeEscorts > 0) {
             room.world.spawnPlayerEscorts(p, safeEscorts);
@@ -372,18 +410,31 @@ export function createGameServer() {
           }
           playerId = p.id;
           room.clients.set(playerId, ws);
-          room.playerMeta.set(playerId, { name: pName, team, loadout: msg.loadout });
+          room.playerMeta.set(playerId, {
+            name: pName,
+            team,
+            loadout: msg.loadout,
+            skin: assignedSkin,
+          });
+          if (!room.hostId || !room.clients.has(room.hostId)) {
+            room.hostId = playerId;
+          }
 
+          const welcomeSnap = room.world.getSnapshot();
+          welcomeSnap.hostId = room.hostId;
           ws.send({
             type: 'welcome',
             playerId,
+            playerName: pName,
+            hostId: room.hostId,
             roomId: room.id,
             mapId: room.world.mapId,
             mode: room.world.mode,
             difficulty: room.world.difficulty,
-            snapshot: room.world.getSnapshot(),
+            snapshot: welcomeSnap,
           });
         } else if (msg.type === 'resetRoom' && joinedRoom && playerId) {
+          if (joinedRoom.hostId !== playerId) return;
           const nextMode = msg.mode || joinedRoom.world.mode;
           const nextMap = msg.mapId || joinedRoom.world.mapId;
           const nextDiff = normalizeDifficulty(msg.difficulty || joinedRoom.world.difficulty);
@@ -401,8 +452,12 @@ export function createGameServer() {
             ? Math.max(0, Math.min(2, Math.floor(Number(msg.escortCount) || 0)))
             : 0;
           const reqCobra = isCoop && Boolean(msg.spawnCobra);
-          for (const [cid, cws] of joinedRoom.clients.entries()) {
-            const meta = joinedRoom.playerMeta.get(cid) || { name: 'Soldier', team: TEAMS.ALPHA };
+          for (const [cid] of joinedRoom.clients.entries()) {
+            const meta = joinedRoom.playerMeta.get(cid) || {
+              name: 'Soldier',
+              team: TEAMS.ALPHA,
+              skin: PLAYER_SKINS[0],
+            };
             const isRequester = cid === playerId;
             const added = joinedRoom.world.addPlayer({
               id: cid,
@@ -410,6 +465,7 @@ export function createGameServer() {
               team: isCoop ? TEAMS.ALPHA : meta.team,
               loadout: meta.loadout,
               startArmor: isRequester ? reqArmor : 100,
+              skin: meta.skin,
             });
             if (isCoop && isRequester && reqEscorts > 0) {
               joinedRoom.world.spawnPlayerEscorts(added, reqEscorts);
@@ -417,14 +473,21 @@ export function createGameServer() {
             if (isRequester && reqCobra) {
               joinedRoom.world.spawnCobraCar(added);
             }
+          }
+          const resetSnap = joinedRoom.world.getSnapshot();
+          resetSnap.hostId = joinedRoom.hostId;
+          for (const [cid, cws] of joinedRoom.clients.entries()) {
+            const meta = joinedRoom.playerMeta.get(cid);
             cws.send({
               type: 'welcome',
               playerId: cid,
+              playerName: meta?.name,
+              hostId: joinedRoom.hostId,
               roomId: joinedRoom.id,
               mapId: joinedRoom.world.mapId,
               mode: joinedRoom.world.mode,
               difficulty: joinedRoom.world.difficulty,
-              snapshot: joinedRoom.world.getSnapshot(),
+              snapshot: resetSnap,
             });
           }
         } else if (msg.type === 'input' && joinedRoom && playerId) {
@@ -442,6 +505,15 @@ export function createGameServer() {
         joinedRoom.clients.delete(playerId);
         joinedRoom.playerMeta.delete(playerId);
         joinedRoom.world.removePlayer(playerId);
+        if (joinedRoom.hostId === playerId) {
+          joinedRoom.hostId = joinedRoom.clients.keys().next().value || null;
+          if (joinedRoom.hostId) {
+            joinedRoom.pendingEvents.push({
+              type: 'hostChanged',
+              hostId: joinedRoom.hostId,
+            });
+          }
+        }
       }
     });
   });

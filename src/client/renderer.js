@@ -1277,12 +1277,27 @@ export class BattlefieldRenderer {
     ctx.save();
     ctx.translate(u.x, u.y);
 
-    // Local player / Ally tactical ring
+    const playerPalette = {
+      player_specops: { fur: '#f59e0b', inner: '#fef3c7', vest: '#0ea5e9', ear: 'pointed', ring: 'rgba(14, 165, 233, 0.88)' },
+      player_p2: { fur: '#f472b6', inner: '#fce7f3', vest: '#8b5cf6', ear: 'round', ring: 'rgba(167, 139, 250, 0.9)' },
+      player_p3: { fur: '#34d399', inner: '#d1fae5', vest: '#0d9488', ear: 'floppy', ring: 'rgba(45, 212, 191, 0.9)' },
+      player_p4: { fur: '#fb923c', inner: '#ffedd5', vest: '#ec4899', ear: 'pointed', ring: 'rgba(244, 114, 182, 0.9)' },
+      player_p5: { fur: '#93c5fd', inner: '#eff6ff', vest: '#2563eb', ear: 'pointed', ring: 'rgba(96, 165, 250, 0.9)' },
+      player_p6: { fur: '#fde047', inner: '#fefce8', vest: '#65a30d', ear: 'round', ring: 'rgba(163, 230, 53, 0.9)' },
+    };
+
+    // Local player / Remote human / Ally tactical ring
     if (isLocal) {
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = playerPalette[u.skin]?.ring || 'rgba(251, 191, 36, 0.82)';
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
       ctx.arc(0, 0, u.radius + 6, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (u.isHuman) {
+      ctx.strokeStyle = playerPalette[u.skin]?.ring || 'rgba(56, 189, 248, 0.78)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, u.radius + 5, 0, Math.PI * 2);
       ctx.stroke();
     } else if (u.isAlly) {
       ctx.strokeStyle = 'rgba(52, 211, 153, 0.62)';
@@ -1404,7 +1419,7 @@ export class BattlefieldRenderer {
       ctx.fill();
     } else {
       const critters = {
-        player_specops: { fur: '#f59e0b', inner: '#fef3c7', vest: '#0ea5e9', ear: 'pointed' },
+        ...playerPalette,
         ally_green: { fur: '#eab308', inner: '#fde68a', vest: '#10b981', ear: 'floppy' },
         enemy_olive: { fur: '#64748b', inner: '#cbd5e1', vest: '#ef4444', ear: 'pointed' },
         enemy_urban: { fur: '#475569', inner: '#94a3b8', vest: '#dc2626', ear: 'round', mask: true },
@@ -1527,7 +1542,7 @@ export class BattlefieldRenderer {
       ctx.fillText(u.alertBadge, 0, by + 3);
     }
 
-    // Overhead Nameplate & Health Bar
+    // Overhead Health Bar (human players show distinct color themes instead of overhead names)
     if (u.hp < u.maxHp || u.isAlly || (u.isHuman && !isLocal) || u.isBotPlayer) {
       const bw = 34;
       const by = -u.radius - 11;
@@ -1536,7 +1551,7 @@ export class BattlefieldRenderer {
       ctx.fillStyle = u.team === TEAMS.ALPHA ? '#4ade80' : '#ef4444';
       ctx.fillRect(-bw / 2, by, bw * clamp(u.hp / u.maxHp, 0, 1), 4.5);
 
-      if (u.isAlly || u.isBotPlayer || (u.isHuman && !isLocal)) {
+      if (u.isAlly || u.isBotPlayer) {
         ctx.font = '900 11px sans-serif';
         ctx.textAlign = 'center';
         ctx.lineWidth = 2.5;
@@ -2116,13 +2131,23 @@ export class BattlefieldRenderer {
         if (!spotted) continue;
       }
 
+      const minimapSkinDots = {
+        player_specops: '#38bdf8',
+        player_p2: '#c084fc',
+        player_p3: '#2dd4bf',
+        player_p4: '#f472b6',
+        player_p5: '#60a5fa',
+        player_p6: '#a3e635',
+      };
       ctx.fillStyle =
         u.id === localPlayerId
           ? '#fbbf24'
-          : u.team === TEAMS.ALPHA
-            ? '#4ade80'
-            : '#ef4444';
-      const r = u.id === localPlayerId ? 3.5 : u.isTank ? 4 : 2.5;
+          : u.isHuman && u.team === TEAMS.ALPHA
+            ? (minimapSkinDots[u.skin] || '#38bdf8')
+            : u.team === TEAMS.ALPHA
+              ? '#4ade80'
+              : '#ef4444';
+      const r = u.id === localPlayerId ? 3.5 : u.isHuman ? 3.2 : u.isTank ? 4 : 2.5;
       ctx.beginPath();
       ctx.arc(mx + u.x * sx, my + u.y * sy, r, 0, Math.PI * 2);
       ctx.fill();

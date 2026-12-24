@@ -7,6 +7,7 @@ import {
   GAME_MODES,
   OBSTACLE_TYPES,
   PICKUP_TYPES,
+  PLAYER_SKINS,
   TEAMS,
   getDifficultyConfig,
   normalizeDifficulty,
@@ -577,6 +578,7 @@ export class GameWorld {
     team = TEAMS.ALPHA,
     loadout = DEFAULT_LOADOUT,
     startArmor = 100,
+    skin = null,
   } = {}) {
     const spawn =
       this.mode === GAME_MODES.CAMPAIGN
@@ -589,6 +591,10 @@ export class GameWorld {
 
     const initArmor = clamp(Math.round(Number(startArmor) || 100), 100, 200);
     const actualTeam = this.mode === GAME_MODES.PVP_FFA ? TEAMS.FFA : team;
+    const resolvedSkin =
+      actualTeam === TEAMS.BRAVO && this.mode === GAME_MODES.PVP_TDM
+        ? 'enemy_urban'
+        : skin || PLAYER_SKINS[this.getHumanCount() % PLAYER_SKINS.length];
     const player = this.createSoldierEntity({
       id,
       name,
@@ -597,10 +603,7 @@ export class GameWorld {
       team: actualTeam,
       loadout,
       isHuman: true,
-      skin:
-        actualTeam === TEAMS.BRAVO
-          ? 'enemy_urban'
-          : 'player_specops',
+      skin: resolvedSkin,
       hp: 100,
       maxHp: 100,
       armor: initArmor,

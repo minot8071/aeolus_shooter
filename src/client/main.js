@@ -20,6 +20,8 @@ class EndlessWarClient {
     this.transport = null;
     this.inBattle = false;
     this.resultShown = false;
+    this.resultModalState = null;
+    this.currentHostId = null;
     this.noticeBannerTimer = 0;
     this.activeMatchMeta = null;
     this.lastMatchResult = null;
@@ -44,6 +46,9 @@ class EndlessWarClient {
       },
       onLaunchMatch: (opts, preferResetRoom = false) => {
         if (preferResetRoom && this.transport?.isMultiplayer) {
+          if (this.currentHostId !== this.transport.localPlayerId) {
+            return;
+          }
           const isCoopOrCamp =
             opts.mode === GAME_MODES.CAMPAIGN || opts.mode === GAME_MODES.COOP_WAVE;
           const matchDifficulty = normalizeDifficulty(opts.difficulty || this.profile.difficulty);
@@ -57,6 +62,7 @@ class EndlessWarClient {
             })
           ) {
             this.resultShown = false;
+            this.resultModalState = null;
             this.lastMatchResult = null;
             this.activeMatchMeta = {
               mapId: opts.mapId,
@@ -258,8 +264,26 @@ class EndlessWarClient {
         startArmor,
         escortCount,
         spawnCobra,
-        onReady: () => {
+        onReady: (packet) => {
           this.resultShown = false;
+          this.resultModalState = null;
+          this.currentHostId = packet?.hostId || packet?.snapshot?.hostId || null;
+          const syncedDiff = normalizeDifficulty(
+            packet?.difficulty || packet?.snapshot?.difficulty || matchDifficulty
+          );
+          if (packet?.mapId) {
+            this.activeMatchMeta = {
+              mapId: packet.mapId,
+              mode: packet.mode || mode,
+              difficulty: syncedDiff,
+              useWebSocket: true,
+            };
+            this.ui.syncMultiplayerRoomMeta({
+              mapId: packet.mapId,
+              mode: packet.mode || mode,
+              difficulty: syncedDiff,
+            });
+          }
           this.noticeBannerTimer = 0;
           document.getElementById('result-modal')?.classList.add('hidden');
           const mapDef = this.transport.getMapDef();
@@ -326,6 +350,8 @@ class EndlessWarClient {
       this.transport = null;
     }
     this.inBattle = false;
+    this.currentHostId = null;
+    this.resultModalState = null;
     this.keys.clear();
     this.mouseDownLeft = false;
     this.ui.showMenuScreen();
@@ -391,9 +417,28 @@ class EndlessWarClient {
       const cmd = this.gatherInputCommand();
       this.transport.sendInput(cmd);
 
-      const { snapshot, events, localPlayerId, pingMs } = this.transport.update(dt);
+      const { snapshot, events, localPlayerId, pingMs, hostId } = this.transport.update(dt);
 
       if (snapshot) {
+        const activeHostId = hostId || snapshot.hostId || null;
+        if (this.transport.isMultiplayer && activeHostId && activeHostId !== this.currentHostId) {
+          const prevHost = this.currentHostId;
+          this.currentHostId = activeHostId;
+          if (this.resultShown && this.resultModalState) {
+            this.ui.updateResultModalHostControls({
+              ...this.resultModalState,
+              isHost: this.currentHostId === localPlayerId,
+            });
+          } else if (prevHost && this.currentHostId === localPlayerId) {
+            this.noticeBannerTimer = 3.0;
+            const banner = document.getElementById('center-banner');
+            if (banner) {
+              banner.textContent = '房長已離開，你已自動接任新房長！';
+              banner.classList.remove('hidden');
+            }
+          }
+        }
+
         const me = snapshot.units.find((u) => u.id === localPlayerId);
         if (me) this.currentActiveSlot = me.activeSlot;
 
@@ -446,6 +491,15 @@ class EndlessWarClient {
           }
           this.profile = saveProfile(this.profile);
           this.ui.profile = this.profile;
+          const isHost =
+            !this.transport.isMultiplayer ||
+            (activeHostId || this.currentHostId) === localPlayerId;
+          this.resultModalState = {
+            victory: snapshot.missionCompleted,
+            isMultiplayer: this.transport.isMultiplayer,
+            mapId: snapshot.mapId,
+            mode: snapshot.mode,
+          };
           setTimeout(() => {
             if (this.inBattle) {
               this.ui.showResultModal({
@@ -453,6 +507,9 @@ class EndlessWarClient {
                 me,
                 mapId: snapshot.mapId,
                 difficulty: matchDifficulty,
+                mode: snapshot.mode,
+                isMultiplayer: this.transport.isMultiplayer,
+                isHost,
               });
             }
           }, 550);

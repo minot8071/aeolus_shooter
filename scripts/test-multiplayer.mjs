@@ -1,7 +1,7 @@
 // Automated Verification: Simulation Core, All Maps & Live 2-Client WebSocket Multiplayer Sync
 
 import assert from 'node:assert/strict';
-import { GAME_MODES } from '../src/shared/constants.js';
+import { GAME_MODES, PLAYER_SKINS, generateRandomPlayerName } from '../src/shared/constants.js';
 import { MAPS } from '../src/shared/maps.js';
 import { WEAPONS } from '../src/shared/weapons.js';
 import { GameWorld } from '../src/shared/simulation.js';
@@ -673,6 +673,136 @@ async function testRealtimeSpeedAndClientPrediction() {
   );
 }
 
+async function testMultiplayerNamingColorsAndHost() {
+  // 1. Random callsign helper
+  const rnd = generateRandomPlayerName();
+  assert.ok(rnd && rnd.length > 0 && rnd.length <= 16, `Random callsign must be 1..16 chars (got "${rnd}")`);
+
+  const server = createGameServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const wsUrl = `ws://127.0.0.1:${port}/ws`;
+
+  const connectRaw = (name) =>
+    new Promise((resolve, reject) => {
+      const ws = new WebSocket(wsUrl);
+      const welcomes = [];
+      const states = [];
+      ws.addEventListener('open', () => {
+        ws.send(
+          JSON.stringify({
+            type: 'join',
+            roomId: 'host-test-room',
+            mode: GAME_MODES.CAMPAIGN,
+            mapId: 'compound_breach',
+            difficulty: 'veteran',
+            playerName: name,
+            loadout: { 1: 'f2000', 2: 'mp7', 3: 'he_frag', 4: 'rpg7' },
+          })
+        );
+      });
+      ws.addEventListener('message', (evt) => {
+        const pkt = JSON.parse(evt.data);
+        if (pkt.type === 'welcome') {
+          welcomes.push(pkt);
+          if (welcomes.length === 1) resolve({ ws, welcomes, states });
+        } else if (pkt.type === 'state') {
+          states.push(pkt);
+        }
+      });
+      ws.addEventListener('error', reject);
+    });
+
+  // 2. Two players join with the exact same name '阿明'
+  const c1 = await connectRaw('阿明');
+  const c2 = await connectRaw('阿明');
+  const w1 = c1.welcomes[0];
+  const w2 = c2.welcomes[0];
+
+  assert.equal(w1.playerName, '阿明', `First player should keep '阿明' (got ${w1.playerName})`);
+  assert.equal(w2.playerName, '阿明(2)', `Duplicate player name should become '阿明(2)' (got ${w2.playerName})`);
+
+  const p1Skin = w2.snapshot.units.find((u) => u.id === w1.playerId)?.skin;
+  const p2Skin = w2.snapshot.units.find((u) => u.id === w2.playerId)?.skin;
+  assert.equal(p1Skin, PLAYER_SKINS[0], `P1 should get first skin ${PLAYER_SKINS[0]} (got ${p1Skin})`);
+  assert.equal(p2Skin, PLAYER_SKINS[1], `P2 should get second skin ${PLAYER_SKINS[1]} (got ${p2Skin})`);
+  assert.notEqual(p1Skin, p2Skin, 'P1 and P2 must have distinct color skins');
+
+  // 3. First joiner is host
+  assert.equal(w1.hostId, w1.playerId, 'First player must be host');
+  assert.equal(w2.hostId, w1.playerId, 'Second player must see first player as host');
+
+  // 4. Non-host c2 tries resetRoom -> server MUST ignore it
+  c2.ws.send(
+    JSON.stringify({
+      type: 'resetRoom',
+      mapId: 'hostile_shores',
+      mode: GAME_MODES.CAMPAIGN,
+      difficulty: 'elite',
+    })
+  );
+  await new Promise((r) => setTimeout(r, 120));
+  assert.equal(c1.welcomes.length, 1, 'Non-host resetRoom must NOT reset room (c1)');
+  assert.equal(c2.welcomes.length, 1, 'Non-host resetRoom must NOT reset room (c2)');
+  const lastSnapBefore = c2.states[c2.states.length - 1]?.snapshot;
+  assert.equal(lastSnapBefore?.mapId, 'compound_breach', 'Map must remain compound_breach after non-host resetRoom');
+
+  // 5. Host c1 calls resetRoom -> BOTH c1 and c2 receive welcome on hostile_shores keeping names & skins
+  c1.ws.send(
+    JSON.stringify({
+      type: 'resetRoom',
+      mapId: 'hostile_shores',
+      mode: GAME_MODES.CAMPAIGN,
+      difficulty: 'elite',
+    })
+  );
+  for (let i = 0; i < 20 && (c1.welcomes.length < 2 || c2.welcomes.length < 2); i++) {
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  assert.equal(c1.welcomes.length, 2, 'Host resetRoom must send new welcome to c1');
+  assert.equal(c2.welcomes.length, 2, 'Host resetRoom must send new welcome to c2');
+  assert.equal(c2.welcomes[1].mapId, 'hostile_shores');
+  assert.equal(c2.welcomes[1].playerName, '阿明(2)');
+  const p1SkinAfter = c2.welcomes[1].snapshot.units.find((u) => u.id === w1.playerId)?.skin;
+  const p2SkinAfter = c2.welcomes[1].snapshot.units.find((u) => u.id === w2.playerId)?.skin;
+  assert.equal(p1SkinAfter, PLAYER_SKINS[0], 'P1 skin must persist across resetRoom');
+  assert.equal(p2SkinAfter, PLAYER_SKINS[1], 'P2 skin must persist across resetRoom');
+
+  // 6. Host c1 leaves -> c2 stays alive & auto-inherits host
+  const statesBeforeLeave = c2.states.length;
+  c1.ws.close();
+  for (let i = 0; i < 25 && c2.states.length < statesBeforeLeave + 3; i++) {
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  const snapAfterLeave = c2.states[c2.states.length - 1]?.snapshot;
+  assert.equal(snapAfterLeave?.hostId, w2.playerId, 'c2 must auto-inherit host when c1 disconnects');
+  assert.equal(
+    snapAfterLeave?.units.filter((u) => u.isHuman).length,
+    1,
+    'Only disconnecting player c1 should be removed; c2 must stay in room'
+  );
+
+  // 7. Promoted host c2 can now call resetRoom successfully
+  c2.ws.send(
+    JSON.stringify({
+      type: 'resetRoom',
+      mapId: 'jungle_tanks',
+      mode: GAME_MODES.CAMPAIGN,
+      difficulty: 'recruit',
+    })
+  );
+  for (let i = 0; i < 20 && c2.welcomes.length < 3; i++) {
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  assert.equal(c2.welcomes.length, 3, 'Promoted host c2 must be allowed to resetRoom');
+  assert.equal(c2.welcomes[2].mapId, 'jungle_tanks');
+  assert.equal(c2.welcomes[2].hostId, w2.playerId);
+
+  c2.ws.close();
+  await new Promise((r) => server.close(r));
+  console.log('[PASS] Verified multiplayer random/dedup names, distinct player skins, host-only reset & auto host transfer.');
+}
+
 await testSimulationAndMaps();
 await testLiveWebSocketMultiplayer();
 await testWebSocketTransportClientUpdate();
@@ -682,3 +812,4 @@ await testTankHeProximityFuse();
 await testZombieLungeAndRollDodge();
 await testDifficultySystem();
 await testRealtimeSpeedAndClientPrediction();
+await testMultiplayerNamingColorsAndHost();

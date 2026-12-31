@@ -1511,6 +1511,128 @@ body {
   color: #b91c1c;
 }
 
+/* Mobile Twin-Stick Touch Controls */
+#battle-canvas {
+  touch-action: none;
+}
+
+.touch-controls {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 24;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 16px max(18px, env(safe-area-inset-right)) max(92px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.touch-controls.hidden {
+  display: none;
+}
+
+.touch-left-zone,
+.touch-right-zone {
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.touch-right-zone {
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.touch-stick-pad {
+  position: relative;
+  width: 126px;
+  height: 126px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.36);
+  border: 2.5px solid rgba(255, 255, 255, 0.38);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  touch-action: none;
+  backdrop-filter: blur(2px);
+}
+
+.touch-stick-pad.aim-pad {
+  border-color: rgba(249, 115, 22, 0.68);
+  background: rgba(124, 45, 18, 0.28);
+}
+
+.touch-stick-ring {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+}
+
+.touch-stick-knob {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: rgba(248, 250, 252, 0.86);
+  color: #0f172a;
+  border: 2.5px solid #0f172a;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  transition: background-color 0.08s ease;
+}
+
+.touch-stick-knob.firing {
+  background: #fb923c;
+  color: #ffffff;
+  border-color: #7c2d12;
+  box-shadow: 0 0 16px rgba(249, 115, 22, 0.75);
+}
+
+.touch-action-cluster {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 8px;
+  pointer-events: none;
+}
+
+.touch-action-btn {
+  pointer-events: auto;
+  touch-action: none;
+  min-width: 54px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 2px solid #0f172a;
+  background: rgba(248, 250, 252, 0.88);
+  color: #0f172a;
+  font-weight: 900;
+  font-size: 0.8rem;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+
+.touch-action-btn:active {
+  transform: scale(0.94);
+}
+
+.touch-action-btn.accent {
+  background: #fef3c7;
+  border-color: #b45309;
+  color: #78350f;
+}
+
 /* Responsive */
 @media (max-width: 920px) {
   .sar-lobby-shell {
@@ -1526,8 +1648,14 @@ body {
   }
   #hud-bar {
     flex-wrap: wrap;
+    padding: 8px;
+    gap: 6px;
   }
   .center-hud-col {
     display: none;
+  }
+  .vitals-col,
+  .ammo-hud-col {
+    padding: 6px 10px;
   }
 }

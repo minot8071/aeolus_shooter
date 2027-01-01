@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>狂風特攻隊 (Aeolus) — 2D Top-Down Tactical Shooter</title>
   <meta name="description" content="明快風格的 2D 鳥瞰戰術射擊遊戲《狂風特攻隊 (Aeolus)》，具備距離傷害衰減彈道、牆面反彈手榴彈、警戒視野 AI 與多人合作戰役闖關。" />
   <link rel="stylesheet" href="./styles/main.css" />
@@ -219,28 +219,6 @@
           <div id="kill-feed" class="kill-feed-list"></div>
         </div>
 
-        <!-- Mobile Twin-Stick Touch Controls -->
-        <div id="touch-controls" class="touch-controls hidden" aria-label="手機觸控操作">
-          <div class="touch-left-zone">
-            <div id="touch-move-pad" class="touch-stick-pad" aria-label="移動搖桿">
-              <div class="touch-stick-ring"></div>
-              <div id="touch-move-knob" class="touch-stick-knob">MOVE</div>
-            </div>
-          </div>
-          <div class="touch-right-zone">
-            <div class="touch-action-cluster">
-              <button id="touch-btn-weapon" type="button" class="touch-action-btn">切槍</button>
-              <button id="touch-btn-reload" type="button" class="touch-action-btn">換彈</button>
-              <button id="touch-btn-dash" type="button" class="touch-action-btn">翻滾</button>
-              <button id="touch-btn-grenade" type="button" class="touch-action-btn accent">炸彈</button>
-            </div>
-            <div id="touch-aim-pad" class="touch-stick-pad aim-pad" aria-label="瞄準射擊搖桿">
-              <div class="touch-stick-ring"></div>
-              <div id="touch-aim-knob" class="touch-stick-knob">FIRE</div>
-            </div>
-          </div>
-        </div>
-
         <!-- Floating Corner HUD Cards -->
         <footer id="hud-bar">
           <!-- Bottom-Left: Vitals Card -->
@@ -303,7 +281,6 @@
               <span id="hud-reserve" class="res-small">216</span>
             </div>
             <div class="hud-actions">
-              <button id="btn-hud-touch" type="button" class="hud-mini-btn">觸控</button>
               <button id="btn-hud-menu" type="button" class="hud-mini-btn">選單</button>
               <button id="btn-hud-info" type="button" class="hud-mini-btn">操作</button>
             </div>

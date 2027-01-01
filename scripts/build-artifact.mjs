@@ -19,7 +19,6 @@ const moduleOrder = [
   'src/client/transport.js',
   'src/client/renderer.js',
   'src/client/ui.js',
-  'src/client/touchControls.js',
   'src/client/main.js',
 ];
 

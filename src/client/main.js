@@ -6,7 +6,6 @@ import { SoundEngine } from './audio.js';
 import { LocalTransport, WebSocketTransport } from './transport.js';
 import { BattlefieldRenderer } from './renderer.js';
 import { GameUI } from './ui.js';
-import { TouchControls } from './touchControls.js';
 
 class EndlessWarClient {
   constructor() {
@@ -20,7 +19,6 @@ class EndlessWarClient {
 
     this.transport = null;
     this.inBattle = false;
-    this.touchControls.setInBattle(false);
     this.resultShown = false;
     this.resultModalState = null;
     this.currentHostId = null;
@@ -35,26 +33,6 @@ class EndlessWarClient {
     this.pendingSlot = 0;
     this.pendingReload = false;
     this.pendingQuickGrenade = false;
-    this.pendingDash = false;
-
-    this.touchControls = new TouchControls({
-      onReload: () => {
-        this.sound.unlock();
-        this.pendingReload = true;
-      },
-      onDash: () => {
-        this.sound.unlock();
-        this.pendingDash = true;
-      },
-      onGrenade: () => {
-        this.sound.unlock();
-        this.pendingQuickGrenade = true;
-      },
-      onCycleWeapon: () => {
-        this.sound.unlock();
-        this.pendingSlot = (this.currentActiveSlot % 4) + 1;
-      },
-    });
     this.pendingDash = false;
     this.currentActiveSlot = 1;
 
@@ -199,13 +177,6 @@ class EndlessWarClient {
 
     this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-    const touchToggleBtn = document.getElementById('btn-hud-touch');
-    if (touchToggleBtn) {
-      touchToggleBtn.addEventListener('click', () => {
-        this.touchControls.setEnabled(!this.touchControls.enabled);
-      });
-    }
-
     this.canvas.addEventListener(
       'wheel',
       (e) => {
@@ -264,7 +235,6 @@ class EndlessWarClient {
     this.resultShown = false;
     this.lastMatchResult = null;
     this.inBattle = true;
-    this.touchControls.setInBattle(true);
     this.activeMatchMeta = {
       mapId,
       mode,
@@ -380,7 +350,6 @@ class EndlessWarClient {
       this.transport = null;
     }
     this.inBattle = false;
-    this.touchControls.setInBattle(false);
     this.currentHostId = null;
     this.resultModalState = null;
     this.keys.clear();
@@ -415,13 +384,6 @@ class EndlessWarClient {
     if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) moveX -= 1;
     if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) moveX += 1;
 
-    if (this.touchControls?.enabled) {
-      if (Math.abs(this.touchControls.moveX) > 0.01 || Math.abs(this.touchControls.moveY) > 0.01) {
-        moveX = this.touchControls.moveX;
-        moveY = this.touchControls.moveY;
-      }
-    }
-
     const worldMouse = this.renderer.screenToWorld(this.mouseX, this.mouseY);
 
     const cmd = {
@@ -429,7 +391,7 @@ class EndlessWarClient {
       moveY,
       aimX: worldMouse.x,
       aimY: worldMouse.y,
-      shooting: this.mouseDownLeft || Boolean(this.touchControls?.shooting),
+      shooting: this.mouseDownLeft,
       selectSlot: this.pendingSlot,
       reload: this.pendingReload,
       quickGrenade: this.pendingQuickGrenade,
@@ -439,26 +401,6 @@ class EndlessWarClient {
     this.pendingSlot = 0;
     this.pendingReload = false;
     this.pendingQuickGrenade = false;
-    this.pendingDash = false;
-
-    this.touchControls = new TouchControls({
-      onReload: () => {
-        this.sound.unlock();
-        this.pendingReload = true;
-      },
-      onDash: () => {
-        this.sound.unlock();
-        this.pendingDash = true;
-      },
-      onGrenade: () => {
-        this.sound.unlock();
-        this.pendingQuickGrenade = true;
-      },
-      onCycleWeapon: () => {
-        this.sound.unlock();
-        this.pendingSlot = (this.currentActiveSlot % 4) + 1;
-      },
-    });
     this.pendingDash = false;
     return cmd;
   }
@@ -502,13 +444,6 @@ class EndlessWarClient {
 
         const lx = me ? me.x : this.renderer.camX + this.renderer.viewW / 2;
         const ly = me ? me.y : this.renderer.camY + this.renderer.viewH / 2;
-
-        if (this.touchControls?.enabled && this.touchControls.hasAimAngle) {
-          const sx = lx - this.renderer.camX;
-          const sy = ly - this.renderer.camY;
-          this.mouseX = sx + Math.cos(this.touchControls.aimAngle) * 180;
-          this.mouseY = sy + Math.sin(this.touchControls.aimAngle) * 180;
-        }
 
         this.renderer.handleEvents(events, this.sound, lx, ly);
         this.renderer.updateVisuals(dt, me, this.mouseX, this.mouseY);

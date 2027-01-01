@@ -6,6 +6,7 @@ import { MAPS } from '../src/shared/maps.js';
 import { WEAPONS } from '../src/shared/weapons.js';
 import { GameWorld } from '../src/shared/simulation.js';
 import { WebSocketTransport, normalizeWsUrl } from '../src/client/transport.js';
+import { detectShouldEnableTouch, computeMoveStick, computeAimStick } from '../src/client/touchControls.js';
 import { createGameServer } from '../server/index.js';
 
 async function testSimulationAndMaps() {
@@ -803,6 +804,120 @@ async function testMultiplayerNamingColorsAndHost() {
   console.log('[PASS] Verified multiplayer random/dedup names, distinct player skins, host-only reset & auto host transfer.');
 }
 
+async function testAdaptiveTouchControls() {
+  // 1. Device detection matrix (critical touchscreen-laptop regression check)
+  assert.equal(
+    detectShouldEnableTouch({ coarsePointer: false, anyFinePointer: true, maxTouchPoints: 0 }),
+    false,
+    'Desktop PC (mouse only) must default to desktop controls'
+  );
+  assert.equal(
+    detectShouldEnableTouch({ coarsePointer: false, anyFinePointer: true, maxTouchPoints: 10 }),
+    false,
+    'Touchscreen Windows laptop (fine mouse + 10 touch points) must default to keyboard+mouse'
+  );
+  assert.equal(
+    detectShouldEnableTouch({ coarsePointer: true, anyFinePointer: false, maxTouchPoints: 5 }),
+    true,
+    'Smartphone / tablet (coarse primary pointer, no fine pointer) must enable touch controls'
+  );
+  assert.equal(
+    detectShouldEnableTouch({ coarsePointer: true, anyFinePointer: true, maxTouchPoints: 5 }),
+    true,
+    'Tablet / phone with coarse primary pointer and optional fine pointer must enable touch controls'
+  );
+  assert.equal(
+    detectShouldEnableTouch({ coarsePointer: false, anyFinePointer: false, maxTouchPoints: 5 }),
+    true,
+    'Touch-only WebView fallback (no fine pointer, has touch points) must enable touch controls'
+  );
+
+  // 2. Left Move Stick (computeMoveStick)
+  const deadMove = computeMoveStick(2, 1, 48);
+  assert.equal(deadMove.moveX, 0, 'Tiny displacement inside move deadzone must filter moveX to 0');
+  assert.equal(deadMove.moveY, 0, 'Tiny displacement inside move deadzone must filter moveY to 0');
+
+  const fullMove = computeMoveStick(60, 0, 48);
+  assert.equal(fullMove.knobX, 48, 'Full push beyond maxRadius must clamp knobX to maxRadius (48)');
+  assert.ok(
+    fullMove.moveX > 0.99 && fullMove.moveX <= 1.0,
+    `Full right push must yield moveX near 1.0 (got ${fullMove.moveX})`
+  );
+  assert.ok(
+    Math.abs(fullMove.moveY) < 1e-4,
+    `Full right push must yield moveY near 0 (got ${fullMove.moveY})`
+  );
+
+  const halfMove = computeMoveStick(24, 0, 48);
+  assert.ok(
+    halfMove.moveX > 0.25 && halfMove.moveX < 0.75,
+    `Analog half push (24, 0) must yield intermediate moveX (got ${halfMove.moveX})`
+  );
+
+  // 3. Right Aim/Fire Stick (computeAimStick)
+  const deadAim = computeAimStick(1, 1, 48);
+  assert.equal(deadAim.active, false, 'Deadzone aim displacement must keep active=false');
+  assert.equal(deadAim.shooting, false, 'Deadzone aim displacement must keep shooting=false');
+
+  const previewAim = computeAimStick(10, 0, 48);
+  assert.equal(previewAim.active, true, 'Gentle inner aim push must activate aim preview');
+  assert.equal(previewAim.shooting, false, 'Gentle inner aim push must not fire');
+  assert.ok(
+    previewAim.aimDistanceRatio < 0.5,
+    `Gentle inner aim push must produce short aimDistanceRatio < 0.5 (got ${previewAim.aimDistanceRatio})`
+  );
+
+  const fireAim = computeAimStick(0, 48, 48);
+  assert.equal(fireAim.active, true, 'Full outer aim push must be active');
+  assert.equal(fireAim.shooting, true, 'Full outer aim push must fire');
+  assert.ok(
+    Math.abs(fireAim.aimAngle - Math.PI / 2) < 1e-4,
+    `Full downward aim push must yield aimAngle PI/2 (got ${fireAim.aimAngle})`
+  );
+  assert.ok(
+    fireAim.aimDistanceRatio > 0.95,
+    `Full outer aim push must yield far aimDistanceRatio > 0.95 (got ${fireAim.aimDistanceRatio})`
+  );
+
+  // 4. Analog movement integration with GameWorld (half speed vs full speed, no NaN/glitches)
+  const createOpenWorld = () => {
+    const w = new GameWorld({
+      mapId: 'compound_breach',
+      mode: GAME_MODES.CAMPAIGN,
+      enableAllies: false,
+    });
+    w.obstacles = [];
+    w.units.clear();
+    const player = w.addPlayer({ id: 'touch_p', name: 'TouchTester' });
+    player.x = 500;
+    player.y = 500;
+    return { w, player };
+  };
+
+  const halfRun = createOpenWorld();
+  const fullRun = createOpenWorld();
+  halfRun.w.applyInput('touch_p', { moveX: 0.5, moveY: 0, aimX: 700, aimY: 500, shooting: false });
+  fullRun.w.applyInput('touch_p', { moveX: 1.0, moveY: 0, aimX: 700, aimY: 500, shooting: false });
+  for (let i = 0; i < 20; i++) {
+    halfRun.w.step();
+    fullRun.w.step();
+  }
+  assert.ok(
+    Number.isFinite(halfRun.player.x) && Number.isFinite(halfRun.player.y),
+    'Analog movement must never produce NaN coordinates'
+  );
+  const halfDelta = halfRun.player.x - 500;
+  const fullDelta = fullRun.player.x - 500;
+  assert.ok(halfDelta > 0 && fullDelta > 0, 'Both half and full analog inputs must move player right');
+  const speedRatio = halfDelta / fullDelta;
+  assert.ok(
+    speedRatio > 0.42 && speedRatio < 0.58,
+    `Analog moveX=0.5 should move at ~half speed (ratio=${speedRatio.toFixed(3)}, half=${halfDelta.toFixed(2)}, full=${fullDelta.toFixed(2)})`
+  );
+
+  console.log('[PASS] Verified adaptive PC/Mobile detection, touchscreen-laptop safety & twin-stick vectors.');
+}
+
 await testSimulationAndMaps();
 await testLiveWebSocketMultiplayer();
 await testWebSocketTransportClientUpdate();
@@ -813,3 +928,4 @@ await testZombieLungeAndRollDodge();
 await testDifficultySystem();
 await testRealtimeSpeedAndClientPrediction();
 await testMultiplayerNamingColorsAndHost();
+await testAdaptiveTouchControls();

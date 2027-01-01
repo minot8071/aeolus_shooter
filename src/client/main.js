@@ -6,6 +6,7 @@ import { SoundEngine } from './audio.js';
 import { LocalTransport, WebSocketTransport } from './transport.js';
 import { BattlefieldRenderer } from './renderer.js';
 import { GameUI } from './ui.js';
+import { TouchControls } from './touchControls.js';
 
 class EndlessWarClient {
   constructor() {
@@ -35,6 +36,27 @@ class EndlessWarClient {
     this.pendingQuickGrenade = false;
     this.pendingDash = false;
     this.currentActiveSlot = 1;
+    this.lastPlayerWorldPos = null;
+    this._lastControlsModalHidden = true;
+
+    this.touchControls = new TouchControls({
+      onReload: () => {
+        this.sound.unlock();
+        this.pendingReload = true;
+      },
+      onDash: () => {
+        this.sound.unlock();
+        this.pendingDash = true;
+      },
+      onGrenade: () => {
+        this.sound.unlock();
+        this.pendingQuickGrenade = true;
+      },
+      onCycleWeapon: () => {
+        this.sound.unlock();
+        this.pendingSlot = (this.currentActiveSlot % 4) + 1;
+      },
+    });
 
     this.ui = new GameUI({
       profile: this.profile,
@@ -124,6 +146,30 @@ class EndlessWarClient {
         e.preventDefault();
       }
 
+      if (
+        code === 'KeyW' ||
+        code === 'KeyA' ||
+        code === 'KeyS' ||
+        code === 'KeyD' ||
+        code === 'ArrowUp' ||
+        code === 'ArrowDown' ||
+        code === 'ArrowLeft' ||
+        code === 'ArrowRight' ||
+        code === 'Space' ||
+        code === 'KeyR' ||
+        code === 'KeyG' ||
+        code === 'Digit1' ||
+        code === 'Digit2' ||
+        code === 'Digit3' ||
+        code === 'Digit4' ||
+        code === 'Numpad1' ||
+        code === 'Numpad2' ||
+        code === 'Numpad3' ||
+        code === 'Numpad4'
+      ) {
+        this.touchControls?.notifyKeyboardInput();
+      }
+
       this.keys.add(code);
 
       if (code === 'Digit1' || code === 'Numpad1') this.pendingSlot = 1;
@@ -135,8 +181,15 @@ class EndlessWarClient {
       else if (code === 'Space') this.pendingDash = true;
       else if (code === 'Escape') {
         const modal = document.getElementById('controls-modal');
-        modal.classList.toggle('hidden');
+        modal?.classList.toggle('hidden');
+        this.touchControls?.syncVisibility();
       }
+    });
+
+    const touchToggleBtn = document.getElementById('btn-hud-touch');
+    touchToggleBtn?.addEventListener('click', () => {
+      this.sound.unlock();
+      this.touchControls?.toggleManual();
     });
 
     window.addEventListener('keyup', (e) => {
@@ -234,7 +287,9 @@ class EndlessWarClient {
     this.mouseDownLeft = false;
     this.resultShown = false;
     this.lastMatchResult = null;
+    this.lastPlayerWorldPos = null;
     this.inBattle = true;
+    this.touchControls.setInBattle(true);
     this.activeMatchMeta = {
       mapId,
       mode,
@@ -290,9 +345,11 @@ class EndlessWarClient {
           this.renderer.initMap(mapDef);
           const sp = mapDef.playerSpawn;
           if (sp) {
+            this.lastPlayerWorldPos = { x: sp.x, y: sp.y };
             this.renderer.camX = Math.max(0, sp.x - this.renderer.viewW / 2);
             this.renderer.camY = Math.max(0, sp.y - this.renderer.viewH / 2);
           }
+          this.touchControls.setInBattle(true);
         },
         onError: (msg) => {
           // Fallback gracefully to Local Bot Arena if server isn't reachable
@@ -339,8 +396,11 @@ class EndlessWarClient {
 
       // Center camera on player spawn immediately
       const sp = this.transport.getMapDef().playerSpawn;
-      this.renderer.camX = Math.max(0, sp.x - this.renderer.viewW / 2);
-      this.renderer.camY = Math.max(0, sp.y - this.renderer.viewH / 2);
+      if (sp) {
+        this.lastPlayerWorldPos = { x: sp.x, y: sp.y };
+        this.renderer.camX = Math.max(0, sp.x - this.renderer.viewW / 2);
+        this.renderer.camY = Math.max(0, sp.y - this.renderer.viewH / 2);
+      }
     }
   }
 
@@ -350,6 +410,8 @@ class EndlessWarClient {
       this.transport = null;
     }
     this.inBattle = false;
+    this.touchControls.setInBattle(false);
+    this.lastPlayerWorldPos = null;
     this.currentHostId = null;
     this.resultModalState = null;
     this.keys.clear();
@@ -384,6 +446,31 @@ class EndlessWarClient {
     if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) moveX -= 1;
     if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) moveX += 1;
 
+    if (this.touchControls?.enabled) {
+      moveX += this.touchControls.moveX;
+      moveY += this.touchControls.moveY;
+      const mag = Math.hypot(moveX, moveY);
+      if (mag > 1) {
+        moveX /= mag;
+        moveY /= mag;
+      }
+
+      if (this.touchControls.hasAimAngle) {
+        const maxAimDist = Math.min(310, Math.min(this.renderer.viewW, this.renderer.viewH) * 0.44);
+        const aimDist = Math.max(85, maxAimDist * (this.touchControls.aimDistanceRatio || 0.6));
+        const anchorX = this.lastPlayerWorldPos
+          ? this.lastPlayerWorldPos.x
+          : this.renderer.camX + this.renderer.viewW / 2;
+        const anchorY = this.lastPlayerWorldPos
+          ? this.lastPlayerWorldPos.y
+          : this.renderer.camY + this.renderer.viewH / 2;
+        const aimX = anchorX + Math.cos(this.touchControls.aimAngle) * aimDist;
+        const aimY = anchorY + Math.sin(this.touchControls.aimAngle) * aimDist;
+        this.mouseX = aimX - this.renderer.camX;
+        this.mouseY = aimY - this.renderer.camY;
+      }
+    }
+
     const worldMouse = this.renderer.screenToWorld(this.mouseX, this.mouseY);
 
     const cmd = {
@@ -391,7 +478,9 @@ class EndlessWarClient {
       moveY,
       aimX: worldMouse.x,
       aimY: worldMouse.y,
-      shooting: this.mouseDownLeft,
+      shooting:
+        this.mouseDownLeft ||
+        Boolean(this.touchControls?.enabled && this.touchControls?.shooting),
       selectSlot: this.pendingSlot,
       reload: this.pendingReload,
       quickGrenade: this.pendingQuickGrenade,
@@ -410,6 +499,13 @@ class EndlessWarClient {
     this.lastFrameTime = now;
 
     if (this.inBattle && this.transport) {
+      const controlsModal = document.getElementById('controls-modal');
+      const modalHidden = !controlsModal || controlsModal.classList.contains('hidden');
+      if (modalHidden !== this._lastControlsModalHidden) {
+        this._lastControlsModalHidden = modalHidden;
+        this.touchControls?.syncVisibility();
+      }
+
       if (this.noticeBannerTimer > 0) {
         this.noticeBannerTimer = Math.max(0, this.noticeBannerTimer - dt);
       }
@@ -440,7 +536,10 @@ class EndlessWarClient {
         }
 
         const me = snapshot.units.find((u) => u.id === localPlayerId);
-        if (me) this.currentActiveSlot = me.activeSlot;
+        if (me) {
+          this.currentActiveSlot = me.activeSlot;
+          this.lastPlayerWorldPos = { x: me.x, y: me.y };
+        }
 
         const lx = me ? me.x : this.renderer.camX + this.renderer.viewW / 2;
         const ly = me ? me.y : this.renderer.camY + this.renderer.viewH / 2;
@@ -459,6 +558,7 @@ class EndlessWarClient {
         // Handle Campaign Mission Victory / Defeat
         if (!this.resultShown && (snapshot.missionCompleted || snapshot.missionFailed)) {
           this.resultShown = true;
+          this.touchControls.setInBattle(false);
           const matchDifficulty = normalizeDifficulty(
             snapshot.difficulty || this.activeMatchMeta?.difficulty || this.profile.difficulty
           );

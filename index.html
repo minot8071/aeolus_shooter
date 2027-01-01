@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>狂風特攻隊 (Aeolus) — 2D Top-Down Tactical Shooter</title>
   <meta name="description" content="明快風格的 2D 鳥瞰戰術射擊遊戲《狂風特攻隊 (Aeolus)》，具備距離傷害衰減彈道、牆面反彈手榴彈、警戒視野 AI 與多人合作戰役闖關。" />
   <link rel="stylesheet" href="./styles/main.css" />
@@ -219,6 +219,28 @@
           <div id="kill-feed" class="kill-feed-list"></div>
         </div>
 
+        <!-- Adaptive Mobile Twin-Stick Touch Controls -->
+        <div id="touch-controls" class="touch-controls hidden" aria-label="行動裝置雙搖桿觸控介面">
+          <div class="touch-left-zone">
+            <div id="touch-move-pad" class="touch-stick-pad move-pad" aria-label="移動虛擬搖桿">
+              <div class="touch-stick-ring"></div>
+              <div id="touch-move-knob" class="touch-stick-knob">移動</div>
+            </div>
+          </div>
+          <div class="touch-right-zone">
+            <div class="touch-action-cluster">
+              <button id="touch-btn-weapon" type="button" class="touch-action-btn">切槍</button>
+              <button id="touch-btn-reload" type="button" class="touch-action-btn">換彈</button>
+              <button id="touch-btn-dash" type="button" class="touch-action-btn">翻滾</button>
+              <button id="touch-btn-grenade" type="button" class="touch-action-btn accent">手榴彈</button>
+            </div>
+            <div id="touch-aim-pad" class="touch-stick-pad aim-pad" aria-label="瞄準射擊虛擬搖桿">
+              <div class="touch-stick-ring"></div>
+              <div id="touch-aim-knob" class="touch-stick-knob">射擊</div>
+            </div>
+          </div>
+        </div>
+
         <!-- Floating Corner HUD Cards -->
         <footer id="hud-bar">
           <!-- Bottom-Left: Vitals Card -->
@@ -281,6 +303,7 @@
               <span id="hud-reserve" class="res-small">216</span>
             </div>
             <div class="hud-actions">
+              <button id="btn-hud-touch" type="button" class="hud-mini-btn" aria-pressed="false">觸控</button>
               <button id="btn-hud-menu" type="button" class="hud-mini-btn">選單</button>
               <button id="btn-hud-info" type="button" class="hud-mini-btn">操作</button>
             </div>
@@ -306,6 +329,8 @@
           <span>朝準星拋投炸彈（遇牆面物理反彈，可穿窗投擲！）</span>
           <span class="kbd-badge">Space 空白鍵</span>
           <span>戰術翻滾閃避子彈</span>
+          <span class="kbd-badge">手機雙搖桿</span>
+          <span>行動裝置自動切換：左搖桿移動 · 右搖桿瞄準（推到底開火，推幅控投擲遠近）· 右側翻滾/換彈/手榴彈</span>
         </div>
         <div class="modal-btn-row">
           <button id="btn-close-controls" type="button" class="tactical-action-btn">繼續作戰</button>

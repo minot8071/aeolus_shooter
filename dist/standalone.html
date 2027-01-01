@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>狂風特攻隊 (Aeolus) — 2D Top-Down Tactical Shooter</title>
   <meta name="description" content="明快風格的 2D 鳥瞰戰術射擊遊戲《狂風特攻隊 (Aeolus)》，具備距離傷害衰減彈道、牆面反彈手榴彈、警戒視野 AI 與多人合作戰役闖關。" />
     <style>
@@ -66,6 +66,9 @@ body {
     linear-gradient(155deg, #102a27 0%, #163b31 52%, #0f2027 100%);
   padding: 10px 14px;
   overflow-y: auto;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
 }
 
 .sar-lobby-shell {
@@ -847,6 +850,10 @@ body {
   flex-direction: column;
   position: relative;
   background: #101b19;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .canvas-stage {
@@ -863,18 +870,23 @@ body {
   display: block;
   cursor: none;
   outline: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* Top-Right Objective Pill & Kill Feed */
 .top-hud-overlay {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 6px;
   pointer-events: none;
+  z-index: 22;
 }
 
 .mission-pill {
@@ -921,19 +933,185 @@ body {
   letter-spacing: 0.03em;
   pointer-events: none;
   box-shadow: 0 4px 0 #16202c, 0 10px 22px rgba(0, 0, 0, 0.4);
+  z-index: 26;
+}
+
+/* Adaptive Mobile Twin-Stick Touch Controls */
+.touch-controls {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 24;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding:
+    max(12px, env(safe-area-inset-top))
+    max(18px, env(safe-area-inset-right))
+    calc(96px + env(safe-area-inset-bottom))
+    max(18px, env(safe-area-inset-left));
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.touch-controls.hidden {
+  display: none !important;
+}
+
+.touch-left-zone,
+.touch-right-zone {
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.touch-left-zone {
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+
+.touch-right-zone {
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.touch-stick-pad {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(15, 23, 42, 0.34) 0%, rgba(15, 23, 42, 0.62) 100%);
+  border: 2.5px solid rgba(148, 163, 184, 0.62);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.42), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.touch-stick-pad.move-pad {
+  border-color: rgba(74, 222, 128, 0.62);
+}
+
+.touch-stick-pad.aim-pad {
+  border-color: rgba(251, 146, 60, 0.78);
+  background: radial-gradient(circle, rgba(45, 21, 8, 0.34) 0%, rgba(28, 18, 12, 0.64) 100%);
+}
+
+.touch-stick-ring {
+  position: absolute;
+  inset: 16px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(248, 250, 252, 0.32);
+  pointer-events: none;
+}
+
+.touch-stick-pad.aim-pad .touch-stick-ring {
+  border-color: rgba(253, 186, 116, 0.44);
+}
+
+.touch-stick-knob {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: #f8fafc;
+  background: radial-gradient(circle at 35% 30%, rgba(71, 85, 105, 0.94), rgba(15, 23, 42, 0.92));
+  border: 2.5px solid rgba(226, 232, 240, 0.72);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.48);
+  will-change: transform;
+  transition: border-color 0.08s ease, box-shadow 0.08s ease, background 0.08s ease;
+}
+
+.touch-stick-pad.move-pad .touch-stick-knob {
+  border-color: rgba(134, 239, 172, 0.8);
+}
+
+.touch-stick-pad.aim-pad .touch-stick-knob {
+  border-color: rgba(253, 186, 116, 0.85);
+}
+
+.touch-stick-knob.aiming {
+  border-color: #fde047;
+  color: #fef08a;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.65), 0 3px 10px rgba(0, 0, 0, 0.5);
+}
+
+.touch-stick-knob.firing {
+  border-color: #fb923c;
+  color: #fff7ed;
+  background: radial-gradient(circle at 35% 30%, rgba(249, 115, 22, 0.96), rgba(194, 65, 12, 0.94));
+  box-shadow: 0 0 18px rgba(249, 115, 22, 0.85), 0 3px 10px rgba(0, 0, 0, 0.5);
+}
+
+.touch-action-cluster {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.touch-action-btn {
+  min-width: 68px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 14px;
+  border: 2.5px solid rgba(11, 17, 24, 0.92);
+  background: rgba(18, 28, 39, 0.84);
+  color: #f1f5f9;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 900;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  box-shadow: 0 3px 0 rgba(11, 17, 24, 0.9), 0 6px 14px rgba(0, 0, 0, 0.34);
+  transition: transform 0.06s ease, filter 0.06s ease, background 0.08s ease;
+}
+
+.touch-action-btn.accent {
+  background: linear-gradient(180deg, rgba(251, 191, 36, 0.94) 0%, rgba(217, 119, 6, 0.94) 100%);
+  color: #16202c;
+  border-color: #16202c;
+}
+
+.touch-action-btn:active,
+.touch-action-btn.active {
+  transform: translateY(2px) scale(0.96);
+  filter: brightness(1.12);
+  box-shadow: 0 1px 0 rgba(11, 17, 24, 0.9);
 }
 
 /* Floating Bottom HUD Container (Overlays Full-Screen Canvas) */
 #hud-bar {
   position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 14px;
+  left: max(14px, env(safe-area-inset-left));
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
   pointer-events: none;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
+  z-index: 25;
 }
 
 .hud-float-card {
@@ -1188,6 +1366,13 @@ body {
 
 .hud-mini-btn:hover {
   background: #334155;
+}
+
+#btn-hud-touch.active {
+  background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+  color: #052e16;
+  border-color: #052e16;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
 }
 
 /* ================= MODALS ================= */
@@ -1521,22 +1706,431 @@ body {
 
 /* Responsive */
 @media (max-width: 920px) {
+  #menu-screen {
+    padding:
+      max(8px, env(safe-area-inset-top))
+      max(10px, env(safe-area-inset-right))
+      max(12px, env(safe-area-inset-bottom))
+      max(10px, env(safe-area-inset-left));
+  }
   .sar-lobby-shell {
     grid-template-columns: 1fr;
+    min-height: 0;
+    border-radius: 16px;
+  }
+  .sidebar-col {
+    border-right: none;
+    border-bottom: 3px solid var(--ink-dark);
+  }
+  .main-col {
+    min-width: 0;
+    padding: 10px 12px 12px;
   }
   .weapon-bays-grid,
   .shop-grid {
     grid-template-columns: 1fr;
   }
+  .weapon-bay {
+    min-width: 0;
+  }
   .launch-bar {
     flex-direction: column;
     align-items: stretch;
   }
+  .play-sar-btn {
+    min-width: 0;
+    width: 100%;
+  }
+  .kickback-box,
+  .dash-box {
+    display: none;
+  }
   #hud-bar {
+    gap: 8px;
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .vitals-col {
+    width: 176px;
+    padding: 7px 10px;
+    gap: 5px;
+  }
+  .vital-num {
+    width: 34px;
+    font-size: 0.92rem;
+  }
+  .hud-slot-btn {
+    min-width: 68px;
+    padding: 4px 7px;
+    border-radius: 11px;
+  }
+  .hud-slot-name {
+    max-width: 64px;
+    font-size: 0.75rem;
+  }
+  .ammo-hud-col {
+    padding: 6px 10px;
+    gap: 8px;
+  }
+  .wep-title-text {
+    font-size: 0.92rem;
+  }
+  .mag-big {
+    font-size: 1.24rem;
+  }
+  .res-small {
+    font-size: 0.86rem;
+  }
+  .touch-controls {
+    padding:
+      max(10px, env(safe-area-inset-top))
+      max(14px, env(safe-area-inset-right))
+      calc(84px + env(safe-area-inset-bottom))
+      max(14px, env(safe-area-inset-left));
+  }
+  .touch-stick-pad {
+    width: 118px;
+    height: 118px;
+  }
+  .touch-stick-knob {
+    width: 50px;
+    height: 50px;
+  }
+  .touch-action-btn {
+    min-width: 62px;
+    height: 36px;
+    padding: 0 8px;
+  }
+}
+
+/* Mobile Portrait (360px - 430px phones) */
+@media (max-width: 640px) {
+  .mission-tabs {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .mission-tab {
+    min-width: 0;
+    flex: 1 1 calc(50% - 4px);
+    height: 40px;
+    padding: 4px 10px;
+    font-size: 0.94rem;
+  }
+  .lobby-top-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .callsign-box {
+    flex: 1;
+    min-width: 0;
+    max-width: 100%;
+    padding: 4px 10px;
+  }
+  .callsign-box input {
+    width: 100%;
+    min-width: 0;
+    flex: 1;
+  }
+  .difficulty-effect-note {
+    margin-left: 0;
+    width: 100%;
+  }
+  .mp-field {
+    width: 100%;
     flex-wrap: wrap;
   }
+  .mp-field select,
+  .mp-field input {
+    width: auto !important;
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 120px;
+  }
+  .modal-card {
+    padding: 16px;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+  }
+  .controls-grid {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .kbd-badge {
+    justify-self: start;
+    margin-top: 4px;
+  }
+  .shop-cipher-row {
+    flex-wrap: wrap;
+  }
+  .modal-stats {
+    grid-template-columns: 1fr;
+  }
+  #hud-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-areas:
+      "slots slots"
+      "vitals ammo";
+    align-items: stretch;
+    gap: 6px;
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    bottom: max(8px, env(safe-area-inset-bottom));
+  }
   .center-hud-col {
+    grid-area: slots;
+    width: 100%;
+  }
+  .slot-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    gap: 5px;
+  }
+  .hud-slot-btn {
+    min-width: 0;
+    width: 100%;
+    padding: 4px 5px;
+    border-radius: 10px;
+  }
+  .hud-slot-btn.active {
+    transform: translateY(-2px);
+  }
+  .hud-slot-key {
+    font-size: 0.75rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .hud-slot-name {
+    max-width: 100%;
+    font-size: 0.75rem;
+  }
+  .vitals-col {
+    grid-area: vitals;
+    width: 100%;
+    padding: 6px 8px;
+    gap: 5px;
+    justify-content: center;
+  }
+  .vital-row {
+    gap: 5px;
+  }
+  .vital-icon {
+    width: 19px;
+    height: 19px;
+  }
+  .vital-num {
+    width: 30px;
+    font-size: 0.86rem;
+  }
+  .ammo-hud-col {
+    grid-area: ammo;
+    width: 100%;
+    padding: 5px 8px;
+    gap: 4px 8px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .wep-readout {
+    text-align: left;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .wep-mode-text {
     display: none;
+  }
+  .wep-title-text {
+    font-size: 0.82rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ammo-counters {
+    flex-shrink: 0;
+  }
+  .mag-big {
+    font-size: 1.12rem;
+  }
+  .res-small {
+    font-size: 0.82rem;
+  }
+  .hud-actions {
+    width: 100%;
+    flex-direction: row;
+    gap: 4px;
+  }
+  .hud-mini-btn {
+    flex: 1;
+    padding: 2px 4px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .touch-controls {
+    padding:
+      max(10px, env(safe-area-inset-top))
+      max(12px, env(safe-area-inset-right))
+      calc(146px + env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
+  }
+  .touch-stick-pad {
+    width: 116px;
+    height: 116px;
+  }
+  .touch-stick-knob {
+    width: 48px;
+    height: 48px;
+  }
+  .touch-right-zone {
+    gap: 8px;
+  }
+  .touch-action-cluster {
+    gap: 6px;
+  }
+  .touch-action-btn {
+    min-width: 58px;
+    height: 36px;
+    padding: 0 8px;
+    border-radius: 12px;
+  }
+}
+
+/* Mobile Landscape (e.g. 844x390) */
+@media (max-height: 540px) {
+  .modal-card {
+    max-height: calc(100vh - 20px);
+    overflow-y: auto;
+    padding: 14px 18px;
+  }
+  .top-hud-overlay {
+    top: max(6px, env(safe-area-inset-top));
+    right: max(8px, env(safe-area-inset-right));
+    gap: 4px;
+  }
+  .mission-pill {
+    padding: 4px 11px;
+    font-size: 0.78rem;
+  }
+  .center-banner {
+    top: max(6px, env(safe-area-inset-top));
+    padding: 4px 14px;
+    font-size: 0.8rem;
+  }
+  .kickback-box,
+  .dash-box {
+    display: none;
+  }
+  #hud-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 6px;
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  .vitals-col {
+    width: 158px;
+    padding: 5px 8px;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .vital-icon {
+    width: 18px;
+    height: 18px;
+  }
+  .vital-track {
+    height: 10px;
+  }
+  .vital-num {
+    width: 30px;
+    font-size: 0.84rem;
+  }
+  .center-hud-col {
+    min-width: 0;
+    flex: 1;
+  }
+  .slot-strip {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+  }
+  .hud-slot-btn {
+    min-width: 58px;
+    padding: 3px 6px;
+    border-radius: 10px;
+  }
+  .hud-slot-btn.active {
+    transform: translateY(-2px);
+  }
+  .hud-slot-key {
+    font-size: 0.75rem;
+  }
+  .hud-slot-name {
+    max-width: 56px;
+    font-size: 0.75rem;
+  }
+  .ammo-hud-col {
+    width: auto;
+    flex-wrap: nowrap;
+    padding: 4px 8px;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .wep-mode-text {
+    display: none;
+  }
+  .wep-title-text {
+    font-size: 0.84rem;
+  }
+  .mag-big {
+    font-size: 1.12rem;
+  }
+  .res-small {
+    font-size: 0.82rem;
+  }
+  .hud-actions {
+    width: auto;
+    flex-direction: row;
+    gap: 3px;
+  }
+  .hud-mini-btn {
+    padding: 3px 7px;
+  }
+  .touch-controls {
+    padding:
+      max(8px, env(safe-area-inset-top))
+      max(14px, env(safe-area-inset-right))
+      calc(62px + env(safe-area-inset-bottom))
+      max(14px, env(safe-area-inset-left));
+  }
+  .touch-stick-pad {
+    width: 104px;
+    height: 104px;
+  }
+  .touch-stick-ring {
+    inset: 13px;
+  }
+  .touch-stick-knob {
+    width: 46px;
+    height: 46px;
+  }
+  .touch-right-zone {
+    gap: 6px;
+  }
+  .touch-action-cluster {
+    gap: 6px;
+  }
+  .touch-action-btn {
+    min-width: 58px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 11px;
+    font-size: 0.75rem;
   }
 }
 
@@ -1754,6 +2348,28 @@ body {
           <div id="kill-feed" class="kill-feed-list"></div>
         </div>
 
+        <!-- Adaptive Mobile Twin-Stick Touch Controls -->
+        <div id="touch-controls" class="touch-controls hidden" aria-label="行動裝置雙搖桿觸控介面">
+          <div class="touch-left-zone">
+            <div id="touch-move-pad" class="touch-stick-pad move-pad" aria-label="移動虛擬搖桿">
+              <div class="touch-stick-ring"></div>
+              <div id="touch-move-knob" class="touch-stick-knob">移動</div>
+            </div>
+          </div>
+          <div class="touch-right-zone">
+            <div class="touch-action-cluster">
+              <button id="touch-btn-weapon" type="button" class="touch-action-btn">切槍</button>
+              <button id="touch-btn-reload" type="button" class="touch-action-btn">換彈</button>
+              <button id="touch-btn-dash" type="button" class="touch-action-btn">翻滾</button>
+              <button id="touch-btn-grenade" type="button" class="touch-action-btn accent">手榴彈</button>
+            </div>
+            <div id="touch-aim-pad" class="touch-stick-pad aim-pad" aria-label="瞄準射擊虛擬搖桿">
+              <div class="touch-stick-ring"></div>
+              <div id="touch-aim-knob" class="touch-stick-knob">射擊</div>
+            </div>
+          </div>
+        </div>
+
         <!-- Floating Corner HUD Cards -->
         <footer id="hud-bar">
           <!-- Bottom-Left: Vitals Card -->
@@ -1816,6 +2432,7 @@ body {
               <span id="hud-reserve" class="res-small">216</span>
             </div>
             <div class="hud-actions">
+              <button id="btn-hud-touch" type="button" class="hud-mini-btn" aria-pressed="false">觸控</button>
               <button id="btn-hud-menu" type="button" class="hud-mini-btn">選單</button>
               <button id="btn-hud-info" type="button" class="hud-mini-btn">操作</button>
             </div>
@@ -1841,6 +2458,8 @@ body {
           <span>朝準星拋投炸彈（遇牆面物理反彈，可穿窗投擲！）</span>
           <span class="kbd-badge">Space 空白鍵</span>
           <span>戰術翻滾閃避子彈</span>
+          <span class="kbd-badge">手機雙搖桿</span>
+          <span>行動裝置自動切換：左搖桿移動 · 右搖桿瞄準（推到底開火，推幅控投擲遠近）· 右側翻滾/換彈/手榴彈</span>
         </div>
         <div class="modal-btn-row">
           <button id="btn-close-controls" type="button" class="tactical-action-btn">繼續作戰</button>
@@ -11227,8 +11846,440 @@ class GameUI {
 }
 
 
+// ---- src/client/touchControls.js ----
+// Adaptive Mobile Twin-Stick Touch Controls & Pure Input Math Helpers
+
+/**
+ * Determine whether touch controls should start enabled.
+ * Returns false on desktop PCs and touchscreen Windows laptops that have a fine pointer.
+ */
+function detectShouldEnableTouch({
+  coarsePointer = false,
+  anyFinePointer = true,
+  maxTouchPoints = 0,
+} = {}) {
+  return Boolean(coarsePointer || (!anyFinePointer && maxTouchPoints > 0));
+}
+
+/**
+ * Compute analog movement stick vector from pointer displacement relative to pad center.
+ */
+function computeMoveStick(dx, dy, maxRadius = 48, deadzone = 0.14) {
+  const dist = Math.hypot(dx, dy);
+  const clamped = Math.min(dist, maxRadius);
+  const norm = maxRadius > 0 ? clamped / maxRadius : 0;
+  const angle = Math.atan2(dy, dx);
+  const knobX = dist > 1e-4 ? Math.cos(angle) * clamped : 0;
+  const knobY = dist > 1e-4 ? Math.sin(angle) * clamped : 0;
+
+  if (norm < deadzone) {
+    return { moveX: 0, moveY: 0, norm: 0, angle: 0, knobX, knobY };
+  }
+
+  const mag = Math.max(0, Math.min(1, (norm - deadzone) / (1 - deadzone)));
+  return {
+    moveX: Math.cos(angle) * mag,
+    moveY: Math.sin(angle) * mag,
+    norm: mag,
+    angle,
+    knobX,
+    knobY,
+  };
+}
+
+/**
+ * Compute right aim/fire stick state from pointer displacement relative to pad center.
+ * Maps radial pull to aimDistanceRatio in [0.32, 1.0] for variable throw distance.
+ */
+function computeAimStick(
+  dx,
+  dy,
+  maxRadius = 48,
+  aimDeadzone = 0.12,
+  fireThreshold = 0.28
+) {
+  const dist = Math.hypot(dx, dy);
+  const clamped = Math.min(dist, maxRadius);
+  const norm = maxRadius > 0 ? clamped / maxRadius : 0;
+  const angle = Math.atan2(dy, dx);
+  const knobX = dist > 1e-4 ? Math.cos(angle) * clamped : 0;
+  const knobY = dist > 1e-4 ? Math.sin(angle) * clamped : 0;
+
+  if (norm < aimDeadzone) {
+    return {
+      active: false,
+      shooting: false,
+      aimAngle: 0,
+      aimDistanceRatio: 0.55,
+      norm: 0,
+      knobX,
+      knobY,
+    };
+  }
+
+  const ratio = 0.32 + ((norm - aimDeadzone) / (1 - aimDeadzone)) * 0.68;
+  const aimDistanceRatio = Math.max(0.32, Math.min(1.0, ratio));
+  const shooting = norm >= fireThreshold;
+
+  return {
+    active: true,
+    shooting,
+    aimAngle: angle,
+    aimDistanceRatio,
+    norm,
+    knobX,
+    knobY,
+  };
+}
+
+function nowMs() {
+  if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
+    return performance.now();
+  }
+  return Date.now();
+}
+class TouchControls {
+  constructor({ onReload, onDash, onGrenade, onCycleWeapon } = {}) {
+    this.onReload = onReload || null;
+    this.onDash = onDash || null;
+    this.onGrenade = onGrenade || null;
+    this.onCycleWeapon = onCycleWeapon || null;
+
+    this.enabled = false;
+    this.inBattle = false;
+    this.manualOverride = null;
+    this.lastTouchMs = -1000;
+
+    this.movePointerId = null;
+    this.aimPointerId = null;
+
+    this.moveX = 0;
+    this.moveY = 0;
+    this.aimAngle = 0;
+    this.aimDistanceRatio = 0.55;
+    this.hasAimAngle = false;
+    this.shooting = false;
+
+    this.root = null;
+    this.movePad = null;
+    this.moveKnob = null;
+    this.aimPad = null;
+    this.aimKnob = null;
+    this.btnWeapon = null;
+    this.btnReload = null;
+    this.btnDash = null;
+    this.btnGrenade = null;
+    this.hudToggleBtn = null;
+    this.controlsModal = null;
+
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      return;
+    }
+
+    this.root = document.getElementById('touch-controls');
+    this.movePad = document.getElementById('touch-move-pad');
+    this.moveKnob = document.getElementById('touch-move-knob');
+    this.aimPad = document.getElementById('touch-aim-pad');
+    this.aimKnob = document.getElementById('touch-aim-knob');
+    this.btnWeapon = document.getElementById('touch-btn-weapon');
+    this.btnReload = document.getElementById('touch-btn-reload');
+    this.btnDash = document.getElementById('touch-btn-dash');
+    this.btnGrenade = document.getElementById('touch-btn-grenade');
+    this.hudToggleBtn = document.getElementById('btn-hud-touch');
+    this.controlsModal = document.getElementById('controls-modal');
+
+    this.enabled = detectShouldEnableTouch({
+      coarsePointer: Boolean(window.matchMedia?.('(pointer: coarse)')?.matches),
+      anyFinePointer: Boolean(window.matchMedia?.('(any-pointer: fine)')?.matches),
+      maxTouchPoints: typeof navigator !== 'undefined' ? navigator.maxTouchPoints || 0 : 0,
+    });
+
+    this.bindEvents();
+    this.syncVisibility();
+  }
+
+  getStickMetrics(pad) {
+    const rect = pad.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxRadius = rect.width > 0 ? Math.max(28, rect.width * 0.36) : 48;
+    return { cx, cy, maxRadius };
+  }
+
+  safeCapturePointer(el, pointerId) {
+    try {
+      if (el && typeof el.setPointerCapture === 'function') {
+        el.setPointerCapture(pointerId);
+      }
+    } catch {
+      // Synthetic pointer events may not have an active browser pointer ID.
+    }
+  }
+
+  bindEvents() {
+    window.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (e.pointerType === 'touch') {
+          this.lastTouchMs = nowMs();
+          if (this.manualOverride === null && !this.enabled) {
+            this.setEnabled(true);
+          }
+        } else if (e.pointerType === 'mouse') {
+          this.maybeSwitchToDesktop();
+        }
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      'touchstart',
+      () => {
+        this.lastTouchMs = nowMs();
+        if (this.manualOverride === null && !this.enabled) {
+          this.setEnabled(true);
+        }
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType === 'mouse') {
+          this.maybeSwitchToDesktop();
+        }
+      },
+      { passive: true }
+    );
+
+    window.addEventListener('blur', () => this.resetState());
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this.resetState();
+      }
+    });
+
+    if (this.movePad) {
+      const updateMove = (e) => {
+        const { cx, cy, maxRadius } = this.getStickMetrics(this.movePad);
+        const res = computeMoveStick(e.clientX - cx, e.clientY - cy, maxRadius);
+        this.moveX = res.moveX;
+        this.moveY = res.moveY;
+        if (this.moveKnob) {
+          this.moveKnob.style.transform = `translate(${res.knobX.toFixed(1)}px, ${res.knobY.toFixed(1)}px)`;
+        }
+        if (this.aimPointerId === null && res.norm > 0) {
+          this.aimAngle = res.angle;
+          this.aimDistanceRatio = 0.55;
+          this.hasAimAngle = true;
+        }
+      };
+
+      const releaseMove = (e) => {
+        if (e.pointerId !== this.movePointerId) return;
+        this.movePointerId = null;
+        this.moveX = 0;
+        this.moveY = 0;
+        if (this.moveKnob) {
+          this.moveKnob.style.transform = 'translate(0px, 0px)';
+        }
+      };
+
+      this.movePad.addEventListener('pointerdown', (e) => {
+        if (this.movePointerId !== null) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.pointerType === 'touch') {
+          this.lastTouchMs = nowMs();
+        }
+        this.movePointerId = e.pointerId;
+        this.safeCapturePointer(this.movePad, e.pointerId);
+        updateMove(e);
+      });
+
+      this.movePad.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== this.movePointerId) return;
+        e.preventDefault();
+        updateMove(e);
+      });
+
+      this.movePad.addEventListener('pointerup', releaseMove);
+      this.movePad.addEventListener('pointercancel', releaseMove);
+      this.movePad.addEventListener('lostpointercapture', releaseMove);
+      window.addEventListener('pointerup', releaseMove);
+      window.addEventListener('pointercancel', releaseMove);
+    }
+
+    if (this.aimPad) {
+      const updateAim = (e) => {
+        const { cx, cy, maxRadius } = this.getStickMetrics(this.aimPad);
+        const res = computeAimStick(e.clientX - cx, e.clientY - cy, maxRadius);
+        if (this.aimKnob) {
+          this.aimKnob.style.transform = `translate(${res.knobX.toFixed(1)}px, ${res.knobY.toFixed(1)}px)`;
+          this.aimKnob.classList.toggle('aiming', res.active && !res.shooting);
+          this.aimKnob.classList.toggle('firing', res.shooting);
+        }
+        if (res.active) {
+          this.aimAngle = res.aimAngle;
+          this.aimDistanceRatio = res.aimDistanceRatio;
+          this.hasAimAngle = true;
+          this.shooting = res.shooting;
+        } else {
+          this.shooting = false;
+        }
+      };
+
+      const releaseAim = (e) => {
+        if (e.pointerId !== this.aimPointerId) return;
+        this.aimPointerId = null;
+        this.shooting = false;
+        if (this.aimKnob) {
+          this.aimKnob.style.transform = 'translate(0px, 0px)';
+          this.aimKnob.classList.remove('aiming', 'firing');
+        }
+      };
+
+      this.aimPad.addEventListener('pointerdown', (e) => {
+        if (this.aimPointerId !== null) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.pointerType === 'touch') {
+          this.lastTouchMs = nowMs();
+        }
+        this.aimPointerId = e.pointerId;
+        this.safeCapturePointer(this.aimPad, e.pointerId);
+        updateAim(e);
+      });
+
+      this.aimPad.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== this.aimPointerId) return;
+        e.preventDefault();
+        updateAim(e);
+      });
+
+      this.aimPad.addEventListener('pointerup', releaseAim);
+      this.aimPad.addEventListener('pointercancel', releaseAim);
+      this.aimPad.addEventListener('lostpointercapture', releaseAim);
+      window.addEventListener('pointerup', releaseAim);
+      window.addEventListener('pointercancel', releaseAim);
+    }
+
+    const bindAction = (el, handler) => {
+      if (!el) return;
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.pointerType === 'touch') {
+          this.lastTouchMs = nowMs();
+        }
+        handler?.();
+      });
+    };
+
+    bindAction(this.btnWeapon, () => this.onCycleWeapon?.());
+    bindAction(this.btnReload, () => this.onReload?.());
+    bindAction(this.btnDash, () => this.onDash?.());
+    bindAction(this.btnGrenade, () => this.onGrenade?.());
+  }
+
+  maybeSwitchToDesktop() {
+    if (
+      this.manualOverride === null &&
+      this.enabled &&
+      nowMs() - this.lastTouchMs > 650 &&
+      this.movePointerId === null &&
+      this.aimPointerId === null
+    ) {
+      this.setEnabled(false);
+    }
+  }
+
+  notifyKeyboardInput() {
+    if (
+      this.manualOverride === null &&
+      this.enabled &&
+      this.movePointerId === null &&
+      this.aimPointerId === null
+    ) {
+      this.setEnabled(false);
+    }
+  }
+
+  setEnabled(flag) {
+    const next = Boolean(flag);
+    if (this.enabled === next) {
+      this.syncVisibility();
+      return;
+    }
+    this.enabled = next;
+    if (!next) {
+      this.resetState();
+    }
+    this.syncVisibility();
+  }
+
+  toggleManual() {
+    const next = !this.enabled;
+    this.manualOverride = next;
+    this.setEnabled(next);
+    return this.enabled;
+  }
+
+  setInBattle(flag) {
+    this.inBattle = Boolean(flag);
+    if (!this.inBattle) {
+      this.resetState();
+    }
+    this.syncVisibility();
+  }
+
+  resetState() {
+    this.movePointerId = null;
+    this.aimPointerId = null;
+    this.moveX = 0;
+    this.moveY = 0;
+    this.shooting = false;
+    this.hasAimAngle = false;
+    this.aimDistanceRatio = 0.55;
+
+    if (this.moveKnob) {
+      this.moveKnob.style.transform = 'translate(0px, 0px)';
+    }
+    if (this.aimKnob) {
+      this.aimKnob.style.transform = 'translate(0px, 0px)';
+      this.aimKnob.classList.remove('aiming', 'firing');
+    }
+  }
+
+  syncVisibility() {
+    if (typeof document === 'undefined') return;
+    if (!this.controlsModal) {
+      this.controlsModal = document.getElementById('controls-modal');
+    }
+    const modalOpen = Boolean(
+      this.controlsModal && !this.controlsModal.classList.contains('hidden')
+    );
+    const show = this.enabled && this.inBattle && !modalOpen;
+
+    if (modalOpen && (this.movePointerId !== null || this.aimPointerId !== null || this.shooting)) {
+      this.resetState();
+    }
+
+    this.root?.classList.toggle('hidden', !show);
+    document.body?.classList.toggle('touch-controls-enabled', show);
+
+    if (this.hudToggleBtn) {
+      this.hudToggleBtn.classList.toggle('active', this.enabled);
+      this.hudToggleBtn.setAttribute('aria-pressed', this.enabled ? 'true' : 'false');
+    }
+  }
+}
+
+
 // ---- src/client/main.js ----
 // Main Client Entrypoint: Input Loop, Transport Binding, Canvas Resize & Match Lifecycle
+
 
 
 
@@ -11263,6 +12314,27 @@ class EndlessWarClient {
     this.pendingQuickGrenade = false;
     this.pendingDash = false;
     this.currentActiveSlot = 1;
+    this.lastPlayerWorldPos = null;
+    this._lastControlsModalHidden = true;
+
+    this.touchControls = new TouchControls({
+      onReload: () => {
+        this.sound.unlock();
+        this.pendingReload = true;
+      },
+      onDash: () => {
+        this.sound.unlock();
+        this.pendingDash = true;
+      },
+      onGrenade: () => {
+        this.sound.unlock();
+        this.pendingQuickGrenade = true;
+      },
+      onCycleWeapon: () => {
+        this.sound.unlock();
+        this.pendingSlot = (this.currentActiveSlot % 4) + 1;
+      },
+    });
 
     this.ui = new GameUI({
       profile: this.profile,
@@ -11352,6 +12424,30 @@ class EndlessWarClient {
         e.preventDefault();
       }
 
+      if (
+        code === 'KeyW' ||
+        code === 'KeyA' ||
+        code === 'KeyS' ||
+        code === 'KeyD' ||
+        code === 'ArrowUp' ||
+        code === 'ArrowDown' ||
+        code === 'ArrowLeft' ||
+        code === 'ArrowRight' ||
+        code === 'Space' ||
+        code === 'KeyR' ||
+        code === 'KeyG' ||
+        code === 'Digit1' ||
+        code === 'Digit2' ||
+        code === 'Digit3' ||
+        code === 'Digit4' ||
+        code === 'Numpad1' ||
+        code === 'Numpad2' ||
+        code === 'Numpad3' ||
+        code === 'Numpad4'
+      ) {
+        this.touchControls?.notifyKeyboardInput();
+      }
+
       this.keys.add(code);
 
       if (code === 'Digit1' || code === 'Numpad1') this.pendingSlot = 1;
@@ -11363,8 +12459,15 @@ class EndlessWarClient {
       else if (code === 'Space') this.pendingDash = true;
       else if (code === 'Escape') {
         const modal = document.getElementById('controls-modal');
-        modal.classList.toggle('hidden');
+        modal?.classList.toggle('hidden');
+        this.touchControls?.syncVisibility();
       }
+    });
+
+    const touchToggleBtn = document.getElementById('btn-hud-touch');
+    touchToggleBtn?.addEventListener('click', () => {
+      this.sound.unlock();
+      this.touchControls?.toggleManual();
     });
 
     window.addEventListener('keyup', (e) => {
@@ -11462,7 +12565,9 @@ class EndlessWarClient {
     this.mouseDownLeft = false;
     this.resultShown = false;
     this.lastMatchResult = null;
+    this.lastPlayerWorldPos = null;
     this.inBattle = true;
+    this.touchControls.setInBattle(true);
     this.activeMatchMeta = {
       mapId,
       mode,
@@ -11518,9 +12623,11 @@ class EndlessWarClient {
           this.renderer.initMap(mapDef);
           const sp = mapDef.playerSpawn;
           if (sp) {
+            this.lastPlayerWorldPos = { x: sp.x, y: sp.y };
             this.renderer.camX = Math.max(0, sp.x - this.renderer.viewW / 2);
             this.renderer.camY = Math.max(0, sp.y - this.renderer.viewH / 2);
           }
+          this.touchControls.setInBattle(true);
         },
         onError: (msg) => {
           // Fallback gracefully to Local Bot Arena if server isn't reachable
@@ -11567,8 +12674,11 @@ class EndlessWarClient {
 
       // Center camera on player spawn immediately
       const sp = this.transport.getMapDef().playerSpawn;
-      this.renderer.camX = Math.max(0, sp.x - this.renderer.viewW / 2);
-      this.renderer.camY = Math.max(0, sp.y - this.renderer.viewH / 2);
+      if (sp) {
+        this.lastPlayerWorldPos = { x: sp.x, y: sp.y };
+        this.renderer.camX = Math.max(0, sp.x - this.renderer.viewW / 2);
+        this.renderer.camY = Math.max(0, sp.y - this.renderer.viewH / 2);
+      }
     }
   }
 
@@ -11578,6 +12688,8 @@ class EndlessWarClient {
       this.transport = null;
     }
     this.inBattle = false;
+    this.touchControls.setInBattle(false);
+    this.lastPlayerWorldPos = null;
     this.currentHostId = null;
     this.resultModalState = null;
     this.keys.clear();
@@ -11612,6 +12724,31 @@ class EndlessWarClient {
     if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) moveX -= 1;
     if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) moveX += 1;
 
+    if (this.touchControls?.enabled) {
+      moveX += this.touchControls.moveX;
+      moveY += this.touchControls.moveY;
+      const mag = Math.hypot(moveX, moveY);
+      if (mag > 1) {
+        moveX /= mag;
+        moveY /= mag;
+      }
+
+      if (this.touchControls.hasAimAngle) {
+        const maxAimDist = Math.min(310, Math.min(this.renderer.viewW, this.renderer.viewH) * 0.44);
+        const aimDist = Math.max(85, maxAimDist * (this.touchControls.aimDistanceRatio || 0.6));
+        const anchorX = this.lastPlayerWorldPos
+          ? this.lastPlayerWorldPos.x
+          : this.renderer.camX + this.renderer.viewW / 2;
+        const anchorY = this.lastPlayerWorldPos
+          ? this.lastPlayerWorldPos.y
+          : this.renderer.camY + this.renderer.viewH / 2;
+        const aimX = anchorX + Math.cos(this.touchControls.aimAngle) * aimDist;
+        const aimY = anchorY + Math.sin(this.touchControls.aimAngle) * aimDist;
+        this.mouseX = aimX - this.renderer.camX;
+        this.mouseY = aimY - this.renderer.camY;
+      }
+    }
+
     const worldMouse = this.renderer.screenToWorld(this.mouseX, this.mouseY);
 
     const cmd = {
@@ -11619,7 +12756,9 @@ class EndlessWarClient {
       moveY,
       aimX: worldMouse.x,
       aimY: worldMouse.y,
-      shooting: this.mouseDownLeft,
+      shooting:
+        this.mouseDownLeft ||
+        Boolean(this.touchControls?.enabled && this.touchControls?.shooting),
       selectSlot: this.pendingSlot,
       reload: this.pendingReload,
       quickGrenade: this.pendingQuickGrenade,
@@ -11638,6 +12777,13 @@ class EndlessWarClient {
     this.lastFrameTime = now;
 
     if (this.inBattle && this.transport) {
+      const controlsModal = document.getElementById('controls-modal');
+      const modalHidden = !controlsModal || controlsModal.classList.contains('hidden');
+      if (modalHidden !== this._lastControlsModalHidden) {
+        this._lastControlsModalHidden = modalHidden;
+        this.touchControls?.syncVisibility();
+      }
+
       if (this.noticeBannerTimer > 0) {
         this.noticeBannerTimer = Math.max(0, this.noticeBannerTimer - dt);
       }
@@ -11668,7 +12814,10 @@ class EndlessWarClient {
         }
 
         const me = snapshot.units.find((u) => u.id === localPlayerId);
-        if (me) this.currentActiveSlot = me.activeSlot;
+        if (me) {
+          this.currentActiveSlot = me.activeSlot;
+          this.lastPlayerWorldPos = { x: me.x, y: me.y };
+        }
 
         const lx = me ? me.x : this.renderer.camX + this.renderer.viewW / 2;
         const ly = me ? me.y : this.renderer.camY + this.renderer.viewH / 2;
@@ -11687,6 +12836,7 @@ class EndlessWarClient {
         // Handle Campaign Mission Victory / Defeat
         if (!this.resultShown && (snapshot.missionCompleted || snapshot.missionFailed)) {
           this.resultShown = true;
+          this.touchControls.setInBattle(false);
           const matchDifficulty = normalizeDifficulty(
             snapshot.difficulty || this.activeMatchMeta?.difficulty || this.profile.difficulty
           );

@@ -6,7 +6,12 @@ import { MAPS } from '../src/shared/maps.js';
 import { WEAPONS } from '../src/shared/weapons.js';
 import { GameWorld } from '../src/shared/simulation.js';
 import { WebSocketTransport, normalizeWsUrl } from '../src/client/transport.js';
-import { detectShouldEnableTouch, computeMoveStick, computeAimStick } from '../src/client/touchControls.js';
+import {
+  detectShouldEnableTouch,
+  isLeftHalfTouch,
+  computeMoveStick,
+  computeAimStick,
+} from '../src/client/touchControls.js';
 import { createGameServer } from '../server/index.js';
 
 async function testSimulationAndMaps() {
@@ -832,7 +837,29 @@ async function testAdaptiveTouchControls() {
     'Touch-only WebView fallback (no fine pointer, has touch points) must enable touch controls'
   );
 
-  // 2. Left Move Stick (computeMoveStick)
+  // 2. Left-half screen restriction (isLeftHalfTouch)
+  assert.equal(
+    isLeftHalfTouch(120, 844),
+    true,
+    'Left-half touch at x=120/844 must be allowed for movement'
+  );
+  assert.equal(
+    isLeftHalfTouch(421, 844),
+    true,
+    'Left-half boundary touch at x=421/844 must be allowed for movement'
+  );
+  assert.equal(
+    isLeftHalfTouch(422, 844),
+    false,
+    'Right-half boundary touch at x=422/844 must be rejected for movement'
+  );
+  assert.equal(
+    isLeftHalfTouch(760, 844),
+    false,
+    'Right-half touch at x=760/844 must be rejected for movement'
+  );
+
+  // 3. Left Move Stick (computeMoveStick)
   const deadMove = computeMoveStick(2, 1, 48);
   assert.equal(deadMove.moveX, 0, 'Tiny displacement inside move deadzone must filter moveX to 0');
   assert.equal(deadMove.moveY, 0, 'Tiny displacement inside move deadzone must filter moveY to 0');
@@ -854,32 +881,50 @@ async function testAdaptiveTouchControls() {
     `Analog half push (24, 0) must yield intermediate moveX (got ${halfMove.moveX})`
   );
 
-  // 3. Right Aim/Fire Stick (computeAimStick)
-  const deadAim = computeAimStick(1, 1, 48);
-  assert.equal(deadAim.active, false, 'Deadzone aim displacement must keep active=false');
-  assert.equal(deadAim.shooting, false, 'Deadzone aim displacement must keep shooting=false');
+  // 4. Right Aim/Fire Stick (computeAimStick: tap fires straight ahead, drag aims)
+  const tapAim = computeAimStick(0, 0, 52, 18, false);
+  assert.equal(tapAim.shooting, true, 'Tap press (0, 0) must fire straight ahead');
+  assert.equal(tapAim.active, false, 'Tap press (0, 0) must not activate directional aim');
+  assert.equal(tapAim.dragged, false, 'Tap press (0, 0) must keep dragged=false');
+  assert.equal(tapAim.knobX, 0, 'Tap press (0, 0) must keep knobX=0');
+  assert.equal(tapAim.knobY, 0, 'Tap press (0, 0) must keep knobY=0');
 
-  const previewAim = computeAimStick(10, 0, 48);
-  assert.equal(previewAim.active, true, 'Gentle inner aim push must activate aim preview');
-  assert.equal(previewAim.shooting, false, 'Gentle inner aim push must not fire');
+  const wiggleAim = computeAimStick(10, -8, 52, 18, false);
+  assert.equal(wiggleAim.shooting, true, 'Small wiggle (10, -8) below 18px threshold must still fire');
+  assert.equal(wiggleAim.active, false, 'Small wiggle (10, -8) must not turn character');
+  assert.equal(wiggleAim.dragged, false, 'Small wiggle (10, -8) must keep dragged=false');
+  assert.equal(wiggleAim.knobX, 0, 'Small wiggle (10, -8) must keep knobX=0');
+  assert.equal(wiggleAim.knobY, 0, 'Small wiggle (10, -8) must keep knobY=0');
+
+  const dragAim = computeAimStick(0, 48, 52, 18, false);
+  assert.equal(dragAim.shooting, true, 'Intentional drag (0, 48) must fire');
+  assert.equal(dragAim.active, true, 'Intentional drag (0, 48) must activate aim');
+  assert.equal(dragAim.dragged, true, 'Intentional drag (0, 48) must report dragged=true');
   assert.ok(
-    previewAim.aimDistanceRatio < 0.5,
-    `Gentle inner aim push must produce short aimDistanceRatio < 0.5 (got ${previewAim.aimDistanceRatio})`
+    Math.abs(dragAim.aimAngle - Math.PI / 2) < 1e-4,
+    `Intentional downward drag must yield aimAngle PI/2 (got ${dragAim.aimAngle})`
+  );
+  assert.ok(
+    dragAim.aimDistanceRatio > 0.85,
+    `Intentional drag (0, 48) must yield aimDistanceRatio > 0.85 (got ${dragAim.aimDistanceRatio})`
   );
 
-  const fireAim = computeAimStick(0, 48, 48);
-  assert.equal(fireAim.active, true, 'Full outer aim push must be active');
-  assert.equal(fireAim.shooting, true, 'Full outer aim push must fire');
+  const shortDragAim = computeAimStick(22, 0, 52, 18, false);
+  assert.equal(shortDragAim.shooting, true, 'Short intentional drag (22, 0) must fire');
+  assert.equal(shortDragAim.active, true, 'Short intentional drag (22, 0) must activate aim');
   assert.ok(
-    Math.abs(fireAim.aimAngle - Math.PI / 2) < 1e-4,
-    `Full downward aim push must yield aimAngle PI/2 (got ${fireAim.aimAngle})`
-  );
-  assert.ok(
-    fireAim.aimDistanceRatio > 0.95,
-    `Full outer aim push must yield far aimDistanceRatio > 0.95 (got ${fireAim.aimDistanceRatio})`
+    shortDragAim.aimDistanceRatio < 0.55,
+    `Short intentional drag (22, 0) must yield aimDistanceRatio < 0.55 (got ${shortDragAim.aimDistanceRatio})`
   );
 
-  // 4. Analog movement integration with GameWorld (half speed vs full speed, no NaN/glitches)
+  const hysteresisAim = computeAimStick(12, 0, 52, 18, true);
+  assert.equal(
+    hysteresisAim.active,
+    true,
+    'When alreadyDragging=true, small pullback (12, 0) must keep active=true to avoid aim flicker'
+  );
+
+  // 5. Analog movement integration with GameWorld (half speed vs full speed, no NaN/glitches)
   const createOpenWorld = () => {
     const w = new GameWorld({
       mapId: 'compound_breach',

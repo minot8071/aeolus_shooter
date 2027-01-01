@@ -37,6 +37,7 @@ class EndlessWarClient {
     this.pendingDash = false;
     this.currentActiveSlot = 1;
     this.lastPlayerWorldPos = null;
+    this.lastPlayerAngle = 0;
     this._lastControlsModalHidden = true;
 
     this.touchControls = new TouchControls({
@@ -202,6 +203,7 @@ class EndlessWarClient {
     });
 
     this.canvas.addEventListener('mousemove', (e) => {
+      if (this.touchControls?.isRecentTouch()) return;
       const rect = this.canvas.getBoundingClientRect();
       this.mouseX = e.clientX - rect.left;
       this.mouseY = e.clientY - rect.top;
@@ -209,6 +211,7 @@ class EndlessWarClient {
 
     this.canvas.addEventListener('mousedown', (e) => {
       this.sound.unlock();
+      if (this.touchControls?.isRecentTouch()) return;
       this.canvas.focus();
       const rect = this.canvas.getBoundingClientRect();
       this.mouseX = e.clientX - rect.left;
@@ -288,6 +291,7 @@ class EndlessWarClient {
     this.resultShown = false;
     this.lastMatchResult = null;
     this.lastPlayerWorldPos = null;
+    this.lastPlayerAngle = 0;
     this.inBattle = true;
     this.touchControls.setInBattle(true);
     this.activeMatchMeta = {
@@ -455,20 +459,21 @@ class EndlessWarClient {
         moveY /= mag;
       }
 
-      if (this.touchControls.hasAimAngle) {
-        const maxAimDist = Math.min(310, Math.min(this.renderer.viewW, this.renderer.viewH) * 0.44);
-        const aimDist = Math.max(85, maxAimDist * (this.touchControls.aimDistanceRatio || 0.6));
-        const anchorX = this.lastPlayerWorldPos
-          ? this.lastPlayerWorldPos.x
-          : this.renderer.camX + this.renderer.viewW / 2;
-        const anchorY = this.lastPlayerWorldPos
-          ? this.lastPlayerWorldPos.y
-          : this.renderer.camY + this.renderer.viewH / 2;
-        const aimX = anchorX + Math.cos(this.touchControls.aimAngle) * aimDist;
-        const aimY = anchorY + Math.sin(this.touchControls.aimAngle) * aimDist;
-        this.mouseX = aimX - this.renderer.camX;
-        this.mouseY = aimY - this.renderer.camY;
-      }
+      const maxAimDist = Math.min(310, Math.min(this.renderer.viewW, this.renderer.viewH) * 0.44);
+      const aimDist = Math.max(85, maxAimDist * (this.touchControls.aimDistanceRatio || 0.6));
+      const anchorX = this.lastPlayerWorldPos
+        ? this.lastPlayerWorldPos.x
+        : this.renderer.camX + this.renderer.viewW / 2;
+      const anchorY = this.lastPlayerWorldPos
+        ? this.lastPlayerWorldPos.y
+        : this.renderer.camY + this.renderer.viewH / 2;
+      const effectiveAimAngle = this.touchControls.hasAimAngle
+        ? this.touchControls.aimAngle
+        : this.lastPlayerAngle || 0;
+      const aimX = anchorX + Math.cos(effectiveAimAngle) * aimDist;
+      const aimY = anchorY + Math.sin(effectiveAimAngle) * aimDist;
+      this.mouseX = aimX - this.renderer.camX;
+      this.mouseY = aimY - this.renderer.camY;
     }
 
     const worldMouse = this.renderer.screenToWorld(this.mouseX, this.mouseY);
@@ -478,9 +483,9 @@ class EndlessWarClient {
       moveY,
       aimX: worldMouse.x,
       aimY: worldMouse.y,
-      shooting:
-        this.mouseDownLeft ||
-        Boolean(this.touchControls?.enabled && this.touchControls?.shooting),
+      shooting: this.touchControls?.enabled
+        ? Boolean(this.touchControls.shooting)
+        : this.mouseDownLeft,
       selectSlot: this.pendingSlot,
       reload: this.pendingReload,
       quickGrenade: this.pendingQuickGrenade,
@@ -539,6 +544,9 @@ class EndlessWarClient {
         if (me) {
           this.currentActiveSlot = me.activeSlot;
           this.lastPlayerWorldPos = { x: me.x, y: me.y };
+          if (typeof me.angle === 'number' && Number.isFinite(me.angle)) {
+            this.lastPlayerAngle = me.angle;
+          }
         }
 
         const lx = me ? me.x : this.renderer.camX + this.renderer.viewW / 2;

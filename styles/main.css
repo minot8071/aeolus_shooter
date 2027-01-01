@@ -878,7 +878,7 @@ body {
   align-items: flex-end;
   gap: 6px;
   pointer-events: none;
-  z-index: 22;
+  z-index: 28;
 }
 
 .mission-pill {
@@ -934,14 +934,6 @@ body {
   inset: 0;
   pointer-events: none;
   z-index: 24;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  padding:
-    max(12px, env(safe-area-inset-top))
-    max(18px, env(safe-area-inset-right))
-    calc(96px + env(safe-area-inset-bottom))
-    max(18px, env(safe-area-inset-left));
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -952,22 +944,26 @@ body {
   display: none !important;
 }
 
-.touch-left-zone,
+.touch-left-zone {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  pointer-events: auto;
+  touch-action: none;
+}
+
 .touch-right-zone {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(86px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  pointer-events: none;
-}
-
-.touch-left-zone {
-  align-items: flex-start;
-  justify-content: flex-end;
-}
-
-.touch-right-zone {
   align-items: flex-end;
   justify-content: flex-end;
   gap: 10px;
+  pointer-events: none;
 }
 
 .touch-stick-pad {
@@ -990,6 +986,17 @@ body {
 
 .touch-stick-pad.move-pad {
   border-color: rgba(74, 222, 128, 0.62);
+}
+
+#touch-move-pad {
+  position: absolute;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: calc(86px + env(safe-area-inset-bottom));
+}
+
+.touch-stick-pad.floating {
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 .touch-stick-pad.aim-pad {
@@ -1054,7 +1061,7 @@ body {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
-  pointer-events: auto;
+  pointer-events: none;
   touch-action: none;
 }
 
@@ -1103,7 +1110,7 @@ body {
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
-  z-index: 25;
+  z-index: 30;
 }
 
 .hud-float-card {
@@ -1774,16 +1781,21 @@ body {
   .res-small {
     font-size: 0.86rem;
   }
-  .touch-controls {
-    padding:
-      max(10px, env(safe-area-inset-top))
-      max(14px, env(safe-area-inset-right))
-      calc(84px + env(safe-area-inset-bottom))
-      max(14px, env(safe-area-inset-left));
+  #touch-move-pad {
+    left: max(14px, env(safe-area-inset-left));
+    bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+  .touch-right-zone {
+    right: max(14px, env(safe-area-inset-right));
+    bottom: calc(86px + env(safe-area-inset-bottom));
   }
   .touch-stick-pad {
     width: 118px;
     height: 118px;
+  }
+  #touch-aim-pad {
+    width: 132px;
+    height: 132px;
   }
   .touch-stick-knob {
     width: 50px;
@@ -1961,22 +1973,25 @@ body {
     text-align: center;
     white-space: nowrap;
   }
-  .touch-controls {
-    padding:
-      max(10px, env(safe-area-inset-top))
-      max(12px, env(safe-area-inset-right))
-      calc(146px + env(safe-area-inset-bottom))
-      max(12px, env(safe-area-inset-left));
+  #touch-move-pad {
+    left: max(12px, env(safe-area-inset-left));
+    bottom: calc(148px + env(safe-area-inset-bottom));
   }
   .touch-stick-pad {
     width: 116px;
     height: 116px;
+  }
+  #touch-aim-pad {
+    width: 124px;
+    height: 124px;
   }
   .touch-stick-knob {
     width: 48px;
     height: 48px;
   }
   .touch-right-zone {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(148px + env(safe-area-inset-bottom));
     gap: 8px;
   }
   .touch-action-cluster {
@@ -2093,16 +2108,17 @@ body {
   .hud-mini-btn {
     padding: 3px 7px;
   }
-  .touch-controls {
-    padding:
-      max(8px, env(safe-area-inset-top))
-      max(14px, env(safe-area-inset-right))
-      calc(62px + env(safe-area-inset-bottom))
-      max(14px, env(safe-area-inset-left));
+  #touch-move-pad {
+    left: max(14px, env(safe-area-inset-left));
+    bottom: calc(64px + env(safe-area-inset-bottom));
   }
   .touch-stick-pad {
     width: 104px;
     height: 104px;
+  }
+  #touch-aim-pad {
+    width: 114px;
+    height: 114px;
   }
   .touch-stick-ring {
     inset: 13px;
@@ -2112,6 +2128,8 @@ body {
     height: 46px;
   }
   .touch-right-zone {
+    right: max(14px, env(safe-area-inset-right));
+    bottom: calc(64px + env(safe-area-inset-bottom));
     gap: 6px;
   }
   .touch-action-cluster {
